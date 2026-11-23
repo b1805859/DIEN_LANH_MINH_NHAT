@@ -28,6 +28,7 @@ import './safe-area.css';
 import './home-menu-approved.css';
 import './home-harmony-approved.css';
 import './home-mockup.css';
+import './warm-palette.css';
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],
@@ -37,7 +38,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 });
 
 export const viewport: Viewport = {
-  themeColor: '#ecfafe',
+  themeColor: '#fcfbff',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

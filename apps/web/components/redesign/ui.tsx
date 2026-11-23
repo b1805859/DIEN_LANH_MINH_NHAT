@@ -158,12 +158,12 @@ export function PageHero({
       <svg className="mn-page-hero-wave" viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="mnInnerWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#5cc5f6" stopOpacity="0.88" />
-            <stop offset="100%" stopColor="#0e84d6" stopOpacity="0.95" />
+            <stop offset="0%" stopColor="var(--mn-palette-peach)" stopOpacity="0.88" />
+            <stop offset="100%" stopColor="var(--mn-palette-pink)" stopOpacity="0.95" />
           </linearGradient>
           <linearGradient id="mnInnerWaveDeep" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#0979c6" stopOpacity="0.94" />
-            <stop offset="100%" stopColor="#0060ac" stopOpacity="0.98" />
+            <stop offset="0%" stopColor="var(--mn-palette-pink)" stopOpacity="0.94" />
+            <stop offset="100%" stopColor="var(--mn-palette-pink)" stopOpacity="0.98" />
           </linearGradient>
         </defs>
         <path d="M120 160 C275 152, 435 110, 640 24 L640 160 Z" fill="url(#mnInnerWaveLight)" />
@@ -273,15 +273,17 @@ export function Process({ home = false }: { home?: boolean }) {
     </section>
   );
 }
+export const workingReasons = [
+  ['users', 'Hỏi rõ tình trạng máy', 'Bạn mô tả lỗi đang gặp trước khi hẹn thợ'],
+  ['clock', 'Hẹn giờ trước', 'Xác nhận địa chỉ và giờ đến với bạn'],
+  ['shield', 'Báo giá trước khi sửa', 'Bạn đồng ý chi phí rồi thợ mới làm'],
+  ['wrench', 'Hỗ trợ sau khi sửa', 'Liên hệ lại nếu máy còn gặp lỗi'],
+] as const;
+
 export function Reasons() {
   return (
     <div className="mn-reasons">
-      {[
-        ['users', 'Hỏi rõ tình trạng máy', 'Bạn mô tả lỗi đang gặp trước khi hẹn thợ'],
-        ['clock', 'Hẹn giờ trước', 'Xác nhận địa chỉ và giờ đến với bạn'],
-        ['shield', 'Báo giá trước khi sửa', 'Bạn đồng ý chi phí rồi thợ mới làm'],
-        ['wrench', 'Hỗ trợ sau khi sửa', 'Liên hệ lại nếu máy còn gặp lỗi'],
-      ].map(([icon, title, desc], idx) => (
+      {workingReasons.map(([icon, title, desc], idx) => (
         <article
           key={title}
           data-reveal=""

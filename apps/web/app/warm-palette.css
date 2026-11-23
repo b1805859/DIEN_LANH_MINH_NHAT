@@ -1,0 +1,52 @@
+/* Public website palette from the supplied mockup. Color declarations only. */
+html .mn-site {
+  --mn-palette-canvas: #fcfbff;
+  --mn-palette-soft: #f8f8fd;
+  --mn-palette-surface: #f0f1f8;
+  --mn-palette-border: #e2e1ee;
+  --mn-palette-peach: #f2d9e5;
+  --mn-palette-coral: #ffb3a0;
+  --mn-palette-muted: #4f6074;
+  --mn-palette-link: #b61065;
+  --mn-palette-accent: #ff650e;
+  --mn-palette-pink: #f51b70;
+  --mn-palette-orange: #ffa513;
+  --mn-palette-gradient: linear-gradient(105deg, #ffa513 0%, #fb485e 52%, #b70979 100%);
+  --mn-color-ice-50: var(--mn-palette-canvas);
+  --mn-page-background: var(--mn-palette-canvas);
+  --primary: 330 85% 39%;
+  --ring: 330 85% 39%;
+  --secondary: 240 56% 98%;
+  --accent: 233 36% 96%;
+  --border: 245 28% 91%;
+  --input: 245 28% 91%;
+}
+
+html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-desktop-nav > a[aria-current='page'] {
+  color: #f36b00 !important;
+}
+
+html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-desktop-nav > a::after,
+html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-nav-services > a::after {
+  background: var(--mn-palette-gradient) !important;
+}
+
+html .mn-site .mn-button:not(.mn-button-secondary),
+html .mn-site .mn-nav-book,
+html .mn-site .mn-booking-form button[type='submit'] {
+  background: var(--mn-palette-gradient) !important;
+  border-color: var(--mn-palette-accent) !important;
+}
+
+html .mn-site :is(input, select, textarea):focus-visible {
+  border-color: var(--mn-palette-accent) !important;
+  outline-color: var(--mn-palette-accent);
+}
+
+html .mn-site .mn-page-hero-wave stop[offset='0%'] {
+  stop-color: var(--mn-palette-orange);
+}
+
+html .mn-site .mn-page-hero-wave stop[offset='100%'] {
+  stop-color: #b70979;
+}

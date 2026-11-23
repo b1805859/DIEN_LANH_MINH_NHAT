@@ -49,8 +49,8 @@ export function SiteChrome({ children, services }: { children: ReactNode; servic
       <PageViewTracker />
       <SiteHeader services={services} />
       <div className={pathname === '/' ? 'flex-1' : 'flex-1 mn-home-reuse'} id="mn-main-content" tabIndex={-1}>{children}</div>
-      {pathname !== '/' && pathname !== '/contact' && pathname !== '/booking' && <HomePreFooterCta />}
-      <HomeFooter services={services} />
+      {pathname !== '/' && pathname !== '/contact' && pathname !== '/booking' && <HomePreFooterCta mobileAbout={pathname === '/about'} mobileServices={pathname === '/services'} />}
+      <HomeFooter services={services} compactMobile={pathname === '/services'} />
       <div className="mn-floating">
         <FloatingActions />
       </div>

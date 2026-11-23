@@ -2079,12 +2079,6 @@
 
     function makeCapBadgeTexture() {
       const { c, ctx } = makeCanvas(512, 512);
-      ctx.fillStyle = '#0f2854';
-      ctx.fillRect(0, 0, 512, 512);
-      for (let y = 0; y < 512; y += 3) {
-        ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.05)';
-        ctx.fillRect(0, y, 512, 1);
-      }
       drawMnMark(ctx, 184, 186, 1.75);
       ctx.fillStyle = '#ffffff';
       ctx.font = '800 32px "Be Vietnam Pro", sans-serif';
@@ -2609,8 +2603,10 @@
       cap.position.set(cx, 0.09, 0.145);
       acBodyGroup.add(cap);
     }
-    const probeGroup = new THREE.Group();
-    acBodyGroup.add(probeGroup);
+    const acTestPad = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.012, 10), matBrass);
+    acTestPad.rotation.x = Math.PI / 2;
+    acTestPad.position.set(0.75, -0.045, 0.134);
+    acBodyGroup.add(acTestPad);
 
     // Hinged Front Cover Panel (smoothly closed in Install, lifts UPWARD-OUTWARD -1.05 rad in Clean/Repair!)
     const acFrontPivot = new THREE.Group();
@@ -2822,6 +2818,13 @@
       const pumpBrassHead = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.09, 0.08, 2, 0.008), matBrass);
       pumpBrassHead.position.set(0, 0.14, 0.11);
       pump.add(pumpBrassHead);
+      const outletCoupling = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.025, 10), matBrass);
+      outletCoupling.rotation.x = Math.PI / 2;
+      outletCoupling.position.set(0, 0.14, 0.16);
+      pump.add(outletCoupling);
+      const outlet = new THREE.Object3D();
+      outlet.position.set(0, 0.14, 0.1725);
+      pump.add(outlet);
       const pumpGauge = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.02, 16), matChrome);
       pumpGauge.rotation.x = Math.PI / 2;
       pumpGauge.position.set(0.06, 0.19, 0.12);
@@ -2829,11 +2832,11 @@
       const pumpHandle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.011, 8, 18, Math.PI), matDarkAluminum);
       pumpHandle.position.set(0, 0.25, -0.01);
       pump.add(pumpHandle);
-      return pump;
+      return { pump, outlet };
     }
 
     // Authentic Portable High-Pressure AC Washer Machine placed in open foreground right of A-frame ladder
-    const washerPumpGroup = buildPortablePumpGroup();
+    const { pump: washerPumpGroup, outlet: acPumpOutlet } = buildPortablePumpGroup();
     washerPumpGroup.position.set(0.42, 0, -0.46);
     washerPumpGroup.rotation.y = -0.52;
     cleaningRig.add(washerPumpGroup);
@@ -3057,9 +3060,9 @@
     washerTestTerminal.position.set(0.03, 0.026, 0.03);
     washerServiceHatch.add(washerTestTerminal);
 
-    const pcbMountScrew = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 10), matBrass);
-    pcbMountScrew.position.set(0.072, 0.024, -0.025);
-    washerServiceHatch.add(pcbMountScrew);
+    const washerProbeTerminal = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 10), matBrass);
+    washerProbeTerminal.position.set(0.072, 0.024, -0.025);
+    washerServiceHatch.add(washerProbeTerminal);
 
     const hatchDiagLedMat = new THREE.MeshStandardMaterial({
       color: 0x22c55e,
@@ -3443,7 +3446,7 @@
     washerDisassembledRig.add(dGasketRing);
 
     // Portable Blue High-Pressure Washer Pump feeding the Drum-Wash Spray Gun
-    const washerCleanPumpGroup = buildPortablePumpGroup();
+    const { pump: washerCleanPumpGroup, outlet: washerPumpOutlet } = buildPortablePumpGroup();
     washerCleanPumpGroup.position.set(-1.92, 0.0, 1.24);
     washerCleanPumpGroup.rotation.y = 0.68;
     washerDisassembledRig.add(washerCleanPumpGroup);
@@ -3908,7 +3911,7 @@
     tankGroup.add(r32Label);
 
     // Top Steel Protective Collar Handle + Brass Valve Handwheel
-    const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.015, 10, 24), new THREE.MeshStandardMaterial({ color: 0x52b6af, roughness: 0.3, metalness: 0.4 }));
+    const collarRing = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.011, 10, 24), new THREE.MeshStandardMaterial({ color: 0x52b6af, roughness: 0.3, metalness: 0.4 }));
     collarRing.rotation.x = Math.PI / 2;
     collarRing.position.y = 0.6;
     tankGroup.add(collarRing);
@@ -3922,7 +3925,7 @@
     tankGroup.add(brassValveStem);
     const tankSidePort = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.045, 6), matBrass);
     tankSidePort.rotation.z = Math.PI / 2;
-    tankSidePort.position.set(-0.024, 0.60, 0.01);
+    tankSidePort.position.set(-0.024, 0.61, 0.01);
     tankGroup.add(tankSidePort);
     const valveWheelRing = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.008, 10, 22), matDarkAluminum);
     valveWheelRing.rotation.x = Math.PI / 2;
@@ -4002,11 +4005,14 @@
     manifoldBody.castShadow = true;
     manifoldGroup.add(manifoldBody);
 
-    for (const px of [-0.08, 0, 0.08]) {
+    function addManifoldHosePort(x, y) {
       const port = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.028, 6), matBrass);
-      port.position.set(px, -0.044, 0.01);
+      port.position.set(x, y, 0.01);
       manifoldGroup.add(port);
+      return port;
     }
+    const lowHosePort = addManifoldHosePort(-0.08, -0.044);
+    const highHosePort = addManifoldHosePort(0.08, -0.044);
 
     const loDialTex = makeManifoldDialTexture('LO', '#0284c7', null);
     const hiDialTex = makeManifoldDialTexture('HI', '#dc2626', null);
@@ -4083,40 +4089,66 @@
     const sightGlassCore = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.024, 14), sightGlassMat);
     sightGlassCore.position.set(0, -0.068, 0.01);
     manifoldGroup.add(sightGlassCore);
+    const sightUpperCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.027, 8), matBrass);
+    sightUpperCollar.position.set(0, -0.045, 0.01);
+    manifoldGroup.add(sightUpperCollar);
     const sightCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 6), matBrass);
     sightCollar.position.set(0, -0.084, 0.01);
     manifoldGroup.add(sightCollar);
 
-    // Flexible Red, Yellow & Blue Charging Hoses draping naturally by gravity from Manifold -> Compressor & R32 Tank!
+    const centerHosePort = addManifoldHosePort(0, -0.102);
+    function addCompressorHosePort(x, z) {
+      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.044, 8), matBrass);
+      port.position.set(x, 0.28, z);
+      compressorGroup.add(port);
+      return port;
+    }
+    const lowCompressorPort = addCompressorHosePort(-0.056, 0.06);
+    const highCompressorPort = addCompressorHosePort(0.069, -0.029);
+
+    // Route the hoses between the actual fitting faces in service-bay coordinates.
+    function fittingPoint(port, offset) {
+      return serviceBay.worldToLocal(port.localToWorld(new THREE.Vector3(0, offset, 0)));
+    }
     const hoseSpecs = [
       {
         col: 0x0284c7,
         pts: [
-          new THREE.Vector3(-0.02, 0.76, 0.09),
-          new THREE.Vector3(-0.08, 0.48, 0.14),
-          new THREE.Vector3(-0.1, 0.25, 0.14),
+          fittingPoint(lowHosePort, -0.014),
+          fittingPoint(lowHosePort, -0.065),
+          new THREE.Vector3(-0.15, 0.51, 0.17),
+          fittingPoint(lowCompressorPort, 0.077),
+          fittingPoint(lowCompressorPort, 0.022),
         ],
       },
       {
         col: 0xeab308,
         pts: [
-          new THREE.Vector3(0.06, 0.76, 0.09),
-          new THREE.Vector3(0.14, 0.68, 0.15),
-          new THREE.Vector3(0.2, 0.6, 0.08),
+          fittingPoint(centerHosePort, -0.014),
+          fittingPoint(centerHosePort, -0.047),
+          new THREE.Vector3(0.075, 0.574, 0.076),
+          new THREE.Vector3(0.134, 0.573, 0.071),
+          new THREE.Vector3(0.152, 0.602, 0.07),
+          fittingPoint(tankSidePort, 0.046),
+          fittingPoint(tankSidePort, 0.0225),
         ],
       },
       {
         col: 0xdc2626,
         pts: [
-          new THREE.Vector3(0.14, 0.76, 0.09),
-          new THREE.Vector3(0.08, 0.46, -0.02),
-          new THREE.Vector3(-0.04, 0.22, -0.02),
+          fittingPoint(highHosePort, -0.014),
+          fittingPoint(highHosePort, -0.046),
+          new THREE.Vector3(0.124, 0.671, 0.064),
+          new THREE.Vector3(0.095, 0.62, 0.023),
+          new THREE.Vector3(0.065, 0.48, 0.025),
+          fittingPoint(highCompressorPort, 0.078),
+          fittingPoint(highCompressorPort, 0.022),
         ],
       },
     ];
     for (const h of hoseSpecs) {
       const tube = new THREE.Mesh(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h.pts), 22, 0.011, 8, false),
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(h.pts), 40, 0.011, 8, false),
         new THREE.MeshStandardMaterial({ color: h.col, roughness: 0.45 })
       );
       tube.castShadow = true;
@@ -4150,8 +4182,8 @@
 
     const ladderLevels = [
       { y: 0.26, d: 0.140, zOff: 0.010, ribs: 3 },
-      { y: 0.52, d: 0.175, zOff: 0.010, ribs: 4 },
-      { y: 0.74, d: 0.215, zOff: 0.012, ribs: 4 },
+      { y: 0.52, d: 0.36, zOff: 0.032, ribs: 5 },
+      { y: 0.74, d: 0.36, zOff: 0.052, ribs: 5 },
     ];
     for (const sideX of [-1, 1]) {
       // Front climbing stiles & rear bracing stiles sloping to apex (+Z = toward appliance wall)
@@ -4252,13 +4284,17 @@
     const matHairDark = new THREE.MeshStandardMaterial({ color: 0x151921, roughness: 0.76, metalness: 0.05 });
     const matCargoPocket = new THREE.MeshStandardMaterial({ color: 0x202731, roughness: 0.88 });
     const matInnerTee = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
-    const matCapEmblem = new THREE.MeshPhysicalMaterial({ map: capBadgeTex, roughness: 0.78, sheen: 0.35 });
-    const matCapVisor = new THREE.MeshPhysicalMaterial({ color: 0x0f2854, roughness: 0.78, sheen: 0.3, side: THREE.DoubleSide });
+    const matCapEmblem = new THREE.MeshPhysicalMaterial({ map: capBadgeTex, alphaTest: 0.35, roughness: 0.84, sheen: 0.3 });
+    const matCapVisor = new THREE.MeshPhysicalMaterial({
+      color: 0x0f2854, normalMap: clothNormalTex, normalScale: new THREE.Vector2(0.22, 0.22),
+      roughness: 0.9, sheen: 0.28, sheenColor: new THREE.Color(0x49617f), sheenRoughness: 0.84,
+    });
+    const matCapThread = new THREE.MeshStandardMaterial({ color: 0x243b5b, roughness: 0.95 });
+    const matCapBand = new THREE.MeshStandardMaterial({ color: 0x142a4d, roughness: 0.96, side: THREE.DoubleSide });
     const matHolsterYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.42 });
     const matHolsterRed = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.42 });
     const matClampYellow = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.34 });
     const matProbeRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 });
-    const matDriverOrange = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.38 });
 
     const matNitrileGlove = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.02 });
     matNitrileGlove.onBeforeCompile = (shader) => {
@@ -4355,6 +4391,8 @@
     const techGlbBuffer = await techGlbResponse.arrayBuffer();
     const sharedGlbMats = {};
     const sharedGlbTextures = new Set();
+
+    const TECHNICIAN_SCALE = 0.975;
 
     async function createTechnicianRig(appliance, initPos, initYaw) {
       const rigGroup = new THREE.Group();
@@ -4932,8 +4970,10 @@
       // Soft tapered temple hairline is shaded seamlessly directly on Wolf3D_Head UV skin texture
 
       // 6-Panel Baseball Cap Crown sculpted snugly over forehead + crown
+      const crownRadius = 0.095;
+      const crownHem = Math.PI * 0.54;
       const capCrown = new THREE.Mesh(
-        new THREE.SphereGeometry(0.095, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.54),
+        new THREE.SphereGeometry(crownRadius, 28, 18, 0, Math.PI * 2, 0, crownHem),
         matUniformNavy
       );
       capCrown.scale.set(0.96, 1.04, 1.18);
@@ -4941,30 +4981,52 @@
       capCrown.rotation.x = -0.14;
       capCrown.castShadow = true;
       holder.add(capCrown);
+      capCrown.updateMatrix();
 
-      // Cap top covered fabric squatchee button + 6 meridian panel seam ribs + ventilated side eyelets
+      // The folded inner band bridges the crown hem and the head.
+      const hemRadius = crownRadius * Math.sin(crownHem);
+      const hemHeight = crownRadius * Math.cos(crownHem);
+      const band = new THREE.Mesh(new THREE.LatheGeometry([
+        new THREE.Vector2(hemRadius - 0.019, hemHeight - 0.004),
+        new THREE.Vector2(hemRadius - 0.0025, hemHeight - 0.004),
+        new THREE.Vector2(hemRadius, hemHeight),
+        new THREE.Vector2(hemRadius - 0.0004, hemHeight + 0.002),
+      ], 28), matCapBand);
+      band.applyMatrix4(capCrown.matrix);
+      holder.add(band);
+
+      function crownPoint(angle, polar, radius) {
+        const ring = radius * Math.sin(polar);
+        return new THREE.Vector3(ring * Math.sin(angle), radius * Math.cos(polar), ring * Math.cos(angle))
+          .applyMatrix4(capCrown.matrix);
+      }
+
+      function addCapStitch(points, radius) {
+        const path = new THREE.CatmullRomCurve3(points);
+        const seam = new THREE.Mesh(new THREE.TubeGeometry(path, points.length * 2, radius, 4, false), matCapThread);
+        holder.add(seam);
+      }
+
+      // Crown seams follow the fabric panels from the top button to the hem.
       const topButton = new THREE.Mesh(new THREE.SphereGeometry(0.011, 10, 8), matUniformNavy);
       topButton.scale.set(1, 0.45, 1);
-      topButton.position.set(0, 1.855, 0.01);
+      topButton.position.copy(crownPoint(0, 0, 0.096));
       holder.add(topButton);
 
-      const seamRibGeo = new THREE.TorusGeometry(0.096, 0.0022, 6, 22, Math.PI * 0.52);
-      for (let sr = 0; sr < 6; sr++) {
-        const rib = new THREE.Mesh(seamRibGeo, matUniformNavy);
-        rib.scale.set(0.96, 1.04, 1.18);
-        rib.position.set(0, 1.751, 0.024);
-        rib.rotation.x = -0.14;
-        rib.rotation.y = (sr * Math.PI) / 3 + 0.18;
-        holder.add(rib);
+      for (let panel = 0; panel < 6; panel++) {
+        const angle = (panel + 0.5) * Math.PI / 3;
+        const points = Array.from({ length: 13 }, (_, i) =>
+          crownPoint(angle, THREE.MathUtils.lerp(0.11, Math.PI * 0.533, i / 12), 0.0955));
+        addCapStitch(points, 0.00065);
       }
-      const eyeletGeo = new THREE.TorusGeometry(0.0045, 0.0014, 6, 10);
-      for (const ex of [-0.072, 0.072]) {
-        for (const ez of [-0.01, 0.048]) {
-          const eyelet = new THREE.Mesh(eyeletGeo, matDarkAluminum);
-          eyelet.position.set(ex, 1.805, ez);
-          eyelet.rotation.y = ex < 0 ? -Math.PI * 0.42 : Math.PI * 0.42;
-          holder.add(eyelet);
-        }
+      const eyeletGeo = new THREE.TorusGeometry(0.0032, 0.0009, 6, 12);
+      for (const angle of [-2.15, -1.15, 1.15, 2.15]) {
+        const polar = Math.PI * 0.36;
+        const eyelet = new THREE.Mesh(eyeletGeo, matCapThread);
+        eyelet.position.copy(crownPoint(angle, polar, 0.0958));
+        const normal = crownPoint(angle, polar, 0.106).sub(eyelet.position).normalize();
+        eyelet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+        holder.add(eyelet);
       }
 
       // Stitched Front Crown Panel with Crisp Minh Nhat MN Logo hugging curved spherical cap crown flush
@@ -4977,36 +5039,91 @@
       capFrontEmblem.rotation.x = -0.14;
       holder.add(capFrontEmblem);
 
-      // Arched Curved Baseball Visor Peak sculpted smoothly over forehead
-      const visorSegU = 20, visorSegV = 6;
-      const vPos = [], vIdx = [];
+      // The brim starts at the crown, then arches across the width as it extends.
+      const visorSegU = 36, visorSegV = 10;
+      const visorThickness = 0.0032;
+      const vPos = [], vIdx = [], vUv = [];
+      const crownArc = 1.10;
+      // Half of the rounded, D-shaped front edge, from the nose back to the temple.
+      const frontEdge = new THREE.CubicBezierCurve(
+        new THREE.Vector2(0, 0.205),
+        new THREE.Vector2(0.044, 0.205),
+        new THREE.Vector2(0.099, 0.161),
+        new THREE.Vector2(0.082, 0.082),
+      );
+      function visorPoint(u, reach) {
+        const lateral = u * 2 - 1;
+        const side = Math.abs(lateral);
+        const angle = crownArc * lateral;
+        const root = crownPoint(angle, Math.PI * 0.52, 0.093);
+        const edge = frontEdge.getPoint(side);
+        const extension = edge.y - root.z;
+        const crosswise = Math.sin(Math.abs(angle)) / Math.sin(crownArc);
+        const curl = 0.044 * crosswise ** 1.7 * reach ** 1.27 *
+          THREE.MathUtils.smoothstep(extension, 0.009, 0.052);
+        const slope = 0.010 * (extension * reach / 0.076) ** 1.65;
+        return new THREE.Vector3(
+          THREE.MathUtils.lerp(root.x, Math.sign(lateral) * edge.x, reach),
+          root.y - slope - curl,
+          root.z + extension * reach,
+        );
+      }
       for (let iv = 0; iv <= visorSegV; iv++) {
-        const vr = iv / visorSegV; // 0 rim against forehead -> 1 front tip of peak
+        const reach = iv / visorSegV;
         for (let iu = 0; iu <= visorSegU; iu++) {
           const u = iu / visorSegU;
-          const a = THREE.MathUtils.lerp(-Math.PI * 0.38, Math.PI * 0.38, u);
-          const rad = THREE.MathUtils.lerp(0.092, 0.168 - Math.pow(Math.abs(u - 0.5) * 2, 1.8) * 0.024, vr);
-          const archDrop = Math.pow(Math.abs(u - 0.5) * 2, 1.65) * 0.022 * vr + vr * 0.012;
-          const x = Math.sin(a) * rad * 0.95;
-          const z = 0.032 + Math.cos(a) * rad * 1.15;
-          const y = 1.758 - archDrop;
-          vPos.push(x, y, z);
+          const point = visorPoint(u, reach);
+          vPos.push(point.x, point.y, point.z);
+          vUv.push(u, reach);
         }
       }
+
       const vStride = visorSegU + 1;
+      const surfaceSize = vPos.length / 3;
+      for (let i = 0; i < surfaceSize * 3; i += 3) {
+        vPos.push(vPos[i], vPos[i + 1] - visorThickness, vPos[i + 2]);
+      }
+      vUv.push(...vUv);
       for (let iv = 0; iv < visorSegV; iv++) {
         for (let iu = 0; iu < visorSegU; iu++) {
           const a = iv * vStride + iu, b = a + 1, c = (iv + 1) * vStride + iu, d = c + 1;
           vIdx.push(a, c, b, b, c, d);
+          vIdx.push(a + surfaceSize, b + surfaceSize, c + surfaceSize,
+            b + surfaceSize, d + surfaceSize, c + surfaceSize);
         }
       }
+      // Join both faces around the perimeter so the bound edge is visible from below.
+      function closeVisorEdge(a, b) {
+        vIdx.push(b, a, a + surfaceSize, b, a + surfaceSize, b + surfaceSize);
+      }
+      const frontRow = visorSegV * vStride;
+      for (let iu = 0; iu < visorSegU; iu++) {
+        closeVisorEdge(iu + 1, iu);
+        closeVisorEdge(frontRow + iu, frontRow + iu + 1);
+      }
+      for (let iv = 0; iv < visorSegV; iv++) {
+        const row = iv * vStride;
+        closeVisorEdge(row, row + vStride);
+        closeVisorEdge(row + vStride + visorSegU, row + visorSegU);
+      }
+
       const visorGeo = new THREE.BufferGeometry();
       visorGeo.setAttribute('position', new THREE.Float32BufferAttribute(vPos, 3));
+      visorGeo.setAttribute('uv', new THREE.Float32BufferAttribute(vUv, 2));
       visorGeo.setIndex(vIdx);
       visorGeo.computeVertexNormals();
       const visorMesh = new THREE.Mesh(visorGeo, matCapVisor);
       visorMesh.castShadow = true;
+      visorMesh.receiveShadow = true;
       holder.add(visorMesh);
+      for (const reach of [0.75, 0.84, 0.93]) {
+        const points = Array.from({ length: 33 }, (_, i) => {
+          const point = visorPoint(THREE.MathUtils.lerp(0.075, 0.925, i / 32), reach);
+          point.y += 0.0007;
+          return point;
+        });
+        addCapStitch(points, 0.00045);
+      }
     })();
 
       // Save Rest-Pose Quaternions + Precompute Clean 2-Bone Analytical IK Snapshots for Smooth 60fps Slerping!
@@ -5024,6 +5141,9 @@
       }
       const restQuats = {};
       const restHipsPos = boneByName.Hips.position.clone();
+      const headForward = new THREE.Vector3(0, 0, 1)
+        .transformDirection(techHumanRoot.matrixWorld)
+        .transformDirection(boneByName.Head.matrixWorld.clone().invert());
       POSE_BONES.forEach((bn) => {
         if (boneByName[bn]) restQuats[bn] = boneByName[bn].quaternion.clone();
       });
@@ -5068,12 +5188,12 @@
         swingBoneDirWorld(bMid, C2.clone().sub(B2), targetPos.clone().sub(B2));
       }
 
-      function curlRigFingers(side, amount) {
+      function curlRigFingers(side, amount, flexion) {
         const sign = side === 'Right' ? 1 : -1;
         for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {
           for (let seg = 1; seg <= 3; seg++) {
             const b = boneByName[`${side}Hand${f}${seg}`];
-            if (b) b.rotateX(amount * (seg === 1 ? 0.68 : (seg === 2 ? 0.92 : 0.64)));
+            if (b) b.rotateX(flexion?.[f]?.[seg - 1] ?? amount * (seg === 1 ? 0.68 : (seg === 2 ? 0.92 : 0.64)));
           }
         }
         const t1 = boneByName[`${side}HandThumb1`];
@@ -5081,13 +5201,13 @@
         const t3 = boneByName[`${side}HandThumb3`];
         if (t1) {
           t1.rotateZ(sign * amount * 0.50);
-          t1.rotateX(amount * 0.36);
+          t1.rotateX(flexion?.Thumb?.[0] ?? amount * 0.36);
         }
         if (t2) {
           t2.rotateZ(-sign * amount * 0.14);
-          t2.rotateX(amount * 0.38);
+          t2.rotateX(flexion?.Thumb?.[1] ?? amount * 0.38);
         }
-        if (t3) t3.rotateX(amount * 0.28);
+        if (t3) t3.rotateX(flexion?.Thumb?.[2] ?? amount * 0.28);
       }
 
       const restFootCharQ = {
@@ -5203,6 +5323,26 @@
         }
       }
 
+      function poseReadingMeter({ base, tip, upFrom, upTo }) {
+        const head = boneByName.Head;
+        const up = new THREE.Vector3(0, 1, 0);
+        // Moving the hand shifts the screen, and tilting the head shifts the eyes.
+        // Recompute both targets while baking the pose.
+        for (let pass = 0; pass < 4; pass++) {
+          const screen = getRigLocalPos(base);
+          const eyes = getRigLocalPos(boneByName.LeftEye).lerp(getRigLocalPos(boneByName.RightEye), 0.5);
+          const screenNormal = getRigLocalPos(tip).sub(screen);
+          const screenUp = getRigLocalPos(upTo).sub(getRigLocalPos(upFrom));
+          orientHandWithForearmTwist('Left', screenNormal, screenUp, eyes.clone().sub(screen), up);
+
+          const look = getRigLocalPos(base).sub(eyes);
+          const facing = headForward.clone()
+            .transformDirection(head.matrixWorld)
+            .transformDirection(techHumanRoot.matrixWorld.clone().invert());
+          swingBoneDirWorld(head, facing, look);
+        }
+      }
+
       function bakePose(spec) {
         const savedYaw = rigGroup.rotation.y;
         rigGroup.rotation.y = 0;
@@ -5229,33 +5369,43 @@
         if (spec.lToePitch && boneByName.LeftToeBase) boneByName.LeftToeBase.rotateX(spec.lToePitch);
         if (spec.rToePitch && boneByName.RightToeBase) boneByName.RightToeBase.rotateX(spec.rToePitch);
 
-        solveTwoBoneRigIK('RightArm', 'RightForeArm', 'RightHand', spec.rHand, spec.rPole);
         solveTwoBoneRigIK('LeftArm', 'LeftForeArm', 'LeftHand', spec.lHand, spec.lPole);
 
         const defaultRBack = new THREE.Vector3(-0.60, 0.65, -0.45);
         const defaultLBack = new THREE.Vector3(0.60, 0.65, -0.45);
-        if (spec.aimTool) {
-          techHumanRoot.updateMatrixWorld(true);
-          const curToolDir = getRigLocalPos(spec.aimTool.tip).sub(getRigLocalPos(spec.aimTool.base));
-          const curUp = spec.aimTool.upFrom ? getRigLocalPos(spec.aimTool.upTo).sub(getRigLocalPos(spec.aimTool.upFrom)) : null;
-          orientHandWithForearmTwist('Right', curToolDir, curUp, spec.aimTool.dir, spec.aimTool.upDir || spec.aimTool.backDir || spec.rBackDir || defaultRBack);
-        } else if (spec.rWristAim) {
-          techHumanRoot.updateMatrixWorld(true);
-          const curHandAxis = getRigLocalPos(boneByName.RightHandMiddle1).sub(getRigLocalPos(boneByName.RightHand));
-          orientHandWithForearmTwist('Right', curHandAxis, null, spec.rWristAim, spec.rBackDir || defaultRBack);
+        const wrist = spec.rHand.clone();
+        const { aimTool } = spec;
+        const passes = aimTool?.contact || aimTool?.lookAt ? 7 : 1;
+        let previousTip;
+        for (let pass = 0; pass < passes; pass++) {
+          for (const name of ['RightArm', 'RightForeArm', 'RightHand']) {
+            boneByName[name].quaternion.copy(restQuats[name]);
+          }
+          solveTwoBoneRigIK('RightArm', 'RightForeArm', 'RightHand', wrist, spec.rPole);
+          if (aimTool) {
+            const tip = getRigLocalPos(aimTool.tip);
+            const axis = tip.clone().sub(getRigLocalPos(aimTool.base));
+            const up = aimTool.upFrom ? getRigLocalPos(aimTool.upTo).sub(getRigLocalPos(aimTool.upFrom)) : null;
+            const direction = aimTool.lookAt
+              ? aimTool.lookAt.clone().sub(pass === 0 ? tip : previousTip)
+              : aimTool.dir;
+            orientHandWithForearmTwist('Right', axis, up, direction, aimTool.upDir || aimTool.backDir || defaultRBack);
+            if (passes > 1) previousTip = getRigLocalPos(aimTool.tip);
+            if (aimTool.contact) wrist.add(aimTool.contact.clone().sub(previousTip));
+          } else if (spec.rWristAim) {
+            const axis = getRigLocalPos(boneByName.RightHandMiddle1).sub(getRigLocalPos(boneByName.RightHand));
+            orientHandWithForearmTwist('Right', axis, null, spec.rWristAim, spec.rBackDir || defaultRBack);
+          }
         }
-        if (spec.lAimTool) {
-          techHumanRoot.updateMatrixWorld(true);
-          const curToolDir = getRigLocalPos(spec.lAimTool.tip).sub(getRigLocalPos(spec.lAimTool.base));
-          const curUp = spec.lAimTool.upFrom ? getRigLocalPos(spec.lAimTool.upTo).sub(getRigLocalPos(spec.lAimTool.upFrom)) : null;
-          orientHandWithForearmTwist('Left', curToolDir, curUp, spec.lAimTool.dir, spec.lAimTool.upDir || spec.lAimTool.backDir || spec.lBackDir || defaultLBack);
+        if (spec.readMeter) {
+          poseReadingMeter(spec.readMeter);
         } else if (spec.lWristAim) {
           techHumanRoot.updateMatrixWorld(true);
           const curHandAxis = getRigLocalPos(boneByName.LeftHandMiddle1).sub(getRigLocalPos(boneByName.LeftHand));
           orientHandWithForearmTwist('Left', curHandAxis, null, spec.lWristAim, spec.lBackDir || defaultLBack);
         }
         curlRigFingers('Right', spec.rCurl ?? 0.92);
-        curlRigFingers('Left', spec.lCurl ?? 0.35);
+        curlRigFingers('Left', spec.lCurl ?? 0.35, spec.lFingerFlexion);
 
         const out = { hipPos: boneByName.Hips.position.clone(), quats: {} };
         POSE_BONES.forEach((bn) => {
@@ -5266,7 +5416,7 @@
       }
 
       function mountRig() {
-        techHumanRoot.scale.setScalar(0.975);
+        techHumanRoot.scale.setScalar(TECHNICIAN_SCALE);
         rigGroup.add(techHumanRoot);
       }
 
@@ -5352,6 +5502,12 @@
       const grip = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.125, 0.068, 3, 0.01), matCharcoalRubber);
       grip.castShadow = true;
       group.add(grip);
+      const hoseCoupling = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.022, 10), matDarkAluminum);
+      hoseCoupling.position.set(0, -0.068, -0.015);
+      grip.add(hoseCoupling);
+      const hosePort = new THREE.Object3D();
+      hosePort.position.set(0, -0.079, -0.015);
+      grip.add(hosePort);
       const trigger = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0045, 6, 14, Math.PI * 1.15), matDarkAluminum);
       trigger.rotation.z = Math.PI;
       trigger.position.set(-0.040, 0.018, 0.0);
@@ -5375,20 +5531,29 @@
       const nozzleTip = new THREE.Object3D();
       nozzleTip.position.y = 0.312;
       mount.add(nozzleTip);
-      return { group, grip, brassCoupler, nozzleTip };
+      return { group, hosePort, brassCoupler, nozzleTip };
     }
+
+    // Fit each digit around the meter's sides while the palm supports its back.
+    const CLAMP_METER_FLEXION = {
+      Index: [0.098, 0.594, 0.405],
+      Middle: [0.338, 0.604, 0.405],
+      Ring: [0.428, 0.634, 0.445],
+      Pinky: [0.318, 0.514, 0.465],
+      Thumb: [0.615, 0.312, 0.070],
+    };
 
     function attachClampMeter(leftHandBone, line1 = '12.4A', line2 = 'INVERTER 224V AC') {
       const group = new THREE.Group();
-      group.position.set(-0.012, 0.082, 0.016);
-      group.rotation.set(-0.08, 0.04, 0.36);
+      group.position.set(-0.006, 0.090, 0.048);
+      group.rotation.set(-0.08, 0.01, 1.24);
       leftHandBone.add(group);
       const lcdTex = makeClampDisplayTexture(line1, line2);
       const body = new THREE.Mesh(new RoundedBoxGeometry(0.064, 0.155, 0.032, 2, 0.008), matClampYellow);
       body.castShadow = true;
       group.add(body);
       const lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.048, 0.036), new THREE.MeshBasicMaterial({ map: lcdTex }));
-      lcd.position.set(0, 0.026, 0.0175);
+      lcd.position.set(0, 0.043, 0.0175);
       group.add(lcd);
       const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.0075, 8, 16, Math.PI * 1.6), matCharcoalRubber);
       jaw.position.set(0, 0.095, 0);
@@ -5400,10 +5565,10 @@
       jawTip.position.set(0, 0.11, 0);
       group.add(jawTip);
       const centerAnchor = new THREE.Object3D();
-      centerAnchor.position.set(0, 0.026, 0);
+      centerAnchor.position.set(0, lcd.position.y, 0);
       group.add(centerAnchor);
       const screenTip = new THREE.Object3D();
-      screenTip.position.set(0, 0.026, 0.14);
+      screenTip.position.set(0, lcd.position.y, 0.14);
       group.add(screenTip);
       return { group, bottomAnchor, jawTip, centerAnchor, screenTip };
     }
@@ -5463,28 +5628,23 @@
       return { group, baseAnchor, jawCenter };
     }
 
-    function attachInsulatedScrewdriver(rightHandBone) {
-      const group = new THREE.Group();
-      group.position.set(0.004, 0.082, 0.022);
-      group.rotation.set(0.12, 0.0, -0.38);
-      rightHandBone.add(group);
-      const rearAnchor = new THREE.Object3D();
-      rearAnchor.position.set(0, -0.05, 0);
-      group.add(rearAnchor);
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.125, 12), matDriverOrange);
-      grip.position.y = 0.012;
-      grip.castShadow = true;
-      group.add(grip);
-      const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.016, 0.016, 12), matCharcoalRubber);
-      bolster.position.y = 0.078;
-      group.add(bolster);
-      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0045, 0.145, 10), matChrome);
-      blade.position.y = 0.155;
-      group.add(blade);
-      const tipAnchor = new THREE.Object3D();
-      tipAnchor.position.set(0, 0.228, 0);
-      group.add(tipAnchor);
-      return { group, rearAnchor, tipAnchor };
+    const MODE_STAGE_PLACEMENT = {
+      clean: { x: -0.20, y: 0.74, z: -0.78, yaw: 2.60, stepZ: -0.095 },
+      repair: { x: 0.68, y: 0.74, z: -0.82, yaw: 2.52, stepZ: -0.095 },
+      install: { x: -0.86, y: 0.52, z: -1.32, yaw: -1.68, stepZ: -0.250 },
+    };
+    MODE_STAGE_PLACEMENT.overview = MODE_STAGE_PLACEMENT.clean;
+
+    const washerRepairPlacement = { x: -0.70, y: 0, z: 0.12, yaw: -1.24 };
+    const washerCleanPlacement = { x: -0.49, y: 0, z: 0.74, yaw: -0.94 };
+    const acWashTarget = new THREE.Vector3(-0.12, 2.79, -1.11);
+    const washerWashTarget = new THREE.Vector3(-1.1973, 0.2694, 1.2942);
+
+    function posePoint(parent, point, { x, y, z, yaw }) {
+      return stageRoot.worldToLocal(parent.localToWorld(point.clone()))
+        .sub(new THREE.Vector3(x, y, z))
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), -yaw)
+        .divideScalar(TECHNICIAN_SCALE);
     }
 
     // ---- Instantiate Technician 1: AC Specialist (on 4-step Aluminum Ladder) ----
@@ -5494,7 +5654,7 @@
     const footwearMesh = acTech.footwearMesh;
     const ankleToSoleY = acTech.ankleToSoleY;
 
-    const { group: techGunGroup, grip: tGunGrip, brassCoupler: tBrassCoupler, nozzleTip: tNozzleTip } = attachSprayerGun(acTech.rightHandBone);
+    const { group: techGunGroup, hosePort: tGunPort, brassCoupler: tBrassCoupler, nozzleTip: tNozzleTip } = attachSprayerGun(acTech.rightHandBone);
     const { group: techClampGroup, bottomAnchor: tClampBottom, jawTip: tClampJawTip, centerAnchor: tClampCenter, screenTip: tClampScreenTip } = attachClampMeter(acTech.leftHandBone, '12.4A', 'INVERTER 224V AC');
     const { group: techProbeGroup, rearAnchor: tProbeRear, tipAnchor: tProbeTip } = attachTestProbe(acTech.rightHandBone);
     const { group: techWrenchGroup, baseAnchor: tWrenchBase, jawCenter: tWrenchJawCenter } = attachAdjustableWrench(acTech.rightHandBone, 1.0);
@@ -5510,9 +5670,9 @@
         headYaw: -0.05,
         lFoot: new THREE.Vector3(0.105, ankleToSoleY, 0.0),
         rFoot: new THREE.Vector3(-0.105, ankleToSoleY, 0.0),
-        rHand: new THREE.Vector3(-0.08, 1.63, 0.25),
-        rPole: new THREE.Vector3(-0.24, 1.26, -0.04),
-        aimTool: { base: tBrassCoupler, tip: tNozzleTip, dir: new THREE.Vector3(0.14, 0.78, 0.61), backDir: new THREE.Vector3(-0.84, 0.28, -0.46) },
+        rHand: new THREE.Vector3(-0.14, 1.51, 0.14),
+        rPole: new THREE.Vector3(-0.24, 1.30, 0.364),
+        aimTool: { base: tBrassCoupler, tip: tNozzleTip, lookAt: posePoint(acGroup, acWashTarget, MODE_STAGE_PLACEMENT.clean), backDir: new THREE.Vector3(-0.84, 0.40, -0.81) },
         rCurl: 0.96,
         lHand: new THREE.Vector3(0.24, 1.62, 0.28),
         lPole: new THREE.Vector3(0.34, 1.30, 0.06),
@@ -5530,7 +5690,7 @@
         rFoot: new THREE.Vector3(-0.105, ankleToSoleY, 0.0),
         rHand: new THREE.Vector3(-0.07, 1.365, 0.415),
         rPole: new THREE.Vector3(-0.22, 1.22, 0.06),
-        aimTool: { base: tWrenchBase, tip: tWrenchJawCenter, dir: new THREE.Vector3(0.14, 0.72, 0.68), backDir: new THREE.Vector3(-0.86, 0.35, -0.36) },
+        aimTool: { base: tWrenchBase, tip: tWrenchJawCenter, contact: posePoint(condenserGroup, new THREE.Vector3(0.695, -0.35, -0.06), MODE_STAGE_PLACEMENT.install), dir: new THREE.Vector3(0.14, 0.72, 0.68), backDir: new THREE.Vector3(-0.86, 0.35, -0.36) },
         rCurl: 0.96,
         lHand: new THREE.Vector3(0.05, 1.59, 0.405),
         lPole: new THREE.Vector3(0.24, 1.26, 0.08),
@@ -5542,18 +5702,19 @@
         hipDrop: -0.032,
         spinePitch: 0.04,
         spineYaw: 0.04,
-        headPitch: -0.26,
-        headYaw: -0.04,
+        headPitch: 0.15,
+        headYaw: 0.53,
         lFoot: new THREE.Vector3(0.105, ankleToSoleY, 0.0),
         rFoot: new THREE.Vector3(-0.105, ankleToSoleY, 0.0),
         rHand: new THREE.Vector3(-0.11, 1.89, 0.31),
         rPole: new THREE.Vector3(-0.24, 1.54, -0.06),
-        aimTool: { base: tProbeRear, tip: tProbeTip, dir: new THREE.Vector3(0.00, 0.30, 0.95), backDir: new THREE.Vector3(-0.84, 0.24, -0.48) },
+        aimTool: { base: tProbeRear, tip: tProbeTip, contact: posePoint(acTestPad, new THREE.Vector3(0, 0.006, 0), MODE_STAGE_PLACEMENT.repair), dir: new THREE.Vector3(0.00, 0.30, 0.95), backDir: new THREE.Vector3(-0.84, 0.24, -0.48) },
         rCurl: 0.95,
-        lHand: new THREE.Vector3(0.32, 1.46, 0.22),
-        lPole: new THREE.Vector3(0.38, 1.24, -0.02),
-        lAimTool: { base: tClampCenter, tip: tClampScreenTip, dir: new THREE.Vector3(-0.42, 0.42, 0.80), upFrom: tClampBottom, upTo: tClampJawTip, upDir: new THREE.Vector3(-0.18, 0.90, 0.39) },
-        lCurl: 0.86,
+        lHand: new THREE.Vector3(0.28, 1.44, 0.33),
+        lPole: new THREE.Vector3(0.48, 1.25, 0.04),
+        readMeter: { base: tClampCenter, tip: tClampScreenTip, upFrom: tClampBottom, upTo: tClampJawTip },
+        lCurl: 0.82,
+        lFingerFlexion: CLAMP_METER_FLEXION,
       }),
     };
     POSE_CACHE.overview = POSE_CACHE.clean;
@@ -5561,49 +5722,65 @@
 
     // ---- Instantiate Technician 2: Washing Machine Repair Specialist (grounded beside Washer) ----
     const washerTech = await createTechnicianRig('washer', [-0.70, 0.0, 0.12], -1.24);
-    const { group: wDriverGroup, rearAnchor: wDriverRear, tipAnchor: wDriverTip } = attachInsulatedScrewdriver(washerTech.rightHandBone);
+    const { group: wProbeGroup, rearAnchor: wProbeRear, tipAnchor: wProbeTip } = attachTestProbe(washerTech.rightHandBone);
     const { group: wClampGroup, bottomAnchor: wClampBottom, jawTip: wClampJawTip, centerAnchor: wClampCenter, screenTip: wClampScreenTip } = attachClampMeter(washerTech.leftHandBone, '224V', 'WASH INVERTER OK');
-    wClampGroup.position.set(-0.010, 0.074, 0.012);
-    const { group: wSprayGunGroup, grip: wGunGrip, brassCoupler: wBrassCoupler, nozzleTip: wNozzleTip } = attachSprayerGun(washerTech.rightHandBone);
+    const wProbeSocket = new THREE.Object3D();
+    wProbeSocket.position.set(-0.012, -0.078, 0.006);
+    wClampGroup.add(wProbeSocket);
+    const { group: wSprayGunGroup, hosePort: wGunPort, brassCoupler: wBrassCoupler, nozzleTip: wNozzleTip } = attachSprayerGun(washerTech.rightHandBone);
     wSprayGunGroup.visible = false;
     const WASHER_TECH_POSE = washerTech.bakePose({
-      hipDrop: -0.14,
+      hipDrop: -0.003,
       spinePitch: 0.22,
       spineYaw: 0.04,
       neckPitch: -0.02,
-      headPitch: 0.08,
-      headYaw: 0.06,
-      lFoot: new THREE.Vector3(0.135, washerTech.ankleToSoleY, 0.07),
-      rFoot: new THREE.Vector3(-0.135, washerTech.ankleToSoleY, -0.06),
+      headPitch: 0.29,
+      headYaw: 0.58,
+      lFoot: new THREE.Vector3(0.12, washerTech.ankleToSoleY, 0.035),
+      rFoot: new THREE.Vector3(-0.12, washerTech.ankleToSoleY, -0.035),
       lLegPole: new THREE.Vector3(0.24, 0.46, 0.56),
       rLegPole: new THREE.Vector3(-0.24, 0.46, 0.54),
       lFootYaw: 0.08,
       rFootYaw: -0.08,
-      rHand: new THREE.Vector3(-0.03, 1.58, 0.38),
-      rPole: new THREE.Vector3(-0.22, 1.62, 0.04),
-      aimTool: { base: wDriverRear, tip: wDriverTip, dir: new THREE.Vector3(-0.02, -0.44, 0.90), backDir: new THREE.Vector3(-0.84, 0.48, -0.24) },
+      rHand: new THREE.Vector3(-0.0314, 1.5814, 0.3787),
+      rPole: new THREE.Vector3(-0.3524, 1.39, 0.0684),
+      aimTool: {
+        base: wProbeRear,
+        tip: wProbeTip,
+        contact: posePoint(washerProbeTerminal, new THREE.Vector3(0, 0.006, 0), washerRepairPlacement),
+        dir: new THREE.Vector3(0.7539, -0.37, 0.9793),
+        backDir: new THREE.Vector3(-0.141, 0.13, -0.53),
+      },
       rCurl: 0.96,
       lHand: new THREE.Vector3(0.27, 1.26, 0.30),
       lPole: new THREE.Vector3(0.40, 1.08, 0.02),
-      lAimTool: { base: wClampCenter, tip: wClampScreenTip, dir: new THREE.Vector3(0.68, 0.36, 0.64), upFrom: wClampBottom, upTo: wClampJawTip, upDir: new THREE.Vector3(-0.14, 0.92, 0.36) },
+      readMeter: { base: wClampCenter, tip: wClampScreenTip, upFrom: wClampBottom, upTo: wClampJawTip },
       lCurl: 0.82,
+      lFingerFlexion: CLAMP_METER_FLEXION,
     });
     const WASHER_TECH_CLEAN_POSE = washerTech.bakePose({
-      hipDrop: -0.34,
+      hipDrop: -0.51,
       spinePitch: 0.32,
       spineYaw: 0.04,
       neckPitch: 0.08,
       headPitch: 0.14,
       headYaw: 0.02,
-      lFoot: new THREE.Vector3(0.14, washerTech.ankleToSoleY, 0.08),
-      rFoot: new THREE.Vector3(-0.14, washerTech.ankleToSoleY, -0.06),
-      lLegPole: new THREE.Vector3(0.28, 0.42, 0.58),
-      rLegPole: new THREE.Vector3(-0.28, 0.42, 0.56),
-      lFootYaw: 0.08,
-      rFootYaw: -0.08,
-      rHand: new THREE.Vector3(-0.08, 0.88, 0.25),
-      rPole: new THREE.Vector3(-0.26, 1.12, -0.02),
-      aimTool: { base: wBrassCoupler, tip: wNozzleTip, dir: new THREE.Vector3(0.06, -0.54, 0.84), backDir: new THREE.Vector3(-0.82, 0.44, -0.36) },
+      lFoot: new THREE.Vector3(0.22, washerTech.ankleToSoleY, 0.16),
+      rFoot: new THREE.Vector3(-0.13, 0.295, -0.35),
+      lLegPole: new THREE.Vector3(0.29, 0.86, 0.48),
+      rLegPole: new THREE.Vector3(-0.14, 0.04, 0.58),
+      lFootYaw: 0.18,
+      rFootYaw: -0.06,
+      rFootPitch: 0.88,
+      rToePitch: -0.32,
+      rHand: new THREE.Vector3(-0.175, 0.725, 0.21168),
+      rPole: new THREE.Vector3(-0.39, 0.662, -0.10),
+      aimTool: {
+        base: wBrassCoupler,
+        tip: wNozzleTip,
+        lookAt: posePoint(washerDisassembledRig, washerWashTarget, washerCleanPlacement),
+        backDir: new THREE.Vector3(-0.5612, 0.26, 0.5614),
+      },
       rCurl: 0.96,
       lHand: new THREE.Vector3(0.10, 0.39, 0.60),
       lPole: new THREE.Vector3(0.34, 0.68, 0.14),
@@ -5616,7 +5793,6 @@
 
     // ---- Instantiate Technician 3: Refrigerator & R32 Gas Service Specialist (one-knee-down beside Service Bay) ----
     const fridgeTech = await createTechnicianRig('fridge', [3.22, 0.0, 0.91], -1.30);
-    const { group: fWrenchGroup, baseAnchor: fWrenchBase, jawCenter: fWrenchJaw } = attachAdjustableWrench(fridgeTech.rightHandBone, 0.95);
     const FRIDGE_TECH_POSE = fridgeTech.bakePose({
       hipDrop: -0.51,
       spinePitch: 0.28,
@@ -5632,42 +5808,52 @@
       rFootYaw: -0.06,
       rFootPitch: 0.88,
       rToePitch: -0.32,
-      rHand: new THREE.Vector3(-0.135, 0.755, 0.415),
+      rHand: new THREE.Vector3(0.03664, 0.739, 0.441),
       rPole: new THREE.Vector3(-0.18, 0.82, 0.10),
-      aimTool: { base: fWrenchBase, tip: fWrenchJaw, dir: new THREE.Vector3(0.06, 0.05, 0.996), backDir: new THREE.Vector3(-0.84, 0.48, -0.24) },
-      rCurl: 0.96,
-      lHand: new THREE.Vector3(0.04, 0.625, 0.49),
+      rWristAim: new THREE.Vector3(0.10, -0.15, 1.34),
+      rBackDir: new THREE.Vector3(0, 1.0384, 0.24),
+      rCurl: 0.415,
+      // Rest the spare hand on the thigh, clear of the collar and the hand on the valve.
+      lHand: new THREE.Vector3(0.15227, 0.68176, 0.24056),
       lPole: new THREE.Vector3(0.22, 0.86, 0.14),
-      lWristAim: new THREE.Vector3(-0.36, -0.48, 0.80),
-      lBackDir: new THREE.Vector3(0.45, 0.82, 0.35),
-      lCurl: 0.86,
+      lWristAim: new THREE.Vector3(0.11685, -0.17515, 0.71636),
+      lBackDir: new THREE.Vector3(0.27, 1.1134, 0),
+      lCurl: 0.5072,
     });
     fridgeTech.mountRig();
     fridgeTech.applyBakedPose(FRIDGE_TECH_POSE, 1);
 
-    const MODE_STAGE_PLACEMENT = {
-      clean: { x: -0.20, y: 0.74, z: -0.78, yaw: 2.60, stepZ: -0.095 },
-      repair: { x: 0.68, y: 0.74, z: -0.82, yaw: 2.52, stepZ: -0.095 },
-      install: { x: -0.86, y: 0.52, z: -1.32, yaw: -1.68, stepZ: -0.250 },
-    };
-    MODE_STAGE_PLACEMENT.overview = MODE_STAGE_PLACEMENT.clean;
+    function addKneePad(parent) {
+      const pad = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.022, 0.18, 3, 0.008), matCharcoalRubber);
+      pad.castShadow = true;
+      pad.receiveShadow = true;
+      parent.add(pad);
+      return pad;
+    }
 
-    const tmpLadderPos = new THREE.Vector3();
-    const tmpWasherTechPos = new THREE.Vector3();
-    function applyTechnicianPose(modeKey, motion, immediate) {
+    const washerKneePad = addKneePad(washerDisassembledRig);
+    const fridgeKneePad = addKneePad(stageRoot);
+    function seatKneePad(pad, technician) {
+      const position = technician.boneByName.RightLeg.getWorldPosition(new THREE.Vector3());
+      pad.parent.worldToLocal(position);
+      pad.position.set(position.x, 0.011, position.z);
+      pad.rotation.y = technician.root.rotation.y;
+    }
+    seatKneePad(fridgeKneePad, fridgeTech);
+
+    function applyTechnicianPose(modeKey, motion) {
       const isClean = modeKey === 'clean';
       const isInstall = modeKey === 'install';
       const isRepair = modeKey === 'repair';
       const isWasherClean = modeKey === 'washer-clean';
-      const isWasherRepair = modeKey === 'washer-repair';
-      const isFridgeRepair = modeKey === 'fridge-repair';
       const poseKey = isRepair ? 'repair' : (isInstall ? 'install' : 'clean');
       const targetPose = POSE_CACHE[poseKey];
       const place = MODE_STAGE_PLACEMENT[poseKey];
 
-      const k = immediate ? 1 : 0.14;
-      technicianGroup.position.lerp(tmpLadderPos.set(place.x, place.y, place.z), k);
-      technicianGroup.rotation.y = THREE.MathUtils.lerp(technicianGroup.rotation.y, place.yaw, k);
+      // Each service depicts a separate setup. Swap the supported stance and
+      // its tools together while the camera eases between the setups.
+      technicianGroup.position.set(place.x, place.y, place.z);
+      technicianGroup.rotation.y = place.yaw;
 
       // Align A-frame ladder active step tread cleanly directly beneath AC technician's boots
       const curYaw = technicianGroup.rotation.y;
@@ -5678,37 +5864,31 @@
       );
       stepLadderGroup.rotation.y = curYaw;
 
-      acTech.applyBakedPose(targetPose, k);
-      boneByName.Spine2.rotateX(Math.sin(motion * 1.6) * 0.012);
+      acTech.applyBakedPose(targetPose, 1);
 
-      // Keep Washer & Fridge Technicians smoothly anchored (Washer Tech swaps to pressure-wash spray pose in Washer-Clean mode)
-      const wTargetPos = isWasherClean ? tmpWasherTechPos.set(-0.54, 0.0, 0.74) : tmpWasherTechPos.set(-0.70, 0.0, 0.12);
-      const wTargetYaw = isWasherClean ? -0.94 : -1.24;
-      washerTech.root.position.lerp(wTargetPos, k);
-      washerTech.root.rotation.y = THREE.MathUtils.lerp(washerTech.root.rotation.y, wTargetYaw, k);
-      washerTech.applyBakedPose(isWasherClean ? WASHER_TECH_CLEAN_POSE : WASHER_TECH_POSE, k);
-      washerTech.boneByName.Spine2.rotateX(Math.sin(motion * 1.5 + 1.1) * 0.012);
-      const wArmFreq = isWasherClean ? 2.6 : (isWasherRepair ? 4.2 : 3.4);
-      const wArmAmp = isWasherClean ? 0.045 : (isWasherRepair ? 0.048 : 0.035);
-      washerTech.boneByName.RightForeArm.rotateY(Math.sin(motion * wArmFreq) * wArmAmp);
+      const washerPlace = isWasherClean ? washerCleanPlacement : washerRepairPlacement;
+      washerTech.root.position.set(washerPlace.x, washerPlace.y, washerPlace.z);
+      washerTech.root.rotation.y = washerPlace.yaw;
+      washerTech.applyBakedPose(isWasherClean ? WASHER_TECH_CLEAN_POSE : WASHER_TECH_POSE, 1);
+      if (isWasherClean) {
+        washerTech.boneByName.Head.rotateY(Math.sin(motion * 1.25) * 0.025);
+        seatKneePad(washerKneePad, washerTech);
+      }
 
       fridgeTech.applyBakedPose(FRIDGE_TECH_POSE, 1);
-      fridgeTech.boneByName.Spine2.rotateX(Math.sin(motion * 1.45 + 2.3) * 0.012);
-      fridgeTech.boneByName.RightForeArm.rotateZ(Math.sin(motion * (isFridgeRepair ? 3.0 : 2.6)) * (isFridgeRepair ? 0.042 : 0.025));
 
-      const showSprayTools = (isClean || modeKey === 'overview' || activeFocus === 'ac') && !isInstall && !isRepair && !isWasherClean && !isWasherRepair && !isFridgeRepair;
+      const showSprayTools = (isClean || modeKey === 'overview' || activeFocus === 'ac') && !isInstall && !isRepair && !isWasherClean && modeKey !== 'washer-repair' && modeKey !== 'fridge-repair';
       techGunGroup.visible = showSprayTools;
       techClothMesh.visible = false;
       techClampGroup.visible = isRepair;
       techProbeGroup.visible = isRepair;
       techWrenchGroup.visible = isInstall;
-      wDriverGroup.visible = !isWasherClean;
+      wProbeGroup.visible = !isWasherClean;
       wClampGroup.visible = !isWasherClean;
       wSprayGunGroup.visible = isWasherClean;
-      fWrenchGroup.visible = true;
     }
 
-    // Zero-allocation in-place CatmullRom Tube updater (preserves single geometry, 0 GC / 0 memory leaks)
+    // Update flexible cables in place while their attachment points move with the hands.
     function createDynamicTube(pointCount, radius, tubularSegs, radialSegs, material) {
       const initPts = [];
       for (let i = 0; i < pointCount; i++) initPts.push(new THREE.Vector3(0, i * 0.1, 0));
@@ -5723,6 +5903,7 @@
     function updateDynamicTube(mesh, points) {
       const cfg = mesh.userData.tubeCfg;
       cfg.curve.points = points;
+      cfg.curve.updateArcLengths();
       const { tubularSegs, radialSegs, radius } = cfg;
       const frames = cfg.curve.computeFrenetFrames(tubularSegs, false);
       const posArr = mesh.geometry.attributes.position.array;
@@ -5751,29 +5932,28 @@
       mesh.geometry.computeBoundingSphere();
     }
 
-    const gunFeedHose = createDynamicTube(5, 0.011, 28, 8, matCharcoalRubber);
+    // Guide each cable away from the bottom of its tool before bending toward the other endpoint.
+    function cablePoint(tube, port, yOffset = 0) {
+      return tube.worldToLocal(port.localToWorld(new THREE.Vector3(0, yOffset, 0)));
+    }
+
+    const gunFeedHose = createDynamicTube(6, 0.011, 28, 8, matCharcoalRubber);
     cleaningRig.add(gunFeedHose);
 
-    const probeLeadTube = createDynamicTube(4, 0.0045, 20, 6, matProbeRed);
+    const probeLeadTube = createDynamicTube(6, 0.0045, 24, 6, matProbeRed);
     stageRoot.add(probeLeadTube);
 
-    const washerLeadTube = createDynamicTube(4, 0.0038, 18, 6, matProbeRed);
+    const washerLeadTube = createDynamicTube(7, 0.0038, 32, 6, matCharcoalRubber);
     stageRoot.add(washerLeadTube);
+    const washerProbeLead = createDynamicTube(6, 0.0038, 32, 6, matProbeRed);
+    stageRoot.add(washerProbeLead);
 
-    const washerGunHose = createDynamicTube(5, 0.010, 28, 8, matCharcoalRubber);
+    const washerGunHose = createDynamicTube(6, 0.010, 28, 8, matCharcoalRubber);
     washerGunHose.visible = false;
     washerDisassembledRig.add(washerGunHose);
 
-    applyTechnicianPose('overview', 0, true);
+    applyTechnicianPose('overview', 0);
     stageRoot.updateMatrixWorld(true);
-    const gunBottomInit = cleaningRig.worldToLocal(tGunGrip.localToWorld(new THREE.Vector3(0, -0.055, -0.015)));
-    updateDynamicTube(gunFeedHose, [
-      new THREE.Vector3(-0.82, 0.14, -0.78),
-      new THREE.Vector3(-0.68, 0.018, -0.44),
-      new THREE.Vector3(0.16, 0.018, -0.42),
-      new THREE.Vector3(0.18, 1.12, -0.84),
-      gunBottomInit,
-    ]);
 
     // ================= 5. REAL ATOMIZED MIST & COLD VAPOR PARTICLES (SHARED BUILDER) =================
     const particleRng = createRng(777);
@@ -6168,12 +6348,72 @@
     }, { passive: true });
 
     // ================= 8. PROJECT 3D CALLOUT ANCHORS (CLEAR OF APPLIANCE FACES) =================
+    const washerPin = document.getElementById('pin-washer');
     const anchors = [
       { el: document.getElementById('pin-ac'), localPos: new THREE.Vector3(0.26, 3.36, -1.25) },
-      { el: document.getElementById('pin-washer'), localPos: new THREE.Vector3(-1.76, 1.48, 0.48) },
+      { el: washerPin, localPos: new THREE.Vector3(-1.93, 1.48, 0.48) },
       { el: document.getElementById('pin-fridge'), localPos: new THREE.Vector3(2.38, 2.66, 0.25) },
     ];
     const tmpVec = new THREE.Vector3();
+    const pinProjection = new THREE.Vector3();
+    const washerPinClearance = [
+      ['Head', 0.20], ['Spine2', 0.17], ['Hips', 0.20],
+      ['LeftArm', 0.09], ['RightArm', 0.09],
+      ['LeftForeArm', 0.07], ['RightForeArm', 0.07],
+      ['LeftHand', 0.14], ['RightHand', 0.14],
+      ['LeftLeg', 0.09], ['RightLeg', 0.09],
+      ['LeftFoot', 0.12], ['RightFoot', 0.12],
+    ];
+    const projectedWasherTech = {};
+    let washerPinWidth = washerPin.offsetWidth;
+    let washerPinHeight = washerPin.offsetHeight;
+    const washerPinObserver = new ResizeObserver(() => {
+      washerPinWidth = washerPin.offsetWidth;
+      washerPinHeight = washerPin.offsetHeight;
+    });
+    washerPinObserver.observe(washerPin);
+
+    function projectWasherTechnician(w, h) {
+      const bounds = projectedWasherTech;
+      bounds.left = bounds.top = Infinity;
+      bounds.right = bounds.bottom = -Infinity;
+      const focalLength = camera.projectionMatrix.elements[5] * h / 2;
+      for (const [name, radius] of washerPinClearance) {
+        washerTech.boneByName[name].getWorldPosition(pinProjection);
+        pinProjection.applyMatrix4(camera.matrixWorldInverse);
+        const depth = -pinProjection.z;
+        if (depth <= camera.near) continue;
+        const padding = radius * focalLength / depth;
+        pinProjection.applyMatrix4(camera.projectionMatrix);
+        const x = (pinProjection.x + 1) * w / 2;
+        const y = (1 - pinProjection.y) * h / 2;
+        bounds.left = Math.min(bounds.left, x - padding);
+        bounds.right = Math.max(bounds.right, x + padding);
+        bounds.top = Math.min(bounds.top, y - padding);
+        bounds.bottom = Math.max(bounds.bottom, y + padding);
+      }
+      return bounds;
+    }
+
+    function positionWasherPin(x, y, minX, maxX, minY, maxY, w, h) {
+      const bounds = projectWasherTechnician(w, h);
+      // Include the active scale, the pin stem and a small visual gap.
+      const halfWidth = washerPinWidth * 0.52 + 5;
+      const above = washerPinHeight * 1.09 + 5;
+      const below = 16;
+      const overlaps = (x, y) => x + halfWidth > bounds.left && x - halfWidth < bounds.right &&
+        y + below > bounds.top && y - above < bounds.bottom;
+      if (!overlaps(x, y)) return [x, y];
+
+      const candidates = [
+        [bounds.left - halfWidth - 1, y],
+        [x, bounds.top - below - 1],
+        [bounds.right + halfWidth + 1, y],
+        [x, bounds.bottom + above + 1],
+      ];
+      return candidates.find(([px, py]) => px >= minX && px <= maxX &&
+        py >= minY && py <= maxY && !overlaps(px, py));
+    }
 
     function updateProjectedPins() {
       const w = wrap.clientWidth;
@@ -6202,8 +6442,14 @@
           a.el.style.pointerEvents = 'none';
           continue;
         }
-        const clampedX = Math.max(minX, Math.min(maxX, sx));
-        const clampedY = Math.max(minY, Math.min(maxY, sy));
+        let clampedX = Math.max(minX, Math.min(maxX, sx));
+        let clampedY = Math.max(minY, Math.min(maxY, sy));
+        if (a.el === washerPin) {
+          const position = positionWasherPin(clampedX, clampedY, minX, maxX, minY, maxY, w, h);
+          a.el.style.visibility = position ? '' : 'hidden';
+          if (!position) continue;
+          [clampedX, clampedY] = position;
+        }
         a.el.style.opacity = '1';
         a.el.style.pointerEvents = 'auto';
         a.el.style.left = `${clampedX.toFixed(1)}px`;
@@ -6271,11 +6517,10 @@
       acVane.rotation.x = 0.28 + Math.sin(motion * 1.4) * 0.18;
       condenserFan.rotation.z = -motion * 9.5;
       const openLidTarget = isCleanMode || isRepairMode ? 1.08 : (activeMode === 'overview' ? 0.85 : 0.0);
-      acFrontPivot.rotation.x = immediate ? -openLidTarget : THREE.MathUtils.lerp(acFrontPivot.rotation.x, -openLidTarget, 0.12);
+      acFrontPivot.rotation.x = -openLidTarget;
 
       cleaningRig.visible = (isCleanMode || activeMode === 'overview' || activeFocus === 'ac') && !isInstallMode && !isRepairMode && !isWasherCleanMode && !isWasherRepairMode && !isFridgeRepairMode;
       spiritLevel.visible = isInstallMode;
-      probeGroup.visible = false;
 
       // Washer Disassembly & High-Pressure Drum Wash + Inverter/Pump Repair State
       washerDisassembledRig.visible = isWasherCleanMode;
@@ -6295,46 +6540,72 @@
       manifoldNeedles.lo.pivot.rotation.z = manifoldNeedles.lo.base + Math.sin(motion * 2.4) * needleJitter;
       manifoldNeedles.hi.pivot.rotation.z = manifoldNeedles.hi.base + Math.cos(motion * 2.1) * needleJitter;
       sightGlassMat.emissiveIntensity = isFridgeRepairMode ? 0.95 + Math.sin(motion * 7.5) * 0.45 : 0.25;
-      valveWheelRing.rotation.y = isFridgeRepairMode ? Math.sin(motion * 2.0) * 0.22 : 0;
 
-      applyTechnicianPose(activeMode, motion, immediate);
+      applyTechnicianPose(activeMode, motion);
       gunFeedHose.visible = techGunGroup.visible && cleaningRig.visible;
       probeLeadTube.visible = isRepairMode;
-      washerLeadTube.visible = !isWasherCleanMode;
+      washerLeadTube.visible = wClampGroup.visible;
+      washerProbeLead.visible = wProbeGroup.visible;
       washerGunHose.visible = isWasherCleanMode;
 
       stageRoot.updateMatrixWorld(true);
       if (gunFeedHose.visible) {
-        const gBot = cleaningRig.worldToLocal(tGunGrip.localToWorld(new THREE.Vector3(0, -0.055, -0.015)));
+        const gBot = cablePoint(gunFeedHose, tGunPort);
         updateDynamicTube(gunFeedHose, [
-          new THREE.Vector3(0.35, 0.14, -0.34),
+          cleaningRig.worldToLocal(acPumpOutlet.getWorldPosition(new THREE.Vector3())),
           new THREE.Vector3(0.24, 0.032, -0.25),
           new THREE.Vector3(0.06, 0.032, -0.30),
           new THREE.Vector3(0.14, Math.max(0.95, gBot.y * 0.52), -0.80),
+          cablePoint(gunFeedHose, tGunPort, -0.10),
           gBot,
         ]);
       }
       if (probeLeadTube.visible) {
-        const pStart = stageRoot.worldToLocal(tClampBottom.getWorldPosition(new THREE.Vector3()));
-        const pEnd = stageRoot.worldToLocal(tProbeRear.getWorldPosition(new THREE.Vector3()));
+        const pStart = cablePoint(probeLeadTube, tClampBottom);
+        const pEnd = cablePoint(probeLeadTube, tProbeRear);
         const pMid1 = pStart.clone().lerp(pEnd, 0.32).add(new THREE.Vector3(-0.04, -0.14, 0.08));
         const pMid2 = pStart.clone().lerp(pEnd, 0.7).add(new THREE.Vector3(0.02, -0.1, 0.06));
-        updateDynamicTube(probeLeadTube, [pStart, pMid1, pMid2, pEnd]);
+        updateDynamicTube(probeLeadTube, [
+          pStart,
+          cablePoint(probeLeadTube, tClampBottom, -0.065),
+          pMid1,
+          pMid2,
+          cablePoint(probeLeadTube, tProbeRear, -0.055),
+          pEnd,
+        ]);
       }
       if (washerLeadTube.visible) {
-        const wStart = stageRoot.worldToLocal(wClampBottom.getWorldPosition(new THREE.Vector3()));
-        const wEnd = stageRoot.worldToLocal(washerTestTerminal.getWorldPosition(new THREE.Vector3()));
-        const wMid1 = wStart.clone().lerp(wEnd, 0.35).add(new THREE.Vector3(0.05, 0.01, 0.07));
-        const wMid2 = wStart.clone().lerp(wEnd, 0.72).add(new THREE.Vector3(0.02, 0.10, 0.02));
-        updateDynamicTube(washerLeadTube, [wStart, wMid1, wMid2, wEnd]);
+        // Loop past the glove and over the cabinet edge before reaching the terminal from above.
+        updateDynamicTube(washerLeadTube, [
+          cablePoint(washerLeadTube, wClampBottom),
+          cablePoint(washerLeadTube, wClampBottom, -0.085),
+          new THREE.Vector3(-0.90, 1.13, 0.65),
+          new THREE.Vector3(-1.00, 1.20, 0.65),
+          new THREE.Vector3(-1.08, 1.43, 0.58),
+          cablePoint(washerLeadTube, washerTestTerminal, 0.07),
+          cablePoint(washerLeadTube, washerTestTerminal, 0.009),
+        ]);
+      }
+      if (washerProbeLead.visible) {
+        const start = cablePoint(washerProbeLead, wProbeSocket);
+        const end = cablePoint(washerProbeLead, wProbeRear);
+        updateDynamicTube(washerProbeLead, [
+          start,
+          cablePoint(washerProbeLead, wProbeSocket, -0.05),
+          new THREE.Vector3(-0.87, 1.15, 0.57),
+          new THREE.Vector3(-1.02, 1.35, 0.54),
+          cablePoint(washerProbeLead, wProbeRear, -0.052),
+          end,
+        ]);
       }
       if (washerGunHose.visible) {
-        const wGunBot = washerDisassembledRig.worldToLocal(wGunGrip.localToWorld(new THREE.Vector3(0, -0.055, -0.015)));
+        const wGunBot = cablePoint(washerGunHose, wGunPort);
         updateDynamicTube(washerGunHose, [
-          new THREE.Vector3(-1.82, 0.14, 1.32),
+          washerDisassembledRig.worldToLocal(washerPumpOutlet.getWorldPosition(new THREE.Vector3())),
           new THREE.Vector3(-1.46, 0.028, 1.54),
           new THREE.Vector3(-0.80, 0.028, 1.36),
           new THREE.Vector3(-0.62, Math.max(0.36, wGunBot.y * 0.62), 0.96),
+          cablePoint(washerGunHose, wGunPort, -0.075),
           wGunBot,
         ]);
       }
@@ -6346,7 +6617,7 @@
       const sprayPulse = 0.92 + 0.08 * Math.sin(motion * 18);
       if (sprayActive) {
         const nozzleOrigin = acGroup.worldToLocal(tNozzleTip.getWorldPosition(new THREE.Vector3()));
-        const coilTarget = new THREE.Vector3(nozzleOrigin.x + 0.02, 2.79, -1.11);
+        const coilTarget = acWashTarget;
         orientFlatFanSpray(acSpray, nozzleOrigin, coilTarget, sprayPulse, isCleanMode ? 1.0 : 0.90);
         const sPosAttr = acSpray.geo.getAttribute('position');
         for (let i = 0; i < acSpray.count; i++) {
@@ -6379,7 +6650,7 @@
       washerSpray.group.visible = isWasherCleanMode;
       if (isWasherCleanMode) {
         const wNozOrigin = washerDisassembledRig.worldToLocal(wNozzleTip.getWorldPosition(new THREE.Vector3()));
-        const wDrumTarget = new THREE.Vector3(-1.11, 0.35, 1.15);
+        const wDrumTarget = washerWashTarget;
         orientFlatFanSpray(washerSpray, wNozOrigin, wDrumTarget, sprayPulse, 1.0);
         const wPosAttr = washerSpray.geo.getAttribute('position');
         for (let i = 0; i < washerSpray.count; i++) {
@@ -6479,6 +6750,7 @@
 
     function disposeScene() {
       renderer.setAnimationLoop(null);
+      washerPinObserver.disconnect();
       const disposedSkeletons = new Set();
       const disposedGeos = new Set();
       const disposedMats = new Set();
@@ -6561,7 +6833,7 @@
             wristStats: washerTech.getWristStats(),
             leftHand: w(washerTech.boneByName.LeftHand),
             rightHand: w(washerTech.boneByName.RightHand),
-            screwdriverTip: w(wDriverTip),
+            probeTip: w(wProbeTip),
             sprayNozzleTip: w(wNozzleTip),
             extractedDrumCenter: w(extractedDrumGroup),
             washerTerminal: w(washerTestTerminal),
@@ -6574,7 +6846,6 @@
             wristStats: fridgeTech.getWristStats(),
             leftHand: w(fridgeTech.boneByName.LeftHand),
             rightHand: w(fridgeTech.boneByName.RightHand),
-            wrenchJaw: w(fWrenchJaw),
             tankValveWorld: w(valveWheelRing),
             manifoldWorld: w(manifoldBody),
           },
@@ -6585,6 +6856,7 @@
         render: renderer.info.render,
         mode: activeMode,
         focus: activeFocus,
+        viewYaw: stageRoot.rotation.y,
       }),
       dispose: disposeScene,
     };

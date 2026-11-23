@@ -22,8 +22,8 @@ section.booking[tabindex] {
   height: 44px;
   padding: 10px;
   border-radius: 12px;
-  color: #0759c7;
-  background: #e9f4ff;
+  color: var(--mn-palette-link);
+  background: var(--mn-palette-soft);
 }
 
 .heading h2,
@@ -38,7 +38,7 @@ section.booking[tabindex] {
 .heading p,
 .help p {
   margin: 0;
-  color: #486379;
+  color: var(--mn-palette-muted);
   line-height: 1.55;
 }
 
@@ -77,6 +77,6 @@ section.booking[tabindex] {
   gap: 8px;
   min-height: 44px;
   margin-top: 8px;
-  color: #0759c7;
+  color: var(--mn-palette-link);
   overflow-wrap: anywhere;
 }

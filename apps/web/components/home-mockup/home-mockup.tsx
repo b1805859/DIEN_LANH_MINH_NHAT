@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
@@ -13,6 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -55,6 +56,8 @@ import {
   WaterHeaterIcon,
 } from './appliance-icons';
 import styles from './home-mockup.module.css';
+import { useMotionBudget } from '@/components/ui/use-motion-budget';
+import { HomeThreeScene } from '@/components/home-3d/home-three-scene';
 
 const revealBottomInset = 48;
 
@@ -291,7 +294,7 @@ const FEATURED_DEFAULT_REVIEW: CustomerReviewItem = {
   id: 'nguyen-van-hung',
   name: 'Anh Nguyễn Văn Hưng',
   district: 'Quận Ninh Kiều, Cần Thơ',
-  avatar: '/images/home-mockup/review-featured-living.webp',
+  avatar: '/images/home-mockup/review-featured-v1.jpg',
   spotlightImage: '/images/home-mockup/review-featured-living.webp',
   rating: '5.0/5',
   quote:
@@ -347,8 +350,9 @@ const ALL_REVIEWS: CustomerReviewItem[] = [FEATURED_DEFAULT_REVIEW, ...CUSTOMER_
 
 export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
   const heroRef = useRef<HTMLElement>(null);
-  const prefersReducedMotion = useReducedMotion();
-  const [selectedEquipment, setSelectedEquipment] = useState<string>('may-lanh');
+  const prefersReducedMotion = useMotionBudget() === 'reduced';
+  const [equipmentSelection, setEquipmentSelection] = useState({ id: 'may-lanh', focusScene: false });
+  const selectedEquipment = equipmentSelection.id;
   const [hasInteracted, setHasInteracted] = useState(false);
   const [activeStep, setActiveStep] = useState<number>(0);
   const [featuredReviewIdx, setFeaturedReviewIdx] = useState<number>(0);
@@ -366,10 +370,15 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
   const activeReview = ALL_REVIEWS[featuredReviewIdx] ?? FEATURED_DEFAULT_REVIEW;
   const ActiveFeaturedServiceIcon = activeReview.ServiceIcon;
 
-  const handleSelectEquipment = (id: string) => {
-    setSelectedEquipment(id);
+  const handleSelectEquipment = useCallback((id: string) => {
+    setEquipmentSelection({ id, focusScene: true });
     setHasInteracted(true);
-  };
+  }, []);
+
+  const handleSceneEquipment = useCallback((id: string) => {
+    setEquipmentSelection({ id, focusScene: false });
+    setHasInteracted(true);
+  }, []);
 
   return (
     <div className={styles.pageWrap}>
@@ -379,61 +388,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         className={styles.heroBand}
         aria-label="Giới thiệu Điện lạnh Minh Nhật"
       >
-        <div className={styles.heroBackdropMedia} aria-hidden="true">
-          <div className={styles.heroSceneWrap} data-u216="backdrop">
-            <Image
-              src="/images/home-mockup/hero-mockup-v4.jpg"
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 1580px"
-              className={styles.heroBgImg}
-            />
-          </div>
-          <div className={styles.heroLeftReadabilityVeil} />
+        <div className={styles.mobileHeroIntro}>
+          <p role="heading" aria-level={1}>Bạn cần dịch vụ gì?</p>
+          <span>Cần Thơ</span>
         </div>
-
-        {/* Mockup bottom-right two-tone curved blue wave */}
-        <svg
-          className={styles.heroWaveSvg}
-          viewBox="0 0 620 260"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M140 260C315 224 468 158 620 42V260H140Z"
-            fill="url(#mnHeroWaveOuter)"
-          />
-          <path
-            d="M235 260C382 228 504 176 620 96V260H235Z"
-            fill="url(#mnHeroWaveInner)"
-          />
-          <defs>
-            <linearGradient
-              id="mnHeroWaveOuter"
-              x1="160"
-              y1="256"
-              x2="620"
-              y2="48"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="#5cc5f6" />
-              <stop offset="0.55" stopColor="#2ca6ec" />
-              <stop offset="1" stopColor="#0e84d6" />
-            </linearGradient>
-            <linearGradient
-              id="mnHeroWaveInner"
-              x1="250"
-              y1="260"
-              x2="620"
-              y2="104"
-              gradientUnits="userSpaceOnUse"
-            >
-              <stop stopColor="#0979c6" />
-              <stop offset="1" stopColor="#0060ac" />
-            </linearGradient>
-          </defs>
-        </svg>
+        <HomeThreeScene selection={equipmentSelection} onEquipmentChange={handleSceneEquipment} />
+        <div className={styles.hero3dVeil} aria-hidden="true" />
 
         <div className={`${styles.container} ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
@@ -494,17 +454,6 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               </li>
             </ul>
           </div>
-
-          <div className={styles.mobileHeroCard} data-u216="art">
-            <Image
-              src="/images/home-mockup/hero-mockup-v4.jpg"
-              alt="Kỹ thuật viên Điện lạnh Minh Nhật kiểm tra và bảo dưỡng máy lạnh tại nhà"
-              fill
-              priority
-              sizes="(max-width: 900px) 100vw, 480px"
-              className={styles.mobileHeroImg}
-            />
-          </div>
         </div>
       </section>
 
@@ -543,7 +492,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                     transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                     onClick={() => handleSelectEquipment(item.id)}
                   >
-                    {isSelected && !prefersReducedMotion && (
+                    {isSelected && (
                       <motion.span
                         layoutId="home-device-active-ring"
                         className={styles.deviceActiveRing}
@@ -643,7 +592,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                   type="button"
                   className={styles.filterResetBtn}
                   onClick={() => {
-                    setSelectedEquipment('may-lanh');
+                    setEquipmentSelection({ id: 'may-lanh', focusScene: true });
                     setHasInteracted(false);
                   }}
                 >
@@ -708,6 +657,24 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         labelledBy="home-process-heading"
       >
         <div className={styles.container}>
+          <div className={styles.mobileProcess}>
+            <p className={styles.mobileKicker}>Đồng hành cùng bạn</p>
+            <h2>Quy trình phục vụ</h2>
+            <ol className={styles.mobileProcessGrid}>
+              {PROCESS_STEPS.map((step) => {
+                const Icon = step.Icon;
+                return (
+                  <li key={step.number}>
+                    <span className={styles.mobileStepArt}>
+                      <Icon size={46} />
+                      <span aria-hidden="true">{step.number}</span>
+                    </span>
+                    <h3>{step.title}</h3>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
           <div className={styles.processPanel}>
             <div className={styles.processHeaderCol}>
               <MockupRevealHeading
@@ -812,8 +779,8 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               >
                 <defs>
                   <linearGradient id="mnAboutStripeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#009ae8" />
-                    <stop offset="100%" stopColor="#006ec0" />
+                    <stop offset="0%" stopColor="var(--mn-palette-pink)" />
+                    <stop offset="100%" stopColor="var(--mn-palette-pink)" />
                   </linearGradient>
                 </defs>
                 <path
@@ -886,12 +853,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
           />
           <defs>
             <linearGradient id="mnRevTopWave1" x1="80" y1="0" x2="380" y2="155" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#d7effd" stopOpacity="0.65" />
-              <stop offset="1" stopColor="#b3e0fc" stopOpacity="0.85" />
+              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.65" />
+              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.85" />
             </linearGradient>
             <linearGradient id="mnRevTopWave2" x1="165" y1="0" x2="380" y2="118" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#bae3fc" stopOpacity="0.75" />
-              <stop offset="1" stopColor="#8fd0fa" stopOpacity="0.9" />
+              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.75" />
+              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.9" />
             </linearGradient>
           </defs>
         </svg>
@@ -912,17 +879,57 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
           />
           <defs>
             <linearGradient id="mnRevBotWave1" x1="0" y1="120" x2="420" y2="0" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#d2ecfd" stopOpacity="0.6" />
-              <stop offset="1" stopColor="#9ed6fb" stopOpacity="0.88" />
+              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.6" />
+              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.88" />
             </linearGradient>
             <linearGradient id="mnRevBotWave2" x1="110" y1="120" x2="420" y2="28" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#b0dffb" stopOpacity="0.75" />
-              <stop offset="1" stopColor="#6ebef6" stopOpacity="0.92" />
+              <stop stopColor="var(--mn-palette-peach)" stopOpacity="0.75" />
+              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.92" />
             </linearGradient>
           </defs>
         </svg>
 
         <div className={styles.container}>
+          <div className={styles.mobileReviews}>
+            <p className={styles.mobileKicker}>Đánh giá khách hàng</p>
+            <h2>Khách hàng nói gì?</h2>
+            <div className={styles.mobileReviewList}>
+              {ALL_REVIEWS.map((review) => {
+                const ServiceIcon = review.ServiceIcon;
+                return (
+                  <article key={review.id} className={styles.mobileReviewCard}>
+                    <div className={styles.mobileReviewPerson}>
+                      <Image
+                        src={review.avatar}
+                        alt={review.name}
+                        width={38}
+                        height={38}
+                        sizes="38px"
+                        className={styles.mobileReviewAvatar}
+                        style={review.id === 'nguyen-van-hung' ? { objectPosition: '39% 22%' } : undefined}
+                      />
+                      <div>
+                        <h3>{review.name}</h3>
+                        <p>{review.district}</p>
+                      </div>
+                    </div>
+                    <div className={styles.mobileReviewRating} aria-label={`Đánh giá ${review.rating} sao`}>
+                      <span aria-hidden="true">★★★★★</span>
+                      <strong>{review.rating}</strong>
+                    </div>
+                    <blockquote>“{review.quote.replace(/”$/g, '')}”</blockquote>
+                    <Link
+                      href={validSlugs.has(review.serviceSlug) ? `/services/${review.serviceSlug}` : '/services'}
+                      className={styles.mobileReviewService}
+                    >
+                      <ServiceIcon size={13} />
+                      <span>{review.serviceLabel}</span>
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
           <header className={styles.reviewsHeader}>
             <div className={styles.reviewsEyebrowRow}>
               <span className={styles.reviewsEyebrowLineLeft} aria-hidden="true" />
@@ -1069,12 +1076,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                       />
                       <defs>
                         <linearGradient id="mnFeatWaveOuter" x1="0" y1="68" x2="240" y2="0" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#4cc0f6" />
-                          <stop offset="1" stopColor="#0d82d6" />
+                          <stop stopColor="var(--mn-palette-orange)" />
+                          <stop offset="1" stopColor="var(--mn-palette-pink)" />
                         </linearGradient>
                         <linearGradient id="mnFeatWaveInner" x1="58" y1="68" x2="240" y2="16" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="#0a78c8" />
-                          <stop offset="1" stopColor="#005ca6" />
+                          <stop stopColor="var(--mn-palette-pink)" />
+                          <stop offset="1" stopColor="var(--mn-palette-pink)" />
                         </linearGradient>
                       </defs>
                     </svg>
@@ -1186,13 +1193,29 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
   );
 }
 
-export function HomePreFooterCta() {
+export function HomePreFooterCta({ mobileAbout = false, mobileServices = false }: { mobileAbout?: boolean; mobileServices?: boolean } = {}) {
   return (
     <StaggeredServiceCards
-      className={styles.preFooterBand}
+      className={`${styles.preFooterBand} ${mobileAbout ? styles.aboutMobileCta : ''} ${mobileServices ? styles.servicesMobileCta : ''}`}
       labelledBy="home-prefooter-heading"
     >
       <div className={styles.container}>
+        {mobileServices && <div className={styles.servicesMobileContact}>
+          <h2>Chưa biết chọn dịch vụ nào?</h2>
+          <p>Mô tả tình trạng thiết bị để Minh Nhật tư vấn.</p>
+          <div>
+            <a href={siteContent.phoneHref}>Gọi {siteContent.phoneDisplay}</a>
+            <a href={siteContent.zalo} target="_blank" rel="noreferrer">Nhắn Zalo</a>
+          </div>
+        </div>}
+        {mobileAbout && <div className={styles.aboutMobileContact}>
+          <h2>Cần thợ đến kiểm tra?</h2>
+          <p>Liên hệ để Minh Nhật tư vấn và hẹn lịch phù hợp với bạn.</p>
+          <div>
+            <a href={siteContent.phoneHref}>Gọi {siteContent.phoneDisplay}</a>
+            <a href={siteContent.zalo} target="_blank" rel="noreferrer">Nhắn Zalo</a>
+          </div>
+        </div>}
         <div className={styles.preFooterCard} data-u251-card>
           <div className={styles.preFooterLead}>
             <span className={styles.preFooterIconWrap} aria-hidden="true">

@@ -6,7 +6,7 @@ html .mn-site[data-home] { font-family: var(--font-be-vietnam-pro), Helvetica, s
 html .mn-site[data-home] > header.mn-header { width:calc(100% - 32px); max-width:1200px; padding-top:16px; }
 html .mn-site[data-home] > header.mn-header .mn-nav-shell { background:#fff!important; }
 html .mn-site[data-home] > header.mn-header .mn-brand, html .mn-site[data-home] > header.mn-header .mn-hotline strong { color:#18364c!important; }
-html .mn-site[data-home] > header.mn-header .mn-nav-book { background:#0c5bd3!important; }
+html .mn-site[data-home] > header.mn-header .mn-nav-book { background:var(--mn-palette-accent)!important; }
 .approved-home-frame { max-width:1200px!important; margin-inline:auto!important; }
 .approved-home-frame > .approved-home-hero { margin:16px 16px 0; padding:28px 22px 0; border:1px solid #d8edf8; border-radius:24px; background:linear-gradient(120deg,#f2fbff,#e8f8ff); overflow:hidden; }
 .approved-home-hero [class*="eyebrow"] { font-size:11px!important; font-weight:700; letter-spacing:.09em; color:#0977a7!important; margin-bottom:18px!important; }

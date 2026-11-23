@@ -1,0 +1,94 @@
+{
+  "reference": {
+    "process": {
+      "width": 390,
+      "height": 474.5,
+      "items": [
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        }
+      ]
+    },
+    "reviews": {
+      "width": 390,
+      "height": 1038.71875,
+      "items": [
+        {
+          "width": 362,
+          "height": 253.1875
+        },
+        {
+          "width": 362,
+          "height": 205.59375
+        },
+        {
+          "width": 362,
+          "height": 205.59375
+        },
+        {
+          "width": 362,
+          "height": 205.59375
+        }
+      ]
+    }
+  },
+  "actual": {
+    "process": {
+      "width": 390,
+      "height": 474.5,
+      "items": [
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        },
+        {
+          "width": 176,
+          "height": 162
+        }
+      ]
+    },
+    "reviews": {
+      "width": 390,
+      "height": 1031.71875,
+      "items": [
+        {
+          "width": 362,
+          "height": 251.4375
+        },
+        {
+          "width": 362,
+          "height": 203.84375
+        },
+        {
+          "width": 362,
+          "height": 203.84375
+        },
+        {
+          "width": 362,
+          "height": 203.84375
+        }
+      ]
+    }
+  }
+}

@@ -86,6 +86,7 @@ export function useDraggableBubble<T extends HTMLElement>() {
     ref,
     onPointerDown(event: PointerEvent<T>) {
       if (!window.matchMedia(mobileQuery).matches || !event.isPrimary || event.button !== 0) return;
+      if (getComputedStyle(event.currentTarget).position !== 'fixed') return;
       if (event.pointerType === 'mouse') event.preventDefault();
       suppressClick.current = false;
       const rect = event.currentTarget.getBoundingClientRect();

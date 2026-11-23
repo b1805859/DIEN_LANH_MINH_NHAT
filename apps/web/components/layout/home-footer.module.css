@@ -6,8 +6,8 @@
   position: relative;
   width: 100%;
   margin-top: 0;
-  background: radial-gradient(ellipse 90% 50% at 50% -15%, rgba(0, 170, 230, 0.16), transparent 75%), #071728 !important;
-  color: #e2ecf5 !important;
+  background: radial-gradient(ellipse 90% 50% at 50% -15%, rgba(218, 41, 112, 0.16), transparent 75%), #071728 !important;
+  color: var(--mn-palette-soft) !important;
   overflow: clip !important;
   border-top: 1px solid transparent !important;
   padding: 0 !important;
@@ -19,7 +19,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent 0%, rgba(38, 210, 237, 0.3) 25%, rgba(0, 198, 255, 0.8) 50%, rgba(38, 210, 237, 0.3) 75%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(218, 41, 112, 0.3) 25%, rgba(218, 41, 112, 0.8) 50%, rgba(218, 41, 112, 0.3) 75%, transparent 100%);
   pointer-events: none;
 }
 
@@ -87,7 +87,7 @@
 .brandDesc {
   font-size: 13.5px;
   line-height: 1.65;
-  color: #b8d3e8;
+  color: var(--mn-palette-border);
   margin: 0;
 }
 
@@ -101,12 +101,12 @@
   border: 1px solid rgba(255, 255, 255, 0.07);
   font-size: 12.5px;
   line-height: 1.5;
-  color: #b0cee6;
+  color: var(--mn-palette-border);
 }
 
 .workHours svg {
   flex-shrink: 0;
-  color: #26d2ed;
+  color: var(--mn-palette-link);
   margin-top: 2px;
 }
 
@@ -133,7 +133,7 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #cbe3f7;
+  color: var(--mn-palette-surface);
   text-decoration: none;
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
@@ -144,11 +144,11 @@
 }
 
 .socialBtn:hover {
-  background: rgba(0, 198, 255, 0.15);
-  border-color: rgba(0, 198, 255, 0.5);
+  background: rgba(218, 41, 112, 0.15);
+  border-color: rgba(218, 41, 112, 0.5);
   color: #fff;
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px -4px rgba(0, 198, 255, 0.3);
+  box-shadow: 0 6px 16px -4px rgba(218, 41, 112, 0.3);
 }
 
 /* Columns General */
@@ -169,7 +169,7 @@
   width: 24px;
   height: 2px;
   border-radius: 1px;
-  background: linear-gradient(90deg, #00c6ff, #0072ff);
+  background: linear-gradient(90deg, #ffa513, #b70979);
   margin-top: 6px;
 }
 
@@ -189,7 +189,7 @@
   min-height: 44px;
   padding-block: 6px;
   font-size: 13.5px;
-  color: #b8d4ea;
+  color: var(--mn-palette-border);
   text-decoration: none;
   transition:
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
@@ -200,7 +200,7 @@
 
 .navLink svg {
   flex-shrink: 0;
-  color: #23d4fa;
+  color: var(--mn-palette-link);
   opacity: 0.6;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
@@ -212,7 +212,7 @@
 
 .navLink:hover svg {
   opacity: 1;
-  color: #38d9ff;
+  color: var(--mn-palette-coral);
   transform: translateX(1px);
 }
 
@@ -231,12 +231,12 @@
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: #b8ddf5;
+  color: var(--mn-palette-border);
 }
 
 .trustItem svg {
   flex-shrink: 0;
-  color: #28e0b9 !important;
+  color: var(--mn-palette-link) !important;
 }
 
 .hotlineIcon svg {
@@ -245,14 +245,14 @@
 
 .navLink svg {
   flex-shrink: 0;
-  color: #23d4fa !important;
+  color: var(--mn-palette-link) !important;
   opacity: 0.6;
   transition: transform 0.2s ease, opacity 0.2s ease;
 }
 
 .workHours svg,
 .contactItem svg {
-  color: #23d4fa !important;
+  color: var(--mn-palette-link) !important;
 }
 
 /* Column 4: Contact & Hotline Card */
@@ -268,8 +268,8 @@
   gap: 14px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(0, 198, 255, 0.08) 0%, rgba(7, 89, 199, 0.15) 100%);
-  border: 1px solid rgba(0, 198, 255, 0.35);
+  background: linear-gradient(135deg, rgba(218, 41, 112, 0.08) 0%, rgba(218, 41, 112, 0.15) 100%);
+  border: 1px solid rgba(218, 41, 112, 0.35);
   text-decoration: none;
   transition:
     transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -280,10 +280,10 @@
 }
 
 .hotlineBox:hover {
-  background: linear-gradient(135deg, rgba(0, 198, 255, 0.14) 0%, rgba(7, 89, 199, 0.22) 100%);
-  border-color: rgba(0, 198, 255, 0.65);
+  background: linear-gradient(135deg, rgba(218, 41, 112, 0.14) 0%, rgba(218, 41, 112, 0.22) 100%);
+  border-color: rgba(218, 41, 112, 0.65);
   transform: translateY(-3px);
-  box-shadow: 0 12px 28px -6px rgba(0, 198, 255, 0.25);
+  box-shadow: 0 12px 28px -6px rgba(218, 41, 112, 0.25);
 }
 
 .hotlineIcon {
@@ -293,10 +293,10 @@
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  background: #00c6ff;
+  background: var(--mn-palette-accent);
   color: #001628;
   flex-shrink: 0;
-  box-shadow: 0 0 16px rgba(0, 198, 255, 0.4);
+  box-shadow: 0 0 16px rgba(218, 41, 112, 0.4);
 }
 
 .hotlineCopy {
@@ -307,7 +307,7 @@
 .hotlineLabel {
   font-size: 11px;
   font-weight: 500;
-  color: #8edcfc;
+  color: var(--mn-palette-border);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -328,14 +328,14 @@
   padding-block: 6px;
   font-size: 13px;
   line-height: 1.5;
-  color: #b8d4ea;
+  color: var(--mn-palette-border);
   text-decoration: none;
   transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .contactItem svg {
   flex-shrink: 0;
-  color: #38d9ff;
+  color: var(--mn-palette-coral);
   margin-top: 3px;
 }
 
@@ -381,7 +381,7 @@
   justify-content: space-between;
   gap: 20px;
   font-size: 12.5px;
-  color: #a6c5de;
+  color: var(--mn-palette-peach);
   /* Extra right padding so floating Zalo & AI buttons do not overlap legal links */
   padding-right: 180px;
 }
@@ -401,13 +401,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  color: #a6c5de;
+  color: var(--mn-palette-peach);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .legalLink:hover {
-  color: #38d9ff;
+  color: var(--mn-palette-coral);
   text-decoration: underline;
 }
 
@@ -468,4 +468,19 @@
   .legalLinks {
     gap: 2px 14px;
   }
+}
+
+.compactContent { display: none; }
+@media (max-width: 680px) {
+  :global(html .mn-site) .footerWrapper.compactMobile { background: #10354e !important; border-top: 0 !important; }
+  .compactMobile > .container, .compactMobile > .glowBorder { display: none; }
+  .compactContent { display: block; padding: 19px 16px; color: var(--mn-palette-soft); font-family: Arial, sans-serif; font-size: 12px; line-height: 1.6; }
+  .compactContent > strong { font-size: 14px; font-weight: 700; }
+  :global(html .mn-site) .compactContent > p { margin: 8px 0 0; color: var(--mn-palette-border); font-size: 11px; line-height: 1.6; font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+}
+@media (max-width: 680px) {
+  :global(html .mn-site) .footerWrapper.compactMobile .compactContent > p { font-size: 11px; line-height: 1.6; }
+}
+@media (max-width: 680px) {
+  :global(html .mn-site) .footerWrapper.compactMobile .compactContent > p { font-size: 11px !important; line-height: 17.6px !important; }
 }

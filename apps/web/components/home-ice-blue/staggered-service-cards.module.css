@@ -1,5 +1,5 @@
 .u251 {
-  --ux-accent: var(--mn-ice, #0759c7);
+  --ux-accent: var(--mn-ice, var(--mn-palette-accent));
   --ux-ease: cubic-bezier(.2, .8, .2, 1);
 }
 

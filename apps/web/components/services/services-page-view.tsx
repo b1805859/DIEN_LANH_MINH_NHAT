@@ -16,6 +16,7 @@ import {
   Coins,
   Headphones,
   ArrowRight,
+  ChevronRight,
   Settings,
 } from 'lucide-react';
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
@@ -24,11 +25,11 @@ import type { WebsiteService } from '@/lib/content/website-content';
 import styles from './services-page.module.css';
 
 const CATEGORIES = [
-  { id: 'all', label: 'Tất cả dịch vụ', icon: LayoutGrid },
-  { id: 'may-lanh', label: 'Máy lạnh', icon: Snowflake },
-  { id: 'may-giat', label: 'Máy giặt', icon: WashingMachine },
-  { id: 'tu-lanh', label: 'Tủ lạnh', icon: Refrigerator },
-  { id: 'dien-nuoc', label: 'Điện nước – Nóng lạnh', icon: Droplets },
+  { id: 'all', label: 'Tất cả dịch vụ', shortLabel: 'Tất cả', icon: LayoutGrid },
+  { id: 'may-lanh', label: 'Máy lạnh', shortLabel: 'Máy lạnh', icon: Snowflake },
+  { id: 'may-giat', label: 'Máy giặt', shortLabel: 'Máy giặt', icon: WashingMachine },
+  { id: 'tu-lanh', label: 'Tủ lạnh', shortLabel: 'Tủ lạnh', icon: Refrigerator },
+  { id: 'dien-nuoc', label: 'Điện nước – Nóng lạnh', shortLabel: 'Điện nước', icon: Droplets },
 ] as const;
 
 type CategoryId = (typeof CATEGORIES)[number]['id'];
@@ -57,6 +58,9 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
     });
   }, [activeCategory, services]);
 
+  const categoryTitle = activeCategory === 'all' ? 'Tất cả dịch vụ'
+    : activeCategory === 'dien-nuoc' ? 'Điện nước & thiết bị khác'
+    : CATEGORIES.find((category) => category.id === activeCategory)?.label;
   const firstRow = filteredServices.slice(0, 4);
   const restServices = filteredServices.slice(4);
 
@@ -64,7 +68,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
     <motion.div
       key={service.slug}
       layout={!prefersReducedMotion}
-      initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+      initial={false}
       animate={{ opacity: 1, y: 0 }}
       exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
       transition={{ duration: 0.24, delay: (index % 4) * 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -89,7 +93,8 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           <div className={styles.cardCaption}>
             <h2 className={styles.cardTitle}>{service.title}</h2>
             <span className={styles.cardArrow} aria-hidden="true">
-              <ArrowRight size={18} strokeWidth={2.2} />
+              <ArrowRight className={styles.desktopArrow} size={18} strokeWidth={2.2} />
+              <ChevronRight className={styles.mobileArrow} size={16} strokeWidth={2.2} />
             </span>
           </div>
         </Link>
@@ -102,6 +107,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
       <div className="mn-container">
         <section className={`mn-services-catalog-hero ${styles.heroSection}`} aria-label="Giới thiệu dịch vụ" data-u216-hero>
           <div className={styles.heroHeader}>
+            <p className={styles.mobileKicker}>Điện Lạnh Minh Nhật · Cần Thơ</p>
             <div className={styles.badgePill} data-u216="badge">
               <Settings size={16} strokeWidth={2.2} className={styles.badgeIcon} aria-hidden="true" />
               <span>Dịch vụ của chúng tôi</span>
@@ -110,6 +116,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
               <HeroWords text="Dịch vụ điện lạnh" />{' '}
               <span className={styles.cyanHighlight}><HeroWords text="chuyên nghiệp" start={4} /></span>
             </h1>
+            <p className={styles.mobileIntro}>Bạn cần hỗ trợ thiết bị nào?</p>
           </div>
           <div className={styles.heroArt}>
             <Image
@@ -129,7 +136,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           aria-label="Lọc danh mục dịch vụ"
           data-reveal=""
         >
-          <div className={styles.filterBar} role="tablist">
+          <div className={styles.filterBar} role="group" aria-label="Lọc theo thiết bị">
             {CATEGORIES.map((category) => {
               const IconComp = category.icon;
               const isActive = activeCategory === category.id;
@@ -137,33 +144,36 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
                 <motion.button
                   key={category.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls="services-grid"
+                  tabIndex={0}
+                  aria-pressed={isActive}
+                  aria-controls={restServices.length ? 'services-grid services-grid-more' : 'services-grid'}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                   onClick={() => setActiveCategory(category.id)}
                   className={`${styles.filterPill} ${isActive ? styles.filterPillActive : ''}`}
                 >
-                  {isActive && !prefersReducedMotion && (
+                  {isActive && (
                     <motion.span
-                      layoutId="services-filter-active-bg"
+                      layoutId={prefersReducedMotion ? undefined : 'services-filter-active-bg'}
                       className={styles.filterPillBg}
                       transition={{ type: 'spring', stiffness: 440, damping: 32 }}
                       aria-hidden="true"
                     />
                   )}
                   <IconComp size={18} strokeWidth={2.2} className={styles.pillIcon} aria-hidden="true" />
-                  <span className={styles.pillLabel}>{category.label}</span>
+                  <span className={`${styles.pillLabel} ${styles.desktopFilterLabel}`}>{category.label}</span>
+                  <span className={`${styles.pillLabel} ${styles.mobileFilterLabel}`}>{category.shortLabel}</span>
                 </motion.button>
               );
             })}
           </div>
         </nav>
 
+        <div className={styles.mobileStatus} aria-live="polite" aria-atomic="true">
+          <strong>{categoryTitle}</strong><span>{filteredServices.length} dịch vụ</span>
+        </div>
         <section
           id="services-grid"
           aria-label="Danh sách dịch vụ"
-          aria-live="polite"
         >
           <div className={styles.cardsGrid}>
             <AnimatePresence mode="popLayout">
@@ -172,7 +182,21 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           </div>
         </section>
 
+        {restServices.length > 0 && (
+          <section
+            id="services-grid-more"
+            className={styles.gridWrapperMore}
+            aria-label="Danh sách dịch vụ khác"
+          >
+            <div className={styles.cardsGrid}>
+              <AnimatePresence mode="popLayout">
+                {restServices.map((service, idx) => renderCard(service, idx + 4))}
+              </AnimatePresence>
+            </div>
+          </section>
+        )}
         <section className={styles.benefitsSection} aria-label="Cam kết và lợi ích dịch vụ" data-reveal="">
+          <h2 className={styles.mobileBenefitsHeading}>Cam kết khi phục vụ</h2>
           <div className={styles.benefitsBar}>
             {BENEFITS.map((item) => {
               const BenefitIcon = item.icon;
@@ -186,18 +210,6 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           </div>
         </section>
 
-        {restServices.length > 0 && (
-          <section
-            className={styles.gridWrapperMore}
-            aria-label="Danh sách dịch vụ khác"
-          >
-            <div className={styles.cardsGrid}>
-              <AnimatePresence mode="popLayout">
-                {restServices.map((service, idx) => renderCard(service, idx + 4))}
-              </AnimatePresence>
-            </div>
-          </section>
-        )}
       </div>
     </div>
   );

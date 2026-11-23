@@ -50,9 +50,9 @@ html .mn-site .mn-header[data-scrolled='true']::before {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    rgba(236, 250, 254, 0.96) 0%,
-    rgba(236, 250, 254, 0.88) 72%,
-    rgba(236, 250, 254, 0) 100%
+    rgba(249, 248, 253, 0.96) 0%,
+    rgba(249, 248, 253, 0.88) 72%,
+    rgba(249, 248, 253, 0) 100%
   );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

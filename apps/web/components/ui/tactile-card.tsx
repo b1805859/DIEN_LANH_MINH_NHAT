@@ -21,7 +21,7 @@ export function TactileCard({
   const ref = useRef<HTMLDivElement>(null);
 
   const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== 'mouse') return;
+    if (prefersReducedMotion || event.pointerType !== 'mouse') return;
     const node = ref.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();
@@ -29,18 +29,15 @@ export function TactileCard({
     const y = ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100;
     node.style.setProperty('--mx', `${x.toFixed(1)}%`);
     node.style.setProperty('--my', `${y.toFixed(1)}%`);
-  }, []);
-
-  if (prefersReducedMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  }, [prefersReducedMotion]);
 
   return (
     <motion.div
       ref={ref}
       onPointerMove={handlePointerMove}
-      whileHover={{ y: -lift }}
-      whileTap={{ scale: 0.985 }}
+      tabIndex={-1}
+      whileHover={prefersReducedMotion ? undefined : { y: -lift }}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
       transition={{ type: 'spring', stiffness: 380, damping: 28, mass: 0.8 }}
       className={`mn-tactile-card ${className}`.trim()}
     >

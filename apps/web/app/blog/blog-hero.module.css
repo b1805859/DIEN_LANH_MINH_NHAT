@@ -10,11 +10,11 @@
   :global(.mn-site[data-inner-page]) .hero :global(.mn-page-hero-shade) {
     background: linear-gradient(
       90deg,
-      rgba(242, 249, 255, 0.99) 0%,
-      rgba(242, 249, 255, 0.96) 44%,
-      rgba(242, 249, 255, 0.86) 58%,
-      rgba(242, 249, 255, 0.44) 74%,
-      rgba(242, 249, 255, 0.04) 88%
+      rgba(252, 251, 255, 0.99) 0%,
+      rgba(252, 251, 255, 0.96) 44%,
+      rgba(252, 251, 255, 0.86) 58%,
+      rgba(252, 251, 255, 0.44) 74%,
+      rgba(252, 251, 255, 0.04) 88%
     ) !important;
   }
 
@@ -22,10 +22,10 @@
     :global(.mn-site[data-inner-page]) .hero :global(.mn-page-hero-shade) {
       background: linear-gradient(
         90deg,
-        rgba(242, 249, 255, 0.99) 0%,
-        rgba(242, 249, 255, 0.96) 66%,
-        rgba(242, 249, 255, 0.84) 86%,
-        rgba(242, 249, 255, 0.58) 100%
+        rgba(252, 251, 255, 0.99) 0%,
+        rgba(252, 251, 255, 0.96) 66%,
+        rgba(252, 251, 255, 0.84) 86%,
+        rgba(252, 251, 255, 0.58) 100%
       ) !important;
     }
   }

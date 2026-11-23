@@ -5,9 +5,9 @@
   max-width: var(--mn-content-max);
   margin: var(--mn-page-gap) auto 0;
   overflow: hidden;
-  border: 1px solid #dce8f6;
+  border: 1px solid var(--mn-palette-surface);
   border-radius: 1rem;
-  background: #c3def6;
+  background: var(--mn-palette-surface);
 }
 .scene {
   position: relative;
@@ -15,7 +15,7 @@
   aspect-ratio: 1660 / 947;
   overflow: hidden;
   isolation: isolate;
-  background: #d9edf6;
+  background: var(--mn-palette-surface);
 }
 .photo {
   position: absolute;
@@ -51,7 +51,7 @@
   z-index: -1;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(135deg, #e2edfd 0%, #c5e0fb 48%, #b0ddfb 100%);
+  background: linear-gradient(135deg, var(--mn-palette-soft) 0%, var(--mn-palette-surface) 48%, var(--mn-palette-border) 100%);
 }
 :global(.mn-site) .headline {
   margin: 0;
@@ -63,12 +63,12 @@
 }
 :global(.mn-site) .headline em {
   display: block;
-  color: #0051df !important;
+  color: var(--mn-palette-link) !important;
   font-style: normal;
 }
 :global(.mn-site) .description {
   margin: 0.875rem 0 1.25rem;
-  color: #3b5792;
+  color: var(--mn-palette-muted);
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -94,7 +94,7 @@
   grid-template-rows: repeat(6, minmax(3rem, 1fr));
   gap: 0.25rem;
   padding-right: 1rem;
-  border-right: 1px solid #6aa8ed70;
+  border-right: 1px solid #ffd5bc70;
 }
 .equipment {
   display: flex;
@@ -122,11 +122,11 @@
   flex: none;
   width: 1.875rem;
   height: 1.875rem;
-  color: #005bea;
+  color: var(--mn-palette-link);
 }
 .equipment[aria-selected='true'] {
   color: #fff;
-  background: linear-gradient(105deg, #0954bb, #29a9e1);
+  background: linear-gradient(105deg, #ffa513, #b70979);
 }
 .equipment[aria-selected='true'] svg {
   color: inherit;
@@ -169,7 +169,7 @@
   right: 0;
   left: 3.5rem;
   height: 1px;
-  background: #7eb8e954;
+  background: #ffd5bc54;
 }
 .serviceIcon {
   display: grid;
@@ -178,8 +178,8 @@
   width: 2.625rem;
   height: 2.625rem;
   border-radius: 0.75rem;
-  color: #005bea;
-  background: #eef8ffb3;
+  color: var(--mn-palette-link);
+  background: #fffaf7b3;
 }
 .serviceIcon svg {
   width: 1.75rem;
@@ -198,7 +198,7 @@
 .serviceArrow {
   flex: none;
   width: 1.125rem;
-  color: #0063ef;
+  color: var(--mn-palette-link);
 }
 .service:hover {
   background: #ffffff38;
@@ -206,7 +206,7 @@
 .finder a:focus-visible,
 .finder button:focus-visible,
 .servicePanel:focus-visible {
-  outline: 3px solid #0759c7;
+  outline: 3px solid var(--mn-palette-accent);
   outline-offset: 3px;
 }
 .actions {
@@ -223,7 +223,7 @@
   padding: 0.625rem 1rem;
   border-radius: 0.75rem;
   color: #fff;
-  background: linear-gradient(105deg, #0952b5, #2ca9e0);
+  background: linear-gradient(105deg, #ffa513, #b70979);
   font-size: 1.125rem;
   font-weight: 700;
   text-decoration: none;
@@ -237,7 +237,7 @@
   justify-content: center;
   gap: 0.625rem;
   min-height: 2.75rem;
-  border: 1px solid #6fa9ee;
+  border: 1px solid var(--mn-palette-peach);
   border-radius: 0.75rem;
   color: #081e50;
   background: #ffffff0d;
@@ -251,9 +251,9 @@
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border: 1px solid #87b5f7;
+  border: 1px solid var(--mn-palette-peach);
   border-radius: 50%;
-  color: #005bea;
+  color: var(--mn-palette-link);
 }
 .benefits {
   display: flex;
@@ -272,14 +272,14 @@
   gap: 0.5rem;
 }
 .benefits li + li {
-  border-left: 1px solid #6aa8ed;
+  border-left: 1px solid var(--mn-palette-peach);
   padding-left: 0.75rem;
 }
 .benefits svg {
   flex: none;
   width: 1.375rem;
   height: 1.375rem;
-  color: #005bea;
+  color: var(--mn-palette-link);
 }
 @media (min-width: 901px) {
   .finder {

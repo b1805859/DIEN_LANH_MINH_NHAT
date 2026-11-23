@@ -36,7 +36,7 @@ const areasList = [
   { name: 'Phong Điền & các quận lân cận', href: '/contact' },
 ];
 
-export function HomeFooter({ services }: { services: WebsiteService[] }) {
+export function HomeFooter({ services, compactMobile = false }: { services: WebsiteService[]; compactMobile?: boolean }) {
   const links = servicesList.flatMap((link) => {
     const slug = link.href.split('/').at(-1);
     const service = services.find((item) => item.slug === slug);
@@ -53,7 +53,11 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
     : cleanAddress;
 
   return (
-    <footer className={`mn-footer mn-home-footer ${styles.footerWrapper}`}>
+    <footer className={`mn-footer mn-home-footer ${styles.footerWrapper} ${compactMobile ? styles.compactMobile : ''}`}>
+      {compactMobile && <div className={styles.compactContent}>
+        <strong>ĐIỆN LẠNH MINH NHẬT</strong>
+        <p>Phục vụ tại nhà ở Cần Thơ · 07:00 – 21:00</p>
+      </div>}
       <div className={styles.glowBorder} aria-hidden="true" />
       <div className={styles.container}>
         <div className={styles.grid}>

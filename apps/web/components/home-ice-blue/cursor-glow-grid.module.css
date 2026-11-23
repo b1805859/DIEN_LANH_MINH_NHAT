@@ -1,6 +1,6 @@
 .u228 {
-  --ux-accent: var(--mn-ice, #0759c7);
-  --ux-accent-2: var(--ice-blue, #007dc5);
+  --ux-accent: var(--mn-ice, var(--mn-palette-accent));
+  --ux-accent-2: var(--ice-blue, var(--mn-palette-accent));
   --u228-opacity: 0;
 }
 

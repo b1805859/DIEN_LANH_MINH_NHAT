@@ -7,8 +7,8 @@
   main.mn-service-detail-page .mn-detail-layout > article > .mn-section-heading { margin-block: 12px; }
   .mn-service-detail-page .mn-detail-description { line-height: 1.6; margin-bottom: 14px !important; }
   .mn-service-detail-page .mn-mobile-disclosure { width: 100%; margin-bottom: 8px; }
-  .mn-service-detail-page .mn-disclosure-toggle { background: #f8fcff; color: #102c50; }
-  .mn-service-detail-page .mn-disclosure-toggle:focus-visible { outline: 2px solid #006cdb; outline-offset: 2px; }
+  .mn-service-detail-page .mn-disclosure-toggle { background: var(--mn-palette-canvas); color: #102c50; }
+  .mn-service-detail-page .mn-disclosure-toggle:focus-visible { outline: 2px solid var(--mn-palette-accent); outline-offset: 2px; }
   .mn-service-detail-page .mn-disclosure-body > .mn-faq-heading:first-child { margin-top: 0 !important; }
 }
 
@@ -152,7 +152,7 @@
   }
   html .mn-site[data-home] .mn-mobile-service-heading > a {
     display: flex; align-items: center; gap: 4px; min-height: 32px;
-    color: #0759c7; font-size: 12px; font-weight: 600; white-space: nowrap;
+    color: var(--mn-palette-link); font-size: 12px; font-weight: 600; white-space: nowrap;
   }
   html .mn-site[data-home] .mn-home-hero nav.mn-mobile-service-shortcuts {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
@@ -162,18 +162,18 @@
   html .mn-site[data-home] .mn-home-hero nav.mn-mobile-service-shortcuts a {
     display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
     min-width: 0; min-height: 52px !important; padding: 6px 8px !important; gap: 8px !important;
-    border: 1px solid #c9e0f5 !important; border-radius: 10px;
-    background: linear-gradient(120deg, #edf5ff, #def0ff); color: #102a43 !important;
+    border: 1px solid var(--mn-palette-surface) !important; border-radius: 10px;
+    background: linear-gradient(120deg, var(--mn-palette-soft), var(--mn-palette-soft)); color: #102a43 !important;
     text-align: left; text-decoration: none; font-size: 13px !important; font-weight: 600; line-height: 1.25 !important;
   }
   html .mn-site[data-home] .mn-home-hero nav.mn-mobile-service-shortcuts a > span:first-child {
     flex: none; width: 28px !important; height: 28px !important;
-    border: 0 !important; border-radius: 0; background: transparent !important; color: #0759c7 !important;
+    border: 0 !important; border-radius: 0; background: transparent !important; color: var(--mn-palette-link) !important;
   }
   html .mn-site[data-home] .mn-home-hero nav.mn-mobile-service-shortcuts a > span:first-child svg {
     width: 26px !important; height: 26px !important;
   }
   html .mn-site[data-home] .mn-mobile-service-shortcuts a:focus-visible {
-    outline: 3px solid #0759c7; outline-offset: 2px;
+    outline: 3px solid var(--mn-palette-accent); outline-offset: 2px;
   }
 }
