@@ -1,0 +1,618 @@
+{
+  "/images/areas/binh-thuy-hd.webp": [
+    3072,
+    2304
+  ],
+  "/images/areas/binh-thuy-mobile.webp": [
+    1024,
+    2304
+  ],
+  "/images/areas/cai-rang-hd.webp": [
+    3840,
+    2880
+  ],
+  "/images/areas/cai-rang-mobile.webp": [
+    1280,
+    2880
+  ],
+  "/images/areas/co-do-hd.webp": [
+    2000,
+    1333
+  ],
+  "/images/areas/co-do-mobile.webp": [
+    592,
+    1333
+  ],
+  "/images/areas/ninh-kieu-hd.webp": [
+    3840,
+    2880
+  ],
+  "/images/areas/ninh-kieu-mobile.webp": [
+    1280,
+    2880
+  ],
+  "/images/areas/o-mon-hd.webp": [
+    3840,
+    2880
+  ],
+  "/images/areas/o-mon-mobile.webp": [
+    1280,
+    2880
+  ],
+  "/images/areas/phong-dien-hd.webp": [
+    3840,
+    1164
+  ],
+  "/images/areas/phong-dien-mobile.webp": [
+    1180,
+    2655
+  ],
+  "/images/areas/thot-not-hd.webp": [
+    3840,
+    2880
+  ],
+  "/images/areas/thot-not-mobile.webp": [
+    1280,
+    2880
+  ],
+  "/images/areas/vinh-thanh-hd.webp": [
+    3840,
+    2880
+  ],
+  "/images/areas/vinh-thanh-mobile.webp": [
+    1280,
+    2880
+  ],
+  "/images/chat/minh-nhat-ai-avatar.png": [
+    1254,
+    1254
+  ],
+  "/images/chat/minh-nhat-ai-mechanic.png": [
+    1254,
+    1254
+  ],
+  "/images/diverse/ac-condenser-gauges-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/ac-drain-pan-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/ac-gas-manifold-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/ac-pcb-overhead.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/ac-wash-upward.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/apartment-laundry-visit.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/bath-heater-plumbing-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/blog-ac-energy-curtain.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/blog-ac-filter-rinse.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/blog-ac-pressure-wash-bag.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/blog-fridge-freezer-frost.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/blog-washer-detergent-tray.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/fridge-compressor-low.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/proj-binh-thuy-kitchen-fridge.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/proj-fridge-compressor-screwdriver.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/proj-ninh-kieu-living-ac.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/tools-flatlay.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/undersink-plumbing-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/washer-drum-clean.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/washer-pump-repair.webp": [
+    1200,
+    800
+  ],
+  "/images/diverse/water-dispenser-filters-macro.webp": [
+    1200,
+    800
+  ],
+  "/images/home-ice-blue/hd/clean.webp": [
+    1652,
+    952
+  ],
+  "/images/home-ice-blue/hd/repair.webp": [
+    1652,
+    952
+  ],
+  "/images/home-mockup/about-mockup-v4.jpg": [
+    1376,
+    768
+  ],
+  "/images/home-mockup/card-1-ac-pcb-repair.webp": [
+    1200,
+    800
+  ],
+  "/images/home-mockup/card-2-ac-pressure-spray.webp": [
+    768,
+    512
+  ],
+  "/images/home-mockup/card-3-bracket-hands.webp": [
+    1200,
+    800
+  ],
+  "/images/home-mockup/card-4-washer-motor-belt.webp": [
+    1200,
+    800
+  ],
+  "/images/home-mockup/card-5-fridge-relay-probe.webp": [
+    1200,
+    800
+  ],
+  "/images/home-mockup/card-6-v8.jpg": [
+    1240,
+    780
+  ],
+  "/images/home-mockup/hero-mockup-v4.jpg": [
+    1620,
+    540
+  ],
+  "/images/home-mockup/review-avatar-1.jpg": [
+    160,
+    160
+  ],
+  "/images/home-mockup/review-avatar-2.jpg": [
+    160,
+    160
+  ],
+  "/images/home-mockup/review-avatar-3.jpg": [
+    160,
+    160
+  ],
+  "/images/home-mockup/review-featured-living.webp": [
+    1308,
+    600
+  ],
+  "/images/home-mockup/review-featured-v1.jpg": [
+    920,
+    364
+  ],
+  "/images/home-mockup/review-spotlight-bao.webp": [
+    1308,
+    600
+  ],
+  "/images/home-mockup/review-spotlight-mai.webp": [
+    1308,
+    600
+  ],
+  "/images/home-mockup/review-spotlight-ngocanh.webp": [
+    1308,
+    600
+  ],
+  "/images/process/process-step-1.png": [
+    320,
+    470
+  ],
+  "/images/process/process-step-2.png": [
+    320,
+    470
+  ],
+  "/images/process/process-step-3-uniform-v1.webp": [
+    320,
+    470
+  ],
+  "/images/process/process-step-4-uniform-v3.webp": [
+    640,
+    940
+  ],
+  "/images/process/process-step-5-uniform-v1.webp": [
+    320,
+    470
+  ],
+  "/images/redesign/blog-home-appliances.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/boc-bao-ve-may-lanh-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/boc-bao-ve-may-lanh-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/can-tho-night-realism-v2.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/can-tho-night.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/carousel-home-visits-album-v2.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/carousel-maintenance-uniform-v1.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/carousel-maintenance.webp": [
+    2172,
+    724
+  ],
+  "/images/redesign/chay-thu-may-lanh-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/chay-thu-may-lanh-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/contact-home-visit-uniform-v1.webp": [
+    1376,
+    768
+  ],
+  "/images/redesign/contact-home-visit.webp": [
+    1376,
+    768
+  ],
+  "/images/redesign/contact-interior.webp": [
+    1920,
+    640
+  ],
+  "/images/redesign/editorial-night.webp": [
+    1920,
+    640
+  ],
+  "/images/redesign/family-morning.webp": [
+    1747,
+    900
+  ],
+  "/images/redesign/hero-family-foreground-v2.webp": [
+    1660,
+    947
+  ],
+  "/images/redesign/hero-family-service-finder-v4.webp": [
+    1660,
+    947
+  ],
+  "/images/redesign/hero-family-service-finder-v5.webp": [
+    1660,
+    947
+  ],
+  "/images/redesign/hero-family-service-finder-wrist-v1.webp": [
+    1660,
+    947
+  ],
+  "/images/redesign/home-carousel/cleaning-angle.webp": [
+    768,
+    512
+  ],
+  "/images/redesign/home-carousel/cleaning-coil.webp": [
+    768,
+    512
+  ],
+  "/images/redesign/home-carousel/cleaning-main.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/home-carousel/support-condenser-uniform-v1.webp": [
+    768,
+    512
+  ],
+  "/images/redesign/home-carousel/support-plumbing.webp": [
+    768,
+    512
+  ],
+  "/images/redesign/kiem-tra-o-cam-dan-dung-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/kiem-tra-o-cam-dan-dung-uniform-v2.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/kiem-tra-o-cam-dan-dung-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-lanh-len-gia-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-lanh-len-gia-uniform-v2.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-lanh-len-gia-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-nong-tam-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-nong-tam-uniform-v2.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-nong-tam-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-uong-nong-lanh-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-uong-nong-lanh-uniform-v2.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/lap-may-nuoc-uong-nong-lanh-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/nap-gas-may-lanh-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/nap-gas-may-lanh-uniform-v2.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/nap-gas-may-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/services-banner-uniform-v1.webp": [
+    1920,
+    640
+  ],
+  "/images/redesign/services-banner.webp": [
+    1920,
+    640
+  ],
+  "/images/redesign/services-hero-ice-blue.webp": [
+    760,
+    250
+  ],
+  "/images/redesign/sua-dien-nuoc-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-dien-nuoc.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-lap-may-nuoc-nong-lanh-tam-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-lap-may-nuoc-nong-lanh-tam.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-lap-may-nuoc-uong-nong-lanh-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-lap-may-nuoc-uong-nong-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-may-giat-motor-repair-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-may-giat.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-may-lanh-kiem-tra-bo-mach-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/sua-may-lanh-kiem-tra-bo-mach-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/sua-may-lanh-realism-v2-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-may-lanh-realism-v2.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-may-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-tu-lanh-rear-repair-v2-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-tu-lanh-rear-repair.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/sua-tu-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/support-uniform-v1.webp": [
+    1536,
+    614
+  ],
+  "/images/redesign/support.webp": [
+    1536,
+    614
+  ],
+  "/images/redesign/team-uniform-v1.webp": [
+    1536,
+    614
+  ],
+  "/images/redesign/team.webp": [
+    1536,
+    614
+  ],
+  "/images/redesign/technician-uniform-v1.webp": [
+    1500,
+    1000
+  ],
+  "/images/redesign/technician.webp": [
+    1500,
+    1000
+  ],
+  "/images/redesign/thao-lap-may-lanh-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/thao-lap-may-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/thao-may-lanh-khoi-gia-uniform-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/thao-may-lanh-khoi-gia-v1.webp": [
+    1440,
+    960
+  ],
+  "/images/redesign/ve-sinh-may-giat-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/ve-sinh-may-giat.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/ve-sinh-may-lanh-hold-bag-v3-uniform-v1.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/ve-sinh-may-lanh-hold-bag-v3.webp": [
+    1536,
+    1024
+  ],
+  "/images/redesign/ve-sinh-may-lanh.webp": [
+    1536,
+    1024
+  ],
+  "/images/services/nap-gas-may-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-dien-nuoc.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-lap-may-nuoc-nong-lanh-tam.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-lap-may-nuoc-uong-nong-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-may-giat.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-may-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/sua-tu-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/thao-lap-may-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/ve-sinh-may-giat.jpg": [
+    1024,
+    768
+  ],
+  "/images/services/ve-sinh-may-lanh.jpg": [
+    1024,
+    768
+  ],
+  "/images/wards/binh-thuy-long-tuyen-road.jpg": [
+    1280,
+    960
+  ],
+  "/images/wards/binh-thuy-stella-mega-city.jpg": [
+    1280,
+    960
+  ],
+  "/images/wards/cai-rang-cho-le-binh.jpg": [
+    1280,
+    960
+  ],
+  "/images/wards/cai-rang-cong-chao.jpg": [
+    1280,
+    960
+  ],
+  "/images/wards/ninh-kieu-dai-lo-hoa-binh.jpg": [
+    1280,
+    960
+  ],
+  "/images/wards/ninh-kieu-duong-30-4.jpg": [
+    1280,
+    720
+  ],
+  "/images/wards/ninh-kieu-ngo-duc-ke.jpg": [
+    1280,
+    720
+  ],
+  "/images/wards/o-mon-do-thi.jpg": [
+    1080,
+    1440
+  ],
+  "/images/wards/o-mon-tran-hung-dao.jpg": [
+    1280,
+    960
+  ]
+}

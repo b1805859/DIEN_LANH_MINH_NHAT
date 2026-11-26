@@ -25,5 +25,9 @@ export interface HomeScene {
 
 export function mountHomeScene(
   root: HTMLElement,
-  options: { signal: AbortSignal; onEquipmentChange: (id: string) => void },
+  options: {
+    signal: AbortSignal;
+    onEquipmentChange: (id: string) => void;
+    modelBufferPromise?: Promise<ArrayBuffer>;
+  },
 ): Promise<HomeScene>;

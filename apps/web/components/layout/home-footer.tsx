@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import {
+  ArrowRight,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -36,7 +37,7 @@ const areasList = [
   { name: 'Phong Điền & các quận lân cận', href: '/contact' },
 ];
 
-export function HomeFooter({ services, compactMobile = false }: { services: WebsiteService[]; compactMobile?: boolean }) {
+export function HomeFooter({ services }: { services: WebsiteService[] }) {
   const links = servicesList.flatMap((link) => {
     const slug = link.href.split('/').at(-1);
     const service = services.find((item) => item.slug === slug);
@@ -44,25 +45,25 @@ export function HomeFooter({ services, compactMobile = false }: { services: Webs
     const original = serviceCards.find((item) => item.slug === slug);
     return [{ ...link, title: service.title === original?.title ? link.title : service.title }];
   });
+
   // Format address nicely without raw Plus Codes
   const cleanAddress = siteContent.address
     ? siteContent.address.replace(/^XP8W\+263,\s*Unnamed,\s*Road,\s*/i, '').trim()
     : 'Cái Răng, TP. Cần Thơ';
   const displayAddress = cleanAddress.startsWith('Cái Răng')
-    ? `${cleanAddress} (Phục vụ tận nơi toàn Cần Thơ)`
+    ? `${cleanAddress} (Phục vụ tận nơi toàn thành phố)`
     : cleanAddress;
 
   return (
-    <footer className={`mn-footer mn-home-footer ${styles.footerWrapper} ${compactMobile ? styles.compactMobile : ''}`}>
-      {compactMobile && <div className={styles.compactContent}>
-        <strong>ĐIỆN LẠNH MINH NHẬT</strong>
-        <p>Phục vụ tại nhà ở Cần Thơ · 07:00 – 21:00</p>
-      </div>}
+    <footer className={`mn-footer mn-home-footer ${styles.footerWrapper}`}>
+
       <div className={styles.glowBorder} aria-hidden="true" />
+
       <div className={styles.container}>
+        {/* Lưới 4 cột cân đối */}
         <div className={styles.grid}>
           {/* Cột 1: Thương hiệu, giới thiệu & giờ làm việc */}
-          <div className={styles.brandCol}>
+          <div className={styles.brandCol} data-scroll-reveal-group>
             <Link href="/" className={styles.brandLink} aria-label="Điện Lạnh Minh Nhật – Trang chủ">
               <MinhNhatLogoMark idPrefix="home-footer-modern" />
               <span className={styles.brandText}>
@@ -73,56 +74,27 @@ export function HomeFooter({ services, compactMobile = false }: { services: Webs
             </Link>
 
             <p className={styles.brandDesc}>
-              Dịch vụ sửa chữa, bảo dưỡng máy lạnh, máy giặt, tủ lạnh và điện nước tận nơi nhanh chóng, uy tín tại TP. Cần Thơ.
+              Dịch vụ sửa chữa, vệ sinh, lắp đặt máy lạnh, máy giặt, tủ lạnh và điện nước dân dụng tại nhà uy tín khắp TP. Cần Thơ.
             </p>
 
             <div className={styles.workHours}>
-              <Clock size={16} aria-hidden="true" />
-              <div>
-                <strong>Giờ phục vụ: 07:00 – 21:00</strong>
-                <span>Hoạt động tất cả các ngày (Hỗ trợ khẩn cấp 24/7)</span>
+              <div className={styles.workHoursHeader}>
+                <span className={styles.workHoursLabel}>
+                  <Clock size={14} aria-hidden="true" />
+                  <strong>Giờ phục vụ</strong>
+                </span>
+                <span className={styles.workHoursTime}>{siteContent.workHours}</span>
               </div>
-            </div>
-
-            <div className={styles.socialRow} aria-label="Mạng xã hội">
-              {integrationSettings.facebookUrl && (
-                <a
-                  href={integrationSettings.facebookUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Facebook Điện Lạnh Minh Nhật"
-                  className={styles.socialBtn}
-                >
-                  <Facebook size={18} />
-                </a>
-              )}
-              {integrationSettings.youtubeUrl && (
-                <a
-                  href={integrationSettings.youtubeUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="YouTube Điện Lạnh Minh Nhật"
-                  className={styles.socialBtn}
-                >
-                  <Youtube size={18} />
-                </a>
-              )}
-              <a
-                href={siteContent.zalo}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Tư vấn qua Zalo"
-                className={styles.socialBtn}
-              >
-                <Image loading="eager" src="/icons/zalo.svg" width={20} height={20} alt="Zalo" />
-              </a>
+              <span className={styles.workHoursSub}>
+                {siteContent.workDays} · Có thể nhắn Zalo đặt lịch ngoài giờ
+              </span>
             </div>
           </div>
 
           {/* Cột 2: Danh mục dịch vụ chính */}
-          <div>
+          <div data-scroll-reveal-group>
             <h2 className={styles.colHeading}>
-              Dịch vụ tận nơi
+              <span>Dịch vụ tận nơi</span>
               <span className={styles.headingUnderline} aria-hidden="true" />
             </h2>
             <ul className={styles.linkList}>
@@ -137,10 +109,10 @@ export function HomeFooter({ services, compactMobile = false }: { services: Webs
             </ul>
           </div>
 
-          {/* Cột 3: Khu vực phục vụ & Cam kết chất lượng */}
-          <div>
+          {/* Cột 3: Khu vực phục vụ & chỉ đường */}
+          <div data-scroll-reveal-group>
             <h2 className={styles.colHeading}>
-              Khu vực & Cam kết
+              <span>Khu vực phục vụ</span>
               <span className={styles.headingUnderline} aria-hidden="true" />
             </h2>
             <ul className={styles.linkList}>
@@ -154,36 +126,40 @@ export function HomeFooter({ services, compactMobile = false }: { services: Webs
               ))}
             </ul>
 
-            <div className={styles.trustList} aria-label="Cam kết chất lượng dịch vụ">
-              <div className={styles.trustItem}>
-                <CheckCircle2 size={15} aria-hidden="true" />
-                <span>Có mặt sau 30 phút hẹn</span>
+            {integrationSettings.googleMapsUrl && (
+              <div className={styles.mapLinkWrap}>
+                <a
+                  href={integrationSettings.googleMapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.mapLink}
+                >
+                  <MapPin size={14} aria-hidden="true" />
+                  <span>Xem chỉ đường Google Maps</span>
+                  <ArrowRight size={13} aria-hidden="true" />
+                </a>
               </div>
-              <div className={styles.trustItem}>
-                <ShieldCheck size={15} aria-hidden="true" />
-                <span>Báo giá minh bạch trước khi làm</span>
-              </div>
-              <div className={styles.trustItem}>
-                <Wrench size={15} aria-hidden="true" />
-                <span>Bảo hành chu đáo 3 – 6 tháng</span>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Cột 4: Thông tin liên hệ & Hotline */}
-          <div className={styles.contactCol}>
+          <div className={styles.contactCol} data-scroll-reveal-group>
             <h2 className={styles.colHeading}>
-              Thông tin liên hệ
-              <span className={styles.headingUnderline} aria-hidden="true" />
+              <span>Thông tin liên hệ</span>
+              <span className={`${styles.headingUnderline} ${styles.headingUnderlineWarm}`} aria-hidden="true" />
             </h2>
 
             {/* Thẻ Hotline lớn */}
-            <a href={siteContent.phoneHref} className={styles.hotlineBox} aria-label={`Gọi hotline: ${siteContent.phoneDisplay}`}>
+            <a
+              href={siteContent.phoneHref}
+              className={styles.hotlineBox}
+              aria-label={`Gọi hotline: ${siteContent.phoneDisplay}`}
+            >
               <span className={styles.hotlineIcon}>
-                <Phone size={22} />
+                <Phone size={20} strokeWidth={2.3} aria-hidden="true" />
               </span>
               <span className={styles.hotlineCopy}>
-                <span className={styles.hotlineLabel}>Hotline tư vấn 24/7</span>
+                <span className={styles.hotlineLabel}>Hotline tư vấn</span>
                 <span className={styles.hotlineNumber}>{siteContent.phoneDisplay}</span>
               </span>
             </a>
@@ -195,34 +171,88 @@ export function HomeFooter({ services, compactMobile = false }: { services: Webs
               rel="noreferrer"
               className={styles.contactItem}
             >
-              <MapPin size={18} aria-hidden="true" />
+              <MapPin size={16} aria-hidden="true" />
               <span>{displayAddress}</span>
             </a>
 
             {/* Email nếu có */}
             {siteContent.email && (
               <a href={`mailto:${siteContent.email}`} className={styles.contactItem}>
-                <Mail size={18} aria-hidden="true" />
+                <Mail size={16} aria-hidden="true" />
                 <span>{siteContent.email}</span>
               </a>
             )}
 
-            {/* Nút Chat Zalo kỹ thuật */}
-            <a
-              href={siteContent.zalo}
-              target="_blank"
-              rel="noreferrer"
-              className={styles.zaloAction}
-              aria-label="Nhắn tin Zalo với kỹ thuật viên Minh Nhật"
-            >
-              <Image loading="eager" src="/icons/zalo.svg" width={22} height={22} alt="" />
-              <span>Nhắn Zalo tư vấn ngay</span>
-            </a>
+            {/* Hàng nút Zalo + Mạng xã hội */}
+            <div className={styles.contactActions}>
+              <a
+                href={siteContent.zalo}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.zaloAction}
+                aria-label="Nhắn tin Zalo với kỹ thuật viên Minh Nhật"
+              >
+                <Image quality={95} loading="eager" src="/icons/zalo.svg" width={19} height={19} alt="" />
+                <span>Nhắn Zalo kỹ thuật</span>
+              </a>
+
+              {integrationSettings.facebookUrl && (
+                <a
+                  href={integrationSettings.facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook Điện Lạnh Minh Nhật"
+                  className={styles.socialBtn}
+                >
+                  <Facebook size={17} aria-hidden="true" />
+                </a>
+              )}
+
+              {integrationSettings.youtubeUrl && (
+                <a
+                  href={integrationSettings.youtubeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube Điện Lạnh Minh Nhật"
+                  className={styles.socialBtn}
+                >
+                  <Youtube size={17} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Thanh cam kết chất lượng ngang */}
+        <div className={styles.trustBar} aria-label="Cam kết chất lượng dịch vụ" data-scroll-reveal-group>
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon} aria-hidden="true">
+              <CheckCircle2 size={17} />
+            </span>
+            <span className={styles.trustText}>
+              <strong>Có mặt sau 30 phút</strong> hẹn lịch tại Cần Thơ
+            </span>
+          </div>
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon} aria-hidden="true">
+              <ShieldCheck size={17} />
+            </span>
+            <span className={styles.trustText}>
+              <strong>Báo giá minh bạch</strong> trước khi tiến hành
+            </span>
+          </div>
+          <div className={styles.trustItem}>
+            <span className={styles.trustIcon} aria-hidden="true">
+              <Wrench size={17} />
+            </span>
+            <span className={styles.trustText}>
+              <strong>Bảo hành 3 – 6 tháng</strong> chu đáo, tận tâm
+            </span>
           </div>
         </div>
 
         {/* Thanh chân trang (Copyright & Legal) */}
-        <div className={styles.bottomBar}>
+        <div className={styles.bottomBar} data-scroll-reveal-group>
           <p className={styles.copyright}>
             © {new Date().getFullYear()} Điện Lạnh Minh Nhật. Tất cả quyền được bảo lưu.
           </p>

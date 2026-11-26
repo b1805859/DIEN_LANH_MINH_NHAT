@@ -2,6 +2,10 @@ node_modules
 **/node_modules
 .next
 **/.next
+**/.next-*
+output
+audit-output
+**/*.tsbuildinfo
 dist
 **/dist
 coverage

@@ -25,16 +25,16 @@ const PRIVACY_SECTIONS = [
 
 export default function PrivacyPolicyPage() {
   return (
-    <main className="mn-reference-page">
+    <main className="mn-reference-page mn-policy-page">
       <PageHero
         title="Chính sách bảo mật"
-        description="Cam kết thu thập tối thiểu và sử dụng đúng mục đích tư vấn, xác nhận lịch và bảo hành dịch vụ."
+        description="Cách Minh Nhật tiếp nhận và sử dụng thông tin bạn gửi để tư vấn, hẹn lịch và hỗ trợ bảo hành."
         showEyebrow={false}
       />
       <div className="mn-container mn-reading-content mn-tone-section mn-tone-light">
         <article className="mn-article mn-panel space-y-5" data-reveal="">
           <p className="m-0 text-base leading-relaxed text-[#143052]">
-            Khi bạn gửi yêu cầu tư vấn, Minh Nhật dùng họ tên và số điện thoại để gọi lại và hỗ trợ. Thông tin từ biểu mẫu hẹn thợ được dùng để xác nhận lịch, báo giá và chăm sóc dịch vụ.
+            Biểu mẫu tư vấn trên website chỉ yêu cầu họ tên và số điện thoại. Minh Nhật dùng thông tin này để gọi lại. Bạn có thể trao đổi thêm địa chỉ và tình trạng máy khi liên hệ.
           </p>
           <div className="grid gap-4 sm:grid-cols-3">
             {PRIVACY_SECTIONS.map((sec) => (

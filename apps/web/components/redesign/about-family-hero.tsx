@@ -1,13 +1,26 @@
 'use client';
 
 import Image from 'next/image';
-import { Snowflake } from 'lucide-react';
+import { CalendarCheck, ShieldCheck, Snowflake, Star, UsersRound, Wrench, Zap } from 'lucide-react';
 import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
+import { contentImageSizes } from '@/lib/image-sizes';
 import { HeroAirflow } from './hero-airflow';
 import styles from './about-family-hero.module.css';
 
+// On phones the 4:3 cover crop needs more pixels than the visible box width.
+const familyImageSizes = '(max-width: 680px) calc(132vw - 42px), ' + contentImageSizes;
 const familyImage = '/images/redesign/hero-family-service-finder-wrist-v1.webp';
+const assurances = [
+  { Icon: Wrench, first: 'Uy tín', second: 'chuyên nghiệp' },
+  { Icon: Zap, first: 'Có mặt', second: 'nhanh chóng' },
+  { Icon: ShieldCheck, first: 'Bảo hành', second: 'rõ ràng' },
+];
+const heroStats = [
+  { Icon: UsersRound, value: '5.000+', label: 'Khách hàng tin tưởng' },
+  { Icon: Star, value: '4.9/5', label: 'Đánh giá dịch vụ' },
+  { Icon: CalendarCheck, value: '10+ năm', label: 'Kinh nghiệm' },
+];
 
 export function AboutFamilyHero() {
   const motionBudget = useMotionBudget();
@@ -18,19 +31,19 @@ export function AboutFamilyHero() {
         <div className={styles.photo} data-u216="backdrop">
           <Image
             src={familyImage}
-            quality={92}
+            quality={95}
             alt="Gia đình và kỹ thuật viên Minh Nhật trong phòng khách – ảnh minh họa"
             fill
             priority
             fetchPriority="high"
-            sizes="(max-width: 800px) calc(100vw - 32px), (max-width: 1440px) calc(100vw - 64px), 1360px"
+            sizes={familyImageSizes}
           />
         </div>
         <div className={styles.airflow}>
           <HeroAirflow composition="finder" budget={motionBudget} showToggle={false} compactFinder />
         </div>
         <div className={styles.technician} data-u216="backdrop" aria-hidden="true">
-          <Image src={familyImage} quality={92} alt="" fill priority sizes="100vw" />
+          <Image src={familyImage} quality={95} alt="" fill priority sizes={familyImageSizes} />
         </div>
         <div className={styles.shade} aria-hidden="true" />
       </div>
@@ -43,10 +56,27 @@ export function AboutFamilyHero() {
           <HeroWords text="Thợ điện lạnh tại nhà" /><br />
           <em><HeroWords text="ở Cần Thơ" start={5} /></em>
         </h1>
+        <span className={styles.titleRule} aria-hidden="true" />
         <p className={styles.mobileSubtitle}>Sửa chữa · Vệ sinh · Lắp đặt</p>
         <p className={styles.description} data-u216="description">
           Minh Nhật nhận sửa máy lạnh, máy giặt, tủ lạnh và điện nước. Thợ đến kiểm tra, báo giá và chỉ làm khi bạn đồng ý.
         </p>
+        <ul className={styles.assurances} aria-label="Cam kết dịch vụ" data-u216="description">
+          {assurances.map(({ Icon, first, second }) => (
+            <li key={first}>
+              <Icon aria-hidden="true" />
+              <strong>{first}<br />{second}</strong>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.heroStats} aria-label="Minh Nhật qua những con số" data-u216="description">
+          {heroStats.map(({ Icon, value, label }) => (
+            <div key={label} className={styles.stat}>
+              <Icon aria-hidden="true" />
+              <div><strong>{value}</strong><span>{label}</span></div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

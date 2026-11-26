@@ -305,7 +305,7 @@ export function HomeProcessJourney({ steps }: { steps: string[][] }) {
               {illustration && (
                 <div className="mn-process-illustration" data-step-illustration={index}>
                   <div className="mn-process-cartoon-stage">
-                    <Image
+                    <Image quality={95}
                       loading="lazy"
                       src={illustration.src}
                       alt={illustration.alt}

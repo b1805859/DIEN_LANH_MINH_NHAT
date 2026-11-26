@@ -8,6 +8,7 @@ import { AppService } from './app.service';
 import { AdminModule } from './modules/admin/admin.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { BookingsModule } from './modules/bookings/bookings.module';
+import { ChatModule } from './modules/chat/chat.module';
 import { ContentModule } from './modules/content/content.module';
 import { PublicModule } from './modules/public/public.module';
 import { SeoModule } from './modules/seo/seo.module';
@@ -30,6 +31,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AdminModule,
     ContentModule,
     BookingsModule,
+    ChatModule,
     PublicModule,
     SeoModule,
   ],

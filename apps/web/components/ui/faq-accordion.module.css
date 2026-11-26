@@ -1,0 +1,9 @@
+.accordion { display: grid; gap: 12px; }
+.item { overflow: hidden; border: 1px solid #e6e4ef; border-radius: 14px; background: #fff; transition: border-color 180ms ease; }
+.item[data-open='true'] { border-color: #e7adc8; }
+.trigger { display: flex; width: 100%; min-height: 56px; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; color: #102a43; text-align: left; font-size: 16px; line-height: 1.5; font-weight: 700; }
+.chevron { display: grid; width: 32px; height: 32px; flex: none; place-items: center; border-radius: 50%; background: #f7f4fa; color: #b61065; }
+.item[data-open='true'] .chevron { background: #b61065; color: #fff; }
+.answer { border-top: 1px solid #eeebf2; padding: 14px 20px 18px; color: #4c6075; font-size: 15px; line-height: 1.8; }
+.answer p { margin: 0; }
+@media(max-width:680px) { .trigger, .answer { padding-inline: 16px; } .trigger { font-size: 15px; } }

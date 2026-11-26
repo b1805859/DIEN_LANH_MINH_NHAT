@@ -1,6 +1,5 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import {
-  AUTH_TOKEN_CHANGE_EVENT,
   clearStoredAuthTokens,
   getStoredAccessToken,
   getStoredRefreshToken,
@@ -41,7 +40,7 @@ async function executeRefreshToken(): Promise<string | null> {
       return accessToken;
     }
     return null;
-  } catch (error) {
+  } catch {
     clearStoredAuthTokens();
     if (
       typeof window !== 'undefined' &&

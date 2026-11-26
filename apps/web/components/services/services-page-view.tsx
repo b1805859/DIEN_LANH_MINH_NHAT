@@ -3,7 +3,8 @@
 import { useState, useMemo, type CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import {
   LayoutGrid,
   Snowflake,
@@ -18,9 +19,16 @@ import {
   ArrowRight,
   ChevronRight,
   Settings,
+  Wrench,
+  Sparkles,
+  CheckCircle2,
+  CalendarDays,
+  Phone,
+  MapPin,
 } from 'lucide-react';
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
 import { TactileCard } from '@/components/ui/tactile-card';
+import { siteContent } from '@/lib/content/site-content';
 import type { WebsiteService } from '@/lib/content/website-content';
 import styles from './services-page.module.css';
 
@@ -39,23 +47,55 @@ const BENEFITS = [
   { icon: Zap, label: 'Xử lý nhanh chóng' },
   { icon: Award, label: 'Linh kiện chính hãng' },
   { icon: Coins, label: 'Chi phí minh bạch' },
-  { icon: Headphones, label: 'Hỗ trợ 24/7' },
+  { icon: Headphones, label: 'Hỗ trợ tư vấn' },
 ] as const;
+
+type ServicePresentation = {
+  label: string;
+  icon: typeof Settings;
+  features: readonly [string, string];
+};
+const SERVICE_PRESENTATION: Record<string, ServicePresentation> = {
+  'sua-may-lanh': { label: 'Sửa chữa', icon: Wrench, features: ['Khắc phục nhanh', 'An toàn, bền lâu'] },
+  've-sinh-may-lanh': { label: 'Vệ sinh', icon: Sparkles, features: ['Làm sạch sâu', 'Tăng hiệu suất'] },
+  'sua-may-giat': { label: 'Sửa chữa', icon: Settings, features: ['Xử lý triệt để', 'Tiết kiệm chi phí'] },
+  'sua-tu-lanh': { label: 'Sửa chữa', icon: Wrench, features: ['Làm lạnh ổn định', 'Giữ thực phẩm tươi lâu'] },
+  'sua-dien-nuoc': { label: 'Sửa chữa', icon: Wrench, features: ['Kiểm tra tận nơi', 'Xử lý an toàn'] },
+};
+function servicePresentation(slug: string): ServicePresentation {
+  if (SERVICE_PRESENTATION[slug]) return SERVICE_PRESENTATION[slug];
+  if (slug.startsWith('ve-sinh')) return { label: 'Vệ sinh', icon: Sparkles, features: ['Làm sạch thiết bị', 'Giảm mùi khó chịu'] };
+  if (slug.startsWith('lap-dat')) return { label: 'Lắp đặt', icon: Wrench, features: ['Đúng kỹ thuật', 'Vận hành ổn định'] };
+  if (slug.startsWith('thao-')) return { label: 'Di dời', icon: Wrench, features: ['Tháo lắp gọn gàng', 'Bảo vệ thiết bị'] };
+  return { label: 'Sửa chữa', icon: Wrench, features: ['Tư vấn rõ ràng', 'Kiểm tra tận nơi'] };
+}
+
+function matchesCategory(service: WebsiteService, categoryId: CategoryId): boolean {
+  if (categoryId === 'all') return true;
+  if (categoryId === 'dien-nuoc') {
+    return !['may-lanh', 'may-giat', 'tu-lanh'].some((group) =>
+      service.slug.includes(group),
+    );
+  }
+  return service.slug.includes(categoryId);
+}
 
 export function ServicesPageView({ services }: { services: WebsiteService[] }) {
   const [activeCategory, setActiveCategory] = useState<CategoryId>('all');
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionBudget() === 'reduced';
+
+  const categoryCounts = useMemo(() => {
+    const counts = {} as Record<CategoryId, number>;
+    for (const category of CATEGORIES) {
+      counts[category.id] = services.filter((service) =>
+        matchesCategory(service, category.id),
+      ).length;
+    }
+    return counts;
+  }, [services]);
 
   const filteredServices = useMemo(() => {
-    return services.filter((service) => {
-      if (activeCategory === 'all') return true;
-      if (activeCategory === 'dien-nuoc') {
-        return !['may-lanh', 'may-giat', 'tu-lanh'].some((group) =>
-          service.slug.includes(group),
-        );
-      }
-      return service.slug.includes(activeCategory);
-    });
+    return services.filter((service) => matchesCategory(service, activeCategory));
   }, [activeCategory, services]);
 
   const categoryTitle = activeCategory === 'all' ? 'Tất cả dịch vụ'
@@ -64,7 +104,10 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
   const firstRow = filteredServices.slice(0, 4);
   const restServices = filteredServices.slice(4);
 
-  const renderCard = (service: WebsiteService, index: number) => (
+  const renderCard = (service: WebsiteService, index: number) => {
+    const presentation = servicePresentation(service.slug);
+    const ServiceKindIcon = presentation.icon;
+    return (
     <motion.div
       key={service.slug}
       layout={!prefersReducedMotion}
@@ -80,8 +123,10 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           className={`mn-services-catalog-card ${styles.serviceCard}`}
         >
           <div className={styles.cardMedia}>
+            <span className={styles.cardTag}><ServiceKindIcon size={16} aria-hidden="true" />{presentation.label}</span>
             <Image
               src={service.imagery.src}
+              quality={95}
               alt={service.imagery.alt}
               style={{ objectPosition: service.imagery.cardPosition }}
               fill
@@ -92,38 +137,77 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           </div>
           <div className={styles.cardCaption}>
             <h2 className={styles.cardTitle}>{service.title}</h2>
-            <span className={styles.cardArrow} aria-hidden="true">
-              <ArrowRight className={styles.desktopArrow} size={18} strokeWidth={2.2} />
-              <ChevronRight className={styles.mobileArrow} size={16} strokeWidth={2.2} />
-            </span>
+            <ul className={styles.cardFeatures} aria-label="Lợi ích dịch vụ">
+              {presentation.features.map((feature) => <li key={feature}><CheckCircle2 size={14} aria-hidden="true" /><span>{feature}</span></li>)}
+            </ul>
+            <div className={styles.cardFooter}>
+              <span className={styles.cardLinkLabel}>Xem chi tiết dịch vụ</span>
+              <span className={styles.mobileCardLinkLabel}>Xem chi tiết</span>
+              <span className={styles.cardArrow} aria-hidden="true">
+                <ArrowRight className={styles.desktopArrow} size={18} strokeWidth={2.2} />
+                <ChevronRight className={styles.mobileArrow} size={13} strokeWidth={2.5} />
+              </span>
+            </div>
           </div>
         </Link>
       </TactileCard>
     </motion.div>
-  );
+    );
+  };
 
   return (
     <div className={styles.pageRoot}>
       <div className="mn-container">
         <section className={`mn-services-catalog-hero ${styles.heroSection}`} aria-label="Giới thiệu dịch vụ" data-u216-hero>
+          <svg className={styles.heroWaves} viewBox="0 0 760 330" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path d="M0 0H760C710 131 618 204 442 248S120 295 0 330Z" fill="#ffffff" fillOpacity=".7" />
+            <path d="M240 330C410 231 558 214 760 208V330Z" fill="#ffffff" fillOpacity=".35" />
+          </svg>
           <div className={styles.heroHeader}>
-            <p className={styles.mobileKicker}>Điện Lạnh Minh Nhật · Cần Thơ</p>
+            <p className={styles.mobileKicker}>
+              <MapPin size={12} strokeWidth={2.4} aria-hidden="true" />
+              <span>Cần Thơ · {siteContent.workHours}</span>
+            </p>
             <div className={styles.badgePill} data-u216="badge">
               <Settings size={16} strokeWidth={2.2} className={styles.badgeIcon} aria-hidden="true" />
               <span>Dịch vụ của chúng tôi</span>
             </div>
-            <h1 className={styles.heroTitle} aria-label="Dịch vụ điện lạnh chuyên nghiệp">
+            <h1 className={styles.heroTitle} aria-label="Dịch vụ điện lạnh chuyên nghiệp tại Cần Thơ">
               <HeroWords text="Dịch vụ điện lạnh" />{' '}
-              <span className={styles.cyanHighlight}><HeroWords text="chuyên nghiệp" start={4} /></span>
+              <span className={styles.cyanHighlight}><HeroWords text="chuyên nghiệp tại Cần Thơ" start={4} /></span>
+              <span className={styles.mobileHighlight}>tận nơi</span>
             </h1>
-            <p className={styles.mobileIntro}>Bạn cần hỗ trợ thiết bị nào?</p>
+            <p className={styles.heroDescription} data-u216="description">Minh Nhật nhận <strong>sửa chữa</strong>, vệ sinh và bảo trì máy lạnh, máy giặt, tủ lạnh, điện nước tại Cần Thơ. Kiểm tra và báo giá trước khi làm.</p>
+            <div className={styles.heroActions} data-u216="actions">
+              <Link href="/contact#tu-van" className={styles.heroCta}><CalendarDays size={21} aria-hidden="true" />Đặt lịch dịch vụ ngay</Link>
+              <a href="tel:0939370109" className={styles.heroCall}><Phone size={20} fill="currentColor" aria-hidden="true" />Gọi 0939 370 109</a>
+            </div>
+            <ul className={styles.heroAssurances}>
+              {['Kỹ thuật viên giàu kinh nghiệm', 'Có mặt nhanh tại Cần Thơ', 'Bảo hành rõ ràng'].map(text => <li key={text}><CheckCircle2 size={17} aria-hidden="true" />{text}</li>)}
+            </ul>
+            <p className={styles.mobileIntro}>Kiểm tra tận nhà &amp; báo giá rõ ràng trước khi làm. Bảo hành minh bạch.</p>
+            <div className={styles.mobileHeroActions}>
+              <Link href="/contact#tu-van" className={styles.mobileHeroPrimary}>
+                <CalendarDays size={14} strokeWidth={2.3} aria-hidden="true" />
+                <span>Đặt lịch nhanh</span>
+              </Link>
+              <a
+                href={siteContent.zalo}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.mobileHeroSecondary}
+              >
+                Tư vấn miễn phí
+              </a>
+            </div>
           </div>
           <div className={styles.heroArt}>
             <Image
-              src="/images/redesign/services-hero-ice-blue.webp"
-              alt=""
+              src="/images/redesign/carousel-maintenance-uniform-v1.webp"
+              alt="Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra bộ lọc máy lạnh tại nhà"
+              quality={95}
               fill
-              sizes="(max-width: 680px) 100vw, 480px"
+              sizes="(max-width: 680px) 100vw, 1200px"
               className={styles.heroImg}
               data-u216="backdrop"
               priority
@@ -162,6 +246,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
                   <IconComp size={18} strokeWidth={2.2} className={styles.pillIcon} aria-hidden="true" />
                   <span className={`${styles.pillLabel} ${styles.desktopFilterLabel}`}>{category.label}</span>
                   <span className={`${styles.pillLabel} ${styles.mobileFilterLabel}`}>{category.shortLabel}</span>
+                  <span className={styles.mobilePillCount} aria-hidden="true">{categoryCounts[category.id]}</span>
                 </motion.button>
               );
             })}

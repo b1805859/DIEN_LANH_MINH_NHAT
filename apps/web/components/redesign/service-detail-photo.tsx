@@ -6,6 +6,7 @@ export function ServiceDetailPhoto({ photo }: { photo: NonNullable<ServiceImage[
     <figure className="my-5 max-w-[640px] overflow-hidden rounded-xl border border-sky-100 bg-white">
       <Image
         src={photo.src}
+        quality={95}
         alt=""
         width={1440}
         height={960}

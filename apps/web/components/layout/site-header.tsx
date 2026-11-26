@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Headset, ChevronDown, LayoutDashboard, LogOut, Menu, Phone, UserRound, X } from 'lucide-react';
@@ -292,6 +293,15 @@ export function SiteHeader({ className = '', services }: { className?: string; s
           <Link className="mn-button" href="/contact#tu-van">
             Nhận tư vấn <Headset size={18} />
           </Link>
+          <a
+            className={`mn-button ${styles.mobileZalo}`}
+            href={siteContent.zalo}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Chat Zalo ngay
+            <Image src="/icons/zalo-sidebar.svg" alt="" width={24} height={24} />
+          </a>
           {admin && (
             <div className={styles.mobileAccount}>
               <Link href="/admin/dashboard"><LayoutDashboard size={18} aria-hidden="true" /> Quản trị</Link>

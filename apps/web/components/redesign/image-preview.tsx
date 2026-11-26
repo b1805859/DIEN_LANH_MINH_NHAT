@@ -51,7 +51,7 @@ export function ImagePreview({ src, title }: { src: string; title: string }) {
               </button>
             </div>
             <div className="mn-image-preview-photo">
-              <Image src={src} alt={`${title} – ảnh minh họa`} fill sizes="90vw" loading="eager" />
+              <Image quality={95} src={src} alt={`${title} – ảnh minh họa`} fill sizes="90vw" loading="eager" />
             </div>
           </div>
         )}

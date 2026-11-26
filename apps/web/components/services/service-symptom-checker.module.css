@@ -1,0 +1,10 @@
+.checker { border: 1px solid #e7dcea; background: linear-gradient(135deg,#fff,#fff7fb); box-shadow: none; color: #102a43; }
+.checker > div:first-child > div > span { background: #b61065; box-shadow: none; }
+:global(html .mn-site[data-inner-page]) main .checker h2 { font-size: 20px; line-height: 1.4; font-weight: 700; }
+.checker button[aria-pressed='false'] { border-color: #e2dce8; background: #fff; color: #102a43; box-shadow: none; }
+.checker button[aria-pressed='true'] { border-color: #b61065; background: #b61065; color: #fff; box-shadow: none; }
+.checker button[aria-pressed='false'] > span:first-child { border-color: #d3c8d7; background: #faf7fb; }
+.checker button[aria-pressed='false']:hover { border-color: #c489a6; background: #fff7fb; }
+.checker > div:last-child { border-color: #ece3ee; }
+.checker > div:last-child > a { border-color: #e4c8d7; background: #fff; color: #a00858; box-shadow: none; }
+.checker > div:last-child > a:first-child { border: 1px solid transparent; background: var(--mn-palette-gradient); background-origin: border-box; color: #fff; }

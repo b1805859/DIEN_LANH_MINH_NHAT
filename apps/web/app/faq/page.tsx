@@ -17,7 +17,7 @@ export default async function FaqPage() {
     <main className="mn-reference-page">
       <PageHero
         title="Câu hỏi thường gặp"
-        description="Tìm nhanh giải đáp về quy trình kiểm tra, báo giá minh bạch, thời gian bảo hành và phạm vi phục vụ tại Cần Thơ."
+        description="Giải đáp về lịch hẹn, cách báo giá, bảo hành và khu vực nhận sửa chữa."
         showEyebrow={false}
       />
       <div className="mn-container mn-reading-content mn-tone-section mn-tone-light">

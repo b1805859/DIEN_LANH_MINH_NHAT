@@ -217,7 +217,7 @@
     height: 100% !important;
   }
   /* These details must remain readable together, including before scroll reveals finish. */
-  .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey :is(h2, h2 *, article, article > *, .mn-process-illustration img) {
+  .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey :is(h2 *, article > *:not([data-reveal]), .mn-process-illustration img) {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;

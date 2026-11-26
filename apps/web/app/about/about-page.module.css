@@ -4,12 +4,12 @@
   :global(.mn-site[data-inner-page='true']) .page { padding: 0; background: var(--mn-palette-canvas); }
   .page .content { width: 100%; max-width: none; margin: 0; padding: 0; }
   .page .desktopFacts, .page .desktopWork { display: none; }
-  .mobileFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 16px 27px; padding: 15px 0; background: var(--mn-palette-soft); border-radius: 14px; font-family: Arial, sans-serif; }
+  .mobileFacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 16px 27px; padding: 15px 0; background: var(--mn-palette-soft); border-radius: 14px; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .mobileFacts > div { min-width: 0; text-align: center; padding: 0 7px; }
   .mobileFacts > div + div { border-left: 1px solid var(--mn-palette-surface); }
   .mobileFacts strong { display: block; color: var(--mn-palette-link); font-size: 17px; line-height: 1.3; font-weight: 700; }
   .mobileFacts span { display: block; margin-top: 4px; font-size: 11px; color: var(--mn-palette-muted); }
-  .mobileWork { display: block; padding: 24px 16px 10px; background: #fff; font-family: Arial, sans-serif; }
+  .mobileWork { display: block; padding: 24px 16px 10px; background: #fff; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .page .kicker { margin: 0 0 8px; color: var(--mn-palette-link); font-size: 11px; line-height: 26px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
   .page .mobileWork > h2, .mobileTeamHeading > h2 { margin: 0 0 10px; color: #102f4b; font-size: 23px; line-height: 1.3; letter-spacing: -.5px; font-weight: 700; }
   .mobileWork ul { margin: 7px 0 0; padding: 0; list-style: none; }
@@ -25,7 +25,7 @@
   .page .team :global(.mn-team-photo img) { object-fit: cover; object-position: center; }
   .page .team :global(.mn-image-note) { margin: 7px 0 0; color: var(--mn-palette-muted); font-size: 11px; line-height: 26px; }
   .page .content > :global(.mn-shared-coverage-section) { margin: 0; padding: 0; }
-  .mobileWork :is(h2, h3, p), .mobileTeamHeading :is(h2, p), .team :global(.mn-image-note) { font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .mobileWork :is(h2, h3, p), .mobileTeamHeading :is(h2, p), .team :global(.mn-image-note) { font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
 }
 @media (max-width: 680px) {
   :global(.mn-site[data-inner-page='true']) .page.page { width: 100%; max-width: none; margin: 0; background: var(--mn-palette-canvas) !important; }

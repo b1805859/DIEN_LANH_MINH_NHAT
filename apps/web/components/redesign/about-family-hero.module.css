@@ -233,7 +233,7 @@
 .mobileEyebrow, .mobileSubtitle { display: none; }
 
 @media (max-width: 680px) {
-  .hero { --finder-mobile-focus: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; max-width: none; margin: 0; padding: 23px 16px 0; border: 0; border-radius: 0; box-shadow: none; background: var(--mn-palette-canvas); overflow: visible; font-family: Arial, sans-serif; }
+  .hero { --finder-mobile-focus: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; max-width: none; margin: 0; padding: 23px 16px 0; border: 0; border-radius: 0; box-shadow: none; background: var(--mn-palette-canvas); overflow: visible; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .copy { display: contents; }
   .mobileEyebrow { display: block; order: 0; margin: 0 0 8px; color: var(--mn-palette-link); font-size: 11px; line-height: 26px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; }
   .eyebrow { display: none; }
@@ -246,8 +246,166 @@
   .technician { mask-position: right center; }
   .shade { display: none; }
   .hero .description { order: 4; max-width: none; margin: 16px 0 19px; color: var(--mn-palette-muted) !important; font-size: 14px; line-height: 1.75; font-weight: 400; }
-  .hero :is(.title, .mobileEyebrow, .mobileSubtitle, .description) { font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .hero :is(.title, .mobileEyebrow, .mobileSubtitle, .description) { font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
 }
 @media (max-width: 680px) {
   .mobileEyebrow { line-height: 17.6px; }
+}
+
+
+/* Desktop glass panel; the existing photo, airflow canvas and foreground masks stay aligned. */
+.titleRule,
+.assurances,
+.heroStats { display: none; }
+
+@media (min-width: 801px) {
+  .hero { border-radius: 28px; }
+
+  .shade {
+    background: linear-gradient(90deg, rgb(18 28 36 / 8%), transparent 36%);
+  }
+  .shade::before { display: none; }
+
+  .copy {
+    width: 42%;
+    margin-left: 3.2%;
+    padding: clamp(24px, 2.8cqw, 40px);
+    border: 1.5px solid rgb(255 255 255 / 94%);
+    border-radius: 30px;
+    background: linear-gradient(135deg, rgb(255 255 255 / 88%), rgb(255 255 255 / 80%));
+    backdrop-filter: blur(14px) saturate(110%);
+    -webkit-backdrop-filter: blur(14px) saturate(110%);
+    box-shadow: 0 16px 42px rgb(25 36 54 / 16%), inset 0 1px 0 #fff;
+  }
+
+  .eyebrow {
+    padding: 8px 14px;
+    border-color: #ffd4be;
+    background: rgb(255 242 233 / 90%);
+    color: #102a43;
+    font-size: clamp(12px, 1.05cqw, 15px);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .eyebrow svg { width: 22px; height: 22px; color: #ff720a; }
+
+  .title {
+    max-width: none;
+    margin-top: 20px;
+    font-size: clamp(28px, 3.4cqw, 52px);
+    line-height: 1.16;
+    letter-spacing: -.04em;
+  }
+  :global(.mn-site) .title em {
+    background: linear-gradient(105deg, #f34b27, #bd0874);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .titleRule {
+    display: block;
+    width: 48px;
+    height: 5px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff9b00, #ff650e);
+  }
+
+  .description {
+    max-width: none;
+    margin-top: 16px;
+    font-size: clamp(14px, 1.25cqw, 18px);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+
+  .assurances {
+    display: grid;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1.05fr) minmax(0, .9fr);
+    gap: 10px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .assurances li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 8px;
+    border: 1px solid #ffe1d3;
+    border-radius: 20px;
+    background: rgb(255 241 231 / 75%);
+  }
+  .assurances svg {
+    flex: none;
+    width: clamp(22px, 2.3cqw, 32px);
+    height: clamp(22px, 2.3cqw, 32px);
+    color: #ff7900;
+    stroke-width: 1.8;
+  }
+  .assurances strong {
+    color: #102a43;
+    font-size: clamp(11px, 1.05cqw, 14px);
+    font-weight: 800;
+    line-height: 1.4;
+  }
+
+  .heroStats {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr 1fr;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid rgb(94 98 113 / 20%);
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  .stat:first-child { padding-left: 0; }
+  .stat:last-child { padding-right: 0; }
+  .stat + .stat { border-left: 1px solid rgb(94 98 113 / 20%); }
+  .stat > svg { flex: none; width: 26px; height: 26px; color: #ff7900; stroke-width: 1.9; }
+  .stat > div { min-width: 0; }
+  .stat strong {
+    display: block;
+    color: #102a43;
+    font-size: clamp(18px, 1.8cqw, 26px);
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .stat span {
+    display: block;
+    margin-top: 3px;
+    color: #515968;
+    font-size: clamp(10px, .85cqw, 12px);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .copy { width: 52%; padding: 20px; }
+  .title { font-size: clamp(28px, 3.6cqw, 40px); }
+  .assurances { gap: 6px; }
+  .assurances li { padding: 8px 6px; gap: 5px; }
+  .assurances svg { width: 22px; height: 22px; }
+  .assurances strong { font-size: 10.5px; }
+  .stat { padding-inline: 7px; gap: 5px; }
+  .stat > svg { width: 20px; height: 20px; }
+  .stat strong { font-size: 18px; }
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  @media (min-width: 801px) {
+    .copy { background: rgb(255 252 249 / 97%); }
+  }
+}
+@media (min-width: 801px) and (prefers-reduced-transparency: reduce) {
+  .copy { background: #fffaf7; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

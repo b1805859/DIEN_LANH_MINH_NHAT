@@ -1,5 +1,5 @@
 {
-  "uniformConsistencyManifest": "output/uniform-consistency/manifest.json",
+  "uniformConsistencyManifest": "docs/assets/uniform-consistency-manifest.json",
   "tool": "Built-in image_gen.imagegen (not CLI)",
   "reference": "Trang Điện Lạnh Minh Nhật Cần Thơ.png — approved 1122 × 1402 presentation board",
   "status": "Illustrative generated artwork; not documentary photographs of staff, completed jobs or exact geography. Optimized to WebP with sharp after generation.",

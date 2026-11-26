@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { ArrowRight, BookOpen, MapPin } from 'lucide-react';
 import { TactileCard } from '@/components/ui/tactile-card';
 import type { WebsiteCategory, WebsitePost } from '@/lib/content/website-content';
@@ -30,7 +31,7 @@ export function Showcase({
 }) {
   const [tab, setTab] = useState(initialTab);
   const [category, setCategory] = useState(initialCategory);
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionBudget() === 'reduced';
   const items =
     tab === 'projects'
       ? projects.map((p) => ({
@@ -112,6 +113,7 @@ export function Showcase({
       {!compact && tab === 'news' && (
         <div className="mn-filters" aria-label="Lọc danh mục">
           <motion.button
+                tabIndex={0}
             type="button"
             whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
             aria-pressed={category === 'all'}
@@ -122,6 +124,7 @@ export function Showcase({
           </motion.button>
           {categories.map((c) => (
             <motion.button
+                tabIndex={0}
               type="button"
               whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
               key={c.slug}
@@ -157,7 +160,7 @@ export function Showcase({
                     className="mn-project-card h-full"
                   >
                     <div className="mn-card-photo">
-                      <Image loading={index < 4 ? 'eager' : 'lazy'}
+                      <Image quality={95} loading={index < 4 ? 'eager' : 'lazy'}
                         src={item.demo ? projectCovers[item.slug]?.src || item.image : item.image}
                         alt={
                           item.demo

@@ -29,6 +29,7 @@ import './home-menu-approved.css';
 import './home-harmony-approved.css';
 import './home-mockup.css';
 import './warm-palette.css';
+import './public-polish.css';
 
 const beVietnamPro = Be_Vietnam_Pro({
   subsets: ['latin', 'vietnamese'],

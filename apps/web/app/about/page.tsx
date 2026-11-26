@@ -68,13 +68,12 @@ export default function AboutPage() {
           <div className="mn-team-photo" data-reveal="">
             <Image loading="eager"
               src={siteContent.images.team}
-              quality={92}
+              quality={95}
               fill
               sizes={contentImageSizes}
               alt="Ảnh minh họa bốn kỹ thuật viên Minh Nhật chuẩn bị dụng cụ và kiểm tra danh sách công việc trong căn hộ"
             />
           </div>
-          <p className="mn-image-note">Hình ảnh minh họa dịch vụ.</p>
         </section>
         <div className="mn-tone-section mn-tone-deep mn-shared-coverage-section">
           <ServiceArea />

@@ -1,5 +1,9 @@
 node_modules
 .next
+**/.next-*/
+output
+audit-output
+**/*.tsbuildinfo
 dist
 coverage
 package-lock.json

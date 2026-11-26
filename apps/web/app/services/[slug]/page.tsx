@@ -52,7 +52,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             <Link className="mn-text-link" href="/services">
               ← Tất cả dịch vụ
             </Link>
-            <SectionHeading title="Khảo sát nhu cầu," accent="báo giá trước khi làm" />
+            <SectionHeading title="Kiểm tra máy," accent="báo giá trước khi làm" />
             <p className="mn-detail-description">
               {service.introduction ?? service.description}
             </p>
@@ -95,7 +95,7 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             <Actions />
             <nav aria-label="Khu vực nhận yêu cầu" className="mt-8">
               <h2 className="mn-faq-heading">Hẹn dịch vụ tại khu vực của bạn</h2>
-              <p className="mn-detail-description">Gửi địa chỉ cụ thể để Minh Nhật xác nhận phạm vi phục vụ và lịch đến; các liên kết dưới đây giúp bạn chọn khu vực.</p>
+              <p className="mn-detail-description">Chọn khu vực hoặc gửi địa chỉ để Minh Nhật xác nhận lịch đến.</p>
               <ul className="mt-3 flex flex-wrap gap-3">
                 {PRIORITY_DISTRICTS.map(area => (
                   <li key={area.slug}>

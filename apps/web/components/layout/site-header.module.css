@@ -1,3 +1,13 @@
+.mobileZalo {
+  margin-top: 0.75rem;
+}
+
+.mobileZalo img {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+}
+
 /* Shared public header rules; home overrides are isolated below. */
 .header:global(.mn-header) {
   position: sticky;

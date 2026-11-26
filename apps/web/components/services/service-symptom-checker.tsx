@@ -2,9 +2,11 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
+import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { ArrowRight, Check, MessageCircle, Wrench } from 'lucide-react';
 import { siteContent } from '@/lib/content/site-content';
+import styles from './service-symptom-checker.module.css';
 
 /**
  * Interactive symptom multi-select checker on /services/[slug].
@@ -19,7 +21,7 @@ export function ServiceSymptomChecker({
   serviceTitle: string;
   symptoms: string[];
 }) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useMotionBudget() === 'reduced';
   const [selected, setSelected] = useState<string[]>([]);
 
   if (!symptoms || symptoms.length === 0) return null;
@@ -38,7 +40,7 @@ export function ServiceSymptomChecker({
   return (
     <section
       aria-label="Chọn tình trạng thiết bị"
-      className="my-6 rounded-2xl border border-[#bde2fb] bg-gradient-to-br from-[#f0f9ff] via-white to-[#e6f4fe] p-5 shadow-[0_12px_28px_-14px_rgba(7,89,199,0.16)]"
+      className={`${styles.checker} my-6 rounded-2xl p-5`}
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 text-[#061c3d]">
@@ -47,10 +49,10 @@ export function ServiceSymptomChecker({
           </span>
           <div>
             <h2 className="m-0 text-[16px] font-extrabold leading-tight">
-              Thiết bị của bạn đang gặp dấu hiệu nào?
+              Máy đang gặp tình trạng gì?
             </h2>
             <p className="m-0 text-[13px] text-[#355678]">
-              Chọn nhanh 1 hoặc nhiều tình trạng để thợ chuẩn bị đúng dụng cụ & linh kiện
+              Bạn có thể chọn nhiều tình trạng để trao đổi khi hẹn thợ.
             </p>
           </div>
         </div>
@@ -70,6 +72,7 @@ export function ServiceSymptomChecker({
           const isChecked = selected.includes(symptom);
           return (
             <motion.button
+              tabIndex={0}
               key={symptom}
               type="button"
               aria-pressed={isChecked}
@@ -100,7 +103,7 @@ export function ServiceSymptomChecker({
           href={`/contact?service=${encodeURIComponent(serviceSlug)}&note=${encodeURIComponent(noteText)}#tu-van`}
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#0277bd] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(2,119,189,0.45)] transition-colors hover:bg-[#015f98]"
         >
-          <span>{selected.length > 0 ? `Đặt kiểm tra (${selected.length} lỗi)` : 'Đặt lịch kiểm tra ngay'}</span>
+          <span>{selected.length > 0 ? `Đặt kiểm tra (${selected.length} lỗi)` : 'Hẹn thợ kiểm tra'}</span>
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
         <a
@@ -110,7 +113,7 @@ export function ServiceSymptomChecker({
           className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#9fd4f7] bg-white px-4 py-2 text-[13.5px] font-bold text-[#05447c] transition-colors hover:bg-[#ecf7ff]"
         >
           <MessageCircle size={16} aria-hidden="true" />
-          <span>Nhắn Zalo gửi tình trạng</span>
+          <span>Gửi tình trạng qua Zalo</span>
         </a>
       </div>
     </section>

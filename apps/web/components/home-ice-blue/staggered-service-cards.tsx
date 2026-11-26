@@ -22,19 +22,19 @@ export function StaggeredServiceCards({ className, labelledBy, children, animate
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const element = entry.target as HTMLElement;
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 60) {
+        if (entry.isIntersecting) {
           element.dataset.u251State = 'in';
           observer.unobserve(element);
         }
       }
-    }, { rootMargin: '140px 0px 80px 0px', threshold: 0.01 });
+    }, { rootMargin: '0px', threshold: 0 });
 
     for (const element of targets) {
       // Keep already visible content stable unless this group requests an entrance on load.
       const isVisibleOnLoad =
         !animateInitiallyVisible &&
         element.getClientRects().length > 0 &&
-        element.getBoundingClientRect().top < window.innerHeight + 40;
+        element.getBoundingClientRect().top < window.innerHeight;
       element.dataset.u251State = isVisibleOnLoad ? 'in' : 'pending';
       if (!isVisibleOnLoad) {
         observer.observe(element);
@@ -55,7 +55,7 @@ export function StaggeredServiceCards({ className, labelledBy, children, animate
   }, [animateInitiallyVisible]);
 
   return (
-    <section ref={section} className={`${className} ${styles.u251}`} aria-labelledby={labelledBy}>
+    <section ref={section} className={`${className} ${styles.u251}`} aria-labelledby={labelledBy} data-scroll-reveal-scope>
       {children}
     </section>
   );

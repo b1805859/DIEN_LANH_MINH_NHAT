@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { ChangeEvent, FormEvent, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ChevronRight,
@@ -18,12 +19,15 @@ import styles from './floating-actions.module.css';
 import { LoadingImage } from '@/components/ui/loading-image';
 import { integrationSettings } from '@/lib/integrations/settings';
 import { trackEvent } from '@/lib/analytics';
-
-type ChatMessage = {
-  role: 'assistant' | 'user';
-  content: string;
-  image?: string;
-};
+import {
+  DEFAULT_QUICK_PROMPTS,
+  INITIAL_WELCOME_MESSAGE,
+  getInitialQuickPrompts,
+  loadStoredChatState,
+  requestAssistantReply,
+  saveStoredChatState,
+} from '@/lib/chat/client';
+import type { ChatMessage, ChatSessionState } from '@/lib/chat/types';
 
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 const panelTransition = {
@@ -41,7 +45,7 @@ function MechanicAvatar({
   launcher?: boolean;
 }) {
   return (
-    <Image
+    <Image quality={95}
       src={launcher ? mascotPath : '/images/chat/minh-nhat-ai-avatar.png'}
       alt=""
       width={96}
@@ -53,95 +57,8 @@ function MechanicAvatar({
   );
 }
 
-const consultationRules = [
-  {
-    id: 'ac-cooling',
-    keywords: ['khong lanh', 'khong mat', 'yeu lanh', 'may lanh khong lanh', 'may lanh khong mat'],
-    answer:
-      'Máy lạnh không lạnh thường do lưới lọc/dàn lạnh bẩn, thiếu gas, quạt yếu, tụ hoặc board điều khiển lỗi. Anh/chị nên tắt máy 5-10 phút, kiểm tra remote đang ở chế độ Cool và nhiệt độ khoảng 24-26 độ. Nếu máy vẫn chỉ thổi gió hoặc lạnh yếu, Minh Nhật có thể đến đo gas, kiểm tra dàn nóng và báo giá trước khi làm.',
-  },
-  {
-    id: 'ac-drain',
-    keywords: ['chay nuoc', 'ro nuoc', 'nuoc chay', 'may lanh chay nuoc'],
-    answer:
-      'Máy lạnh chảy nước thường do nghẹt ống thoát, dàn lạnh bám bụi, máng nước bẩn hoặc lắp đặt bị nghiêng. Anh/chị nên hạn chế tự tháo vỏ máy nếu không quen kỹ thuật. Dịch vụ phù hợp là vệ sinh máy lạnh và kiểm tra đường thoát nước.',
-  },
-  {
-    id: 'ac-cleaning',
-    keywords: ['ve sinh may lanh', 'bao lau ve sinh', 'bao tri may lanh', 'dinh ky'],
-    answer:
-      'Gia đình nên vệ sinh máy lạnh khoảng 3-6 tháng/lần. Nếu phòng nhiều bụi, có trẻ nhỏ, cửa hàng hoặc máy chạy nhiều giờ mỗi ngày thì nên vệ sinh khoảng 2-3 tháng/lần. Khi vệ sinh, kỹ thuật viên sẽ xịt rửa dàn lạnh, vệ sinh lưới lọc, kiểm tra thoát nước và chạy thử.',
-  },
-  {
-    id: 'ac-refrigerant',
-    keywords: ['nap gas', 'het gas', 'thieu gas', 'gas may lanh'],
-    answer:
-      'Không phải máy lạnh yếu là cần nạp gas ngay. Kỹ thuật viên cần đo áp suất, kiểm tra rò rỉ và tình trạng dàn nóng/dàn lạnh trước. Nếu phát hiện máy thiếu môi chất, cần tìm nguyên nhân trước khi quyết định cách xử lý.',
-  },
-  {
-    id: 'washer',
-    keywords: ['may giat', 'khong vat', 'khong xa', 'mui hoi', 'long giat'],
-    answer:
-      'Máy giặt có mùi hôi hoặc giặt không sạch thường do lồng giặt bám cặn, lọc xơ vải bẩn hoặc đường nước xả có vấn đề. Nếu máy không vắt/không xả, có thể liên quan bơm xả, dây curoa, board hoặc cảm biến cửa. Anh/chị mô tả thêm lỗi hiển thị hoặc hiện tượng để kỹ thuật viên tư vấn sát hơn.',
-  },
-  {
-    id: 'fridge',
-    keywords: ['tu lanh', 'tu mat', 'dong tuyet', 'kem lanh', 'khong lanh'],
-    answer:
-      'Tủ lạnh yếu lạnh có thể do gioăng cửa hở, quạt gió yếu, đóng tuyết, cảm biến hoặc block hoạt động bất thường. Anh/chị nên kiểm tra cửa tủ đóng kín, không nhồi quá nhiều đồ và nghe xem block phía sau có chạy không. Nếu tủ vẫn yếu lạnh, nên đặt lịch kiểm tra tại nhà.',
-  },
-  {
-    id: 'plumbing',
-    keywords: ['dien nuoc', 'ong nuoc', 'voi nuoc', 'bon rua', 'may nuoc nong', 'nuoc nong lanh'],
-    answer:
-      'Với điện nước hoặc máy nước nóng/lạnh, kỹ thuật viên sẽ kiểm tra điểm rò, van khóa, nguồn điện, dây cấp và tình trạng thiết bị trước khi thi công. Anh/chị nên ngắt nguồn điện hoặc khóa van nước nếu đang rò nước mạnh để đảm bảo an toàn.',
-  },
-  {
-    id: 'booking',
-    keywords: ['gia', 'bao gia', 'chi phi', 'dat lich', 'hen lich', 'toi muon dat lich'],
-    answer:
-      'Minh Nhật sẽ báo giá sau khi nắm tình trạng thiết bị và khu vực phục vụ. Anh/chị có thể cho biết thiết bị gì, lỗi đang gặp, địa chỉ/phường tại Cần Thơ và khung giờ mong muốn. Nếu cần nhanh, hãy gọi hotline hoặc nhắn Zalo để được xác nhận lịch sớm.',
-  },
-];
-
-function normalizeText(value: string) {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-}
-
-function getConsultationAnswer(message: string) {
-  const normalizedMessage = ` ${normalizeText(message)} `;
-  const includes = (phrase: string) => normalizedMessage.includes(` ${phrase} `);
-  // Explicit intent/device takes precedence over symptoms shared by several appliances.
-  const specific = [
-    {
-      id: 'booking',
-      terms: ['bao gia', 'chi phi', 'dat lich', 'hen lich', 'gia sua', 'gia ve sinh'],
-    },
-    { id: 'fridge', terms: ['tu lanh', 'tu mat'] },
-    { id: 'washer', terms: ['may giat', 'long giat'] },
-    {
-      id: 'plumbing',
-      terms: ['dien nuoc', 'ong nuoc', 'voi nuoc', 'bon rua', 'may nuoc nong', 'nuoc nong lanh'],
-    },
-  ].find((rule) => rule.terms.some(includes));
-  const matchedRule = specific
-    ? consultationRules.find((rule) => rule.id === specific.id)
-    : consultationRules.find((rule) => rule.keywords.some(includes));
-
-  return (
-    matchedRule?.answer ??
-    'Mình đã nhận thông tin. Để tư vấn chính xác hơn, anh/chị vui lòng cho biết thiết bị đang gặp lỗi gì, hiện tượng xảy ra bao lâu rồi, và khu vực/phường tại Cần Thơ. Nếu cần xử lý gấp, anh/chị có thể gọi hotline hoặc nhắn Zalo để kỹ thuật viên xác nhận lịch nhanh.'
-  );
-}
-
 export function FloatingActions() {
+  const pathname = usePathname();
   const reduceMotion = useReducedMotion();
   const aiBubble = useDraggableBubble<HTMLButtonElement>();
   const zaloBubble = useDraggableBubble<HTMLAnchorElement>();
@@ -149,8 +66,9 @@ export function FloatingActions() {
   const [inputValue, setInputValue] = useState('');
   const [attachment, setAttachment] = useState<string>();
   const [attachmentError, setAttachmentError] = useState('');
-  const [awaitingAirflow, setAwaitingAirflow] = useState(false);
-  const [pendingReply, setPendingReply] = useState<{ content: string; awaitingAirflow: boolean } | null>(null);
+  const [sessionState, setSessionState] = useState<ChatSessionState>({});
+  const [quickPrompts, setQuickPrompts] = useState<[string, string]>(DEFAULT_QUICK_PROMPTS);
+  const [isSending, setIsSending] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -160,13 +78,54 @@ export function FloatingActions() {
   const launcherCircle = useRef<HTMLSpanElement>(null);
   const openingOrigin = useRef<{ x: number; y: number } | null>(null);
   const floatingControls = useRef<HTMLDivElement>(null);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'assistant',
-      content:
-        'Chào bạn, mình là trợ lý AI\ncủa Điện Lạnh Minh Nhật.\nMình có thể hỗ trợ gì cho bạn\nvề máy lạnh, máy giặt, tủ lạnh...?',
-    },
-  ]);
+  const abortRef = useRef<AbortController | null>(null);
+  const hasRestoredRef = useRef(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_WELCOME_MESSAGE]);
+  const messagesStateRef = useRef<ChatMessage[]>(messages);
+  const sessionStateRef = useRef<ChatSessionState>(sessionState);
+
+  useEffect(() => {
+    messagesStateRef.current = messages;
+  }, [messages]);
+
+  useEffect(() => {
+    sessionStateRef.current = sessionState;
+  }, [sessionState]);
+
+  useEffect(() => {
+    const stored = loadStoredChatState();
+    if (stored) {
+      setMessages(stored.messages);
+      messagesStateRef.current = stored.messages;
+      setSessionState(stored.session);
+      sessionStateRef.current = stored.session;
+      if (stored.quickReplies) {
+        setQuickPrompts(stored.quickReplies);
+      }
+    } else {
+      setQuickPrompts(getInitialQuickPrompts(pathname));
+    }
+    hasRestoredRef.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!hasRestoredRef.current) return;
+    if (messagesStateRef.current.length <= 1) {
+      setQuickPrompts(getInitialQuickPrompts(pathname));
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!hasRestoredRef.current || messages.length <= 1) return;
+    saveStoredChatState({ messages, session: sessionState, quickReplies: quickPrompts });
+  }, [messages, sessionState, quickPrompts]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const controls = floatingControls.current;
@@ -208,34 +167,6 @@ export function FloatingActions() {
       panel.style.transformOrigin = `${origin.x - panel.offsetLeft}px ${origin.y - panel.offsetTop}px`;
     }
   }, [isChatOpen]);
-
-  useEffect(() => {
-    if (!pendingReply) return;
-
-    const preference = window.matchMedia(reducedMotionQuery);
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(typingTimer);
-      window.clearTimeout(replyTimer);
-      setMessages(current => [...current, { role: 'assistant', content: pendingReply.content }]);
-      setAwaitingAirflow(pendingReply.awaitingAirflow);
-      setIsTyping(false);
-      setPendingReply(null);
-    };
-    const onPreferenceChange = (event: MediaQueryListEvent) => {
-      if (event.matches) finish();
-    };
-    const typingTimer = window.setTimeout(() => setIsTyping(true), 300);
-    const replyTimer = window.setTimeout(finish, preference.matches ? 0 : 1300);
-    preference.addEventListener('change', onPreferenceChange);
-    return () => {
-      window.clearTimeout(typingTimer);
-      window.clearTimeout(replyTimer);
-      preference.removeEventListener('change', onPreferenceChange);
-    };
-  }, [pendingReply]);
 
   useEffect(() => {
     if (!isChatOpen) return;
@@ -302,37 +233,103 @@ export function FloatingActions() {
     };
   }, [isChatOpen]);
 
-  function sendMessage(message: string) {
+  async function sendMessage(message: string) {
     const trimmedMessage = message.trim();
-    if (pendingReply || (!trimmedMessage && !attachment)) return;
-    const normalized = normalizeText(trimmedMessage);
-    const coolingQuestion =
-      /may lanh/.test(normalized) && /khong lanh|khong mat|yeu lanh/.test(normalized);
-    const airflowReply = awaitingAirflow && /co gio|khong co gio/.test(normalized);
-    let answer = getConsultationAnswer(trimmedMessage);
-    if (coolingQuestion) answer = 'Mình giúp bạn kiểm tra nhé.\nMáy vẫn có gió thổi ra không?';
-    if (airflowReply) {
-      answer = normalized.includes('khong co gio')
-        ? 'Bạn thử kiểm tra chế độ và tốc độ quạt trên remote nhé. Nếu máy vẫn không thổi gió, hãy tắt máy và kết nối kỹ thuật viên để kiểm tra quạt, nguồn điện.'
-        : 'Bạn kiểm tra remote ở chế độ Cool, khoảng 24–26°C và lưới lọc có bám bụi không nhé. Nếu máy vẫn không mát, kỹ thuật viên có thể kiểm tra tại nhà và báo giá trước khi làm.';
-    }
-    if (attachment)
-      answer =
-        'Mình đã nhận ảnh đính kèm. Bạn mô tả thêm tình trạng thiết bị nhé. Để kỹ thuật viên xem ảnh trực tiếp, bạn có thể gửi qua mục Kết nối kỹ thuật viên bên dưới.';
-    setMessages((current) => [
-      ...current,
-      { role: 'user', content: trimmedMessage || 'Ảnh thiết bị của tôi', image: attachment },
-    ]);
-    const reply = { content: answer, awaitingAirflow: coolingQuestion && !attachment };
-    if (window.matchMedia(reducedMotionQuery).matches) {
-      setMessages(current => [...current, { role: 'assistant', content: reply.content }]);
-      setAwaitingAirflow(reply.awaitingAirflow);
-    } else {
-      setPendingReply(reply);
-    }
+    if (isSending || (!trimmedMessage && !attachment)) return;
+
+    const currentAttachment = attachment;
+    const userMessage: ChatMessage = {
+      role: 'user',
+      content: trimmedMessage || 'Ảnh thiết bị của tôi',
+      image: currentAttachment,
+    };
+    const nextHistory = [...messagesStateRef.current, userMessage];
+
+    messagesStateRef.current = nextHistory;
+    setMessages(nextHistory);
     setAttachment(undefined);
+    setAttachmentError('');
     setInputValue('');
     setIsChatOpen(true);
+    setIsSending(true);
+
+    const prefersReduced = window.matchMedia(reducedMotionQuery).matches;
+    const startedAt = Date.now();
+    const typingTimer = window.setTimeout(() => setIsTyping(true), prefersReduced ? 0 : 180);
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const response = await requestAssistantReply({
+        history: nextHistory,
+        image: currentAttachment,
+        pagePath: pathname,
+        session: sessionStateRef.current,
+        signal: controller.signal,
+      });
+
+      if (!prefersReduced) {
+        const remainingDelay = Math.max(0, 520 - (Date.now() - startedAt));
+        if (remainingDelay > 0) {
+          await new Promise<void>((resolve) => {
+            const delayTimer = window.setTimeout(resolve, remainingDelay);
+            controller.signal.addEventListener(
+              'abort',
+              () => {
+                window.clearTimeout(delayTimer);
+                resolve();
+              },
+              { once: true },
+            );
+          });
+        }
+      }
+
+      if (controller.signal.aborted) return;
+
+      const updatedMessages: ChatMessage[] = [
+        ...messagesStateRef.current,
+        { role: 'assistant', content: response.reply },
+      ];
+      messagesStateRef.current = updatedMessages;
+      sessionStateRef.current = response.session;
+      setMessages(updatedMessages);
+      setSessionState(response.session);
+      setQuickPrompts(response.quickReplies);
+
+      trackEvent('ai_message', {
+        engine: response.meta.engine,
+        has_image: Boolean(currentAttachment),
+        safety_alert: response.meta.safetyAlert,
+      });
+      if (response.consultationSaved) {
+        trackEvent('ai_consultation_saved');
+      }
+    } catch (error) {
+      if (
+        controller.signal.aborted ||
+        (error instanceof Error && (error.name === 'CanceledError' || error.name === 'AbortError'))
+      ) {
+        return;
+      }
+      const fallbackMessage: ChatMessage = {
+        role: 'assistant',
+        content:
+          'Mình đang gặp chút trục trặc khi xử lý tin nhắn. Bạn thử gửi lại hoặc bấm Kết nối kỹ thuật viên bên dưới để được hỗ trợ ngay nhé.',
+      };
+      const updatedMessages = [...messagesStateRef.current, fallbackMessage];
+      messagesStateRef.current = updatedMessages;
+      setMessages(updatedMessages);
+    } finally {
+      window.clearTimeout(typingTimer);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setIsTyping(false);
+      setIsSending(false);
+    }
   }
 
   function attachImage(event: ChangeEvent<HTMLInputElement>) {
@@ -352,16 +349,12 @@ export function FloatingActions() {
     reader.readAsDataURL(file);
   }
 
-  const quickPrompts = awaitingAirflow
-    ? ['Có gió, không mát', 'Không có gió']
-    : ['Máy lạnh không lạnh', 'Máy giặt có mùi hôi'];
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (document.activeElement === (event.nativeEvent as SubmitEvent).submitter) {
       inputRef.current?.focus({ preventScroll: true });
     }
-    sendMessage(inputValue);
+    void sendMessage(inputValue);
   }
 
   function openChat() {
@@ -466,7 +459,7 @@ export function FloatingActions() {
               </div>
               <div className={styles.quickReplies} aria-label="Gợi ý trả lời">
                 {quickPrompts.map((prompt, index) => (
-                  <button key={index} type="button" aria-disabled={!!pendingReply} onClick={() => sendMessage(prompt)}>
+                  <button key={index} type="button" aria-disabled={isSending} onClick={() => void sendMessage(prompt)}>
                     {prompt}
                   </button>
                 ))}
@@ -530,7 +523,7 @@ export function FloatingActions() {
                   type="submit"
                   className={styles.sendButton}
                   aria-label="Gửi tin nhắn"
-                  disabled={!!pendingReply || (!inputValue.trim() && !attachment)}
+                  disabled={isSending || (!inputValue.trim() && !attachment)}
                 >
                   <Send size={21} />
                 </button>

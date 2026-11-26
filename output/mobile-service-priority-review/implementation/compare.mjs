@@ -1,9 +1,0 @@
-import {chromium} from 'playwright';import fs from 'node:fs/promises';
-const b=await chromium.launch();const p=await b.newPage({viewport:{width:450,height:1000}});
-await p.goto('file:///Users/macbookprom1/develop/DIEN_LANH_MINH_NHAT/output/mobile-service-priority-review/reference-mockup.html');const f=p.frameLocator('iframe');await f.locator('.phone').evaluate(e=>e.style.maxWidth='392px');
-const measure=el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,items:[...el.querySelectorAll('li,article')].map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))});
-const reference={process:await f.locator('.mn-process-new').evaluate(measure),reviews:await f.locator('.mn-reviews-new').evaluate(measure)};
-await p.setViewportSize({width:390,height:844});await p.goto('http://localhost:3000',{waitUntil:'domcontentloaded'});await p.evaluate(()=>document.fonts.ready);const actual={process:await p.locator('[class*="mobileProcess"]').first().evaluate(measure),reviews:await p.locator('[class*="mobileReviews"]').first().evaluate(measure)};
-await fs.writeFile('output/mobile-service-priority-review/implementation/comparison-metrics.json',JSON.stringify({reference,actual},null,2));
-console.log(JSON.stringify({processHeightDifference:actual.process.height-reference.process.height,reviewHeightDifference:actual.reviews.height-reference.reviews.height,processTileHeightDifference:actual.process.items[0].height-reference.process.items[0].height,reviewCardHeightDifference:actual.reviews.items[0].height-reference.reviews.items[0].height}));
-await p.setViewportSize({width:852,height:1000});await p.goto('file:///Users/macbookprom1/develop/DIEN_LANH_MINH_NHAT/output/mobile-service-priority-review/implementation/comparison.html');await p.screenshot({path:'output/mobile-service-priority-review/implementation/mockup-vs-actual.png',fullPage:true});await b.close();

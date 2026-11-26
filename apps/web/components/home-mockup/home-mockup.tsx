@@ -4,9 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
+  AirVent,
   ArrowRight,
+  Droplet,
+  Refrigerator,
+  WashingMachine,
+  Wrench,
   CheckCircle2,
-  ChevronLeft,
   ChevronRight,
   MessageCircleMore,
   Snowflake,
@@ -19,6 +23,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type ComponentType,
 } from 'react';
 import { CursorGlowGrid } from '@/components/home-ice-blue/cursor-glow-grid';
 import { observeHeroEntrance } from '@/components/home-ice-blue/hero-entrance';
@@ -27,6 +32,7 @@ import u216Styles from '@/components/home-ice-blue/staggered-hero.module.css';
 import { StaggeredServiceCards } from '@/components/home-ice-blue/staggered-service-cards';
 import type { WebsiteService } from '@/lib/content/website-content';
 import { siteContent } from '@/lib/content/site-content';
+import { halfContentImageSizes } from '@/lib/image-sizes';
 import {
   AboutDiamondIcon,
   AboutPriceTagIcon,
@@ -40,13 +46,6 @@ import {
   HeroShieldIcon,
   PlumbingIcon,
   PreFooterChatIcon,
-  ReviewBadgeChatStarsIcon,
-  ReviewPinIcon,
-  ReviewQuoteCloseIcon,
-  ReviewQuoteOpenIcon,
-  ReviewSparklesIcon,
-  ReviewStarIcon,
-  ReviewUserCircleIcon,
   SolidPhoneIcon,
   StepHeadsetIcon,
   StepSearchIcon,
@@ -56,8 +55,10 @@ import {
   WaterHeaterIcon,
 } from './appliance-icons';
 import styles from './home-mockup.module.css';
+import { useConsultationModal } from '@/components/forms/consultation-modal';
 import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { HomeThreeScene } from '@/components/home-3d/home-three-scene';
+import { HomeBrandMarquee } from './home-brand-marquee';
 
 const revealBottomInset = 48;
 
@@ -65,11 +66,13 @@ function MockupRevealHeading({
   id,
   firstLine,
   secondLine,
+  accent,
   className,
 }: {
   id?: string;
   firstLine: string;
   secondLine?: string;
+  accent?: string;
   className?: string;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -111,10 +114,13 @@ function MockupRevealHeading({
       ref={headingRef}
       id={id}
       className={className}
-      aria-label={secondLine ? `${firstLine} ${secondLine}` : firstLine}
+      aria-label={accent ? `${firstLine} ${accent}` : secondLine ? `${firstLine} ${secondLine}` : firstLine}
       data-scroll-copy={scrollState}
     >
       <HeroWords text={firstLine} />
+      {accent && (
+        <>{' '}<span className={styles.servicesHeadingAccent}><HeroWords text={accent} start={firstWordCount} /></span></>
+      )}
       {secondLine ? (
         <>
           {' '}
@@ -194,8 +200,10 @@ const EQUIPMENT_OPTIONS: EquipmentOption[] = [
 ];
 
 type MockupServiceCard = {
+  Icon: ComponentType<{ className?: string; size?: number; strokeWidth?: number }>;
   slug: string;
-  titleLines: [string, string];
+  title: string;
+  description: string;
   alt: string;
   image: string;
   objectPosition: string;
@@ -204,42 +212,54 @@ type MockupServiceCard = {
 const MOCKUP_SERVICES: MockupServiceCard[] = [
   {
     slug: 'sua-may-lanh',
-    titleLines: ['Sửa chữa', 'máy lạnh'],
+    Icon: AirVent,
+    title: 'Sửa chữa máy lạnh',
+    description: 'Xử lý máy không lạnh, chảy nước dàn lạnh, kêu to hoặc chớp đèn báo lỗi bo mạch.',
     alt: 'Mở mặt nạ dàn lạnh kiểm tra bo mạch máy lạnh bằng đồng hồ đo điện',
     image: '/images/home-mockup/card-1-ac-pcb-repair.webp',
     objectPosition: 'center center',
   },
   {
     slug: 've-sinh-may-lanh',
-    titleLines: ['Vệ sinh', 'máy lạnh'],
+    Icon: Sparkles,
+    title: 'Vệ sinh máy lạnh',
+    description: 'Xịt rửa dàn lạnh & dàn nóng sạch sâu có bạt hứng bảo vệ tường, kiểm tra áp suất gas.',
     alt: 'Xịt rửa dàn lạnh máy lạnh bằng súng phun nước áp suất cao có bạt hứng',
     image: '/images/home-mockup/card-2-ac-pressure-spray.webp',
     objectPosition: 'center center',
   },
   {
     slug: 'lap-dat-may-lanh',
-    titleLines: ['Lắp đặt', 'máy lạnh'],
+    Icon: Wrench,
+    title: 'Lắp đặt máy lạnh',
+    description: 'Cân thước thủy chắc chắn, đi ống đồng gọn thẩm mỹ, hút chân không chuẩn kỹ thuật.',
     alt: 'Cận cảnh đôi tay đo thước thủy và bắt ke giá đỡ máy lạnh lên tường',
     image: '/images/home-mockup/card-3-bracket-hands.webp',
     objectPosition: 'center center',
   },
   {
     slug: 'sua-may-giat',
-    titleLines: ['Sửa chữa', 'máy giặt'],
+    Icon: WashingMachine,
+    title: 'Sửa chữa máy giặt',
+    description: 'Khắc phục lỗi không xả, không vắt, rung lắc mạnh và lỗi bo mạch cửa trên, cửa trước.',
     alt: 'Mở nắp sau máy giặt kiểm tra puly lồng giặt, dây curoa và mô tơ truyền động',
     image: '/images/home-mockup/card-4-washer-motor-belt.webp',
     objectPosition: 'center center',
   },
   {
     slug: 'sua-tu-lanh',
-    titleLines: ['Sửa chữa', 'tủ lạnh'],
+    Icon: Refrigerator,
+    title: 'Sửa chữa tủ lạnh',
+    description: 'Kiểm tra ngăn mát kém lạnh, đóng tuyết dày, xì gas, hỏng rơ-le khởi động hoặc block.',
     alt: 'Mở khoang máy sau tủ lạnh đo kiểm tra rơ le khởi động và lốc nén bằng đồng hồ điện tử',
     image: '/images/home-mockup/card-5-fridge-relay-probe.webp',
     objectPosition: 'center center',
   },
   {
     slug: 'sua-dien-nuoc',
-    titleLines: ['Sửa chữa', 'điện nước'],
+    Icon: Droplet,
+    title: 'Sửa chữa điện nước',
+    description: 'Xử lý rò rỉ đường ống nước, nhảy CB mất điện cục bộ, thay vòi sen, bồn rửa và máy bơm.',
     alt: 'Sửa chữa đường ống nước và thiết bị điện nước dân dụng',
     image: '/images/home-mockup/card-6-v8.jpg',
     objectPosition: 'center center',
@@ -277,85 +297,14 @@ const PROCESS_STEPS = [
   },
 ];
 
-type CustomerReviewItem = {
-  id: string;
-  name: string;
-  district: string;
-  avatar: string;
-  spotlightImage: string;
-  rating: string;
-  quote: string;
-  serviceLabel: string;
-  serviceSlug: string;
-  ServiceIcon: typeof AcUnitIcon;
-};
-
-const FEATURED_DEFAULT_REVIEW: CustomerReviewItem = {
-  id: 'nguyen-van-hung',
-  name: 'Anh Nguyễn Văn Hưng',
-  district: 'Quận Ninh Kiều, Cần Thơ',
-  avatar: '/images/home-mockup/review-featured-v1.jpg',
-  spotlightImage: '/images/home-mockup/review-featured-living.webp',
-  rating: '5.0/5',
-  quote:
-    'Dịch vụ rất chuyên nghiệp, kỹ thuật viên đến đúng giờ, kiểm tra kỹ và sửa nhanh. Máy lạnh hoạt động lại ổn định, mát sâu như mới. Tôi rất hài lòng và sẽ tiếp tục ủng hộ Điện Lạnh Minh Nhật!',
-  serviceLabel: 'Sửa chữa máy lạnh',
-  serviceSlug: 'sua-may-lanh',
-  ServiceIcon: CrossedToolsIcon,
-};
-
-const CUSTOMER_REVIEWS: CustomerReviewItem[] = [
-  {
-    id: 'tran-thi-mai',
-    name: 'Chị Trần Thị Mai',
-    district: 'Quận Cái Răng',
-    avatar: '/images/home-mockup/review-avatar-1.jpg',
-    spotlightImage: '/images/home-mockup/review-spotlight-mai.webp',
-    rating: '5.0/5',
-    quote:
-      'Lắp đặt máy lạnh rất nhanh, gọn gàng, tư vấn nhiệt tình. Máy chạy êm và làm mát tốt.”',
-    serviceLabel: 'Lắp đặt máy lạnh',
-    serviceSlug: 'lap-dat-may-lanh',
-    ServiceIcon: AcUnitIcon,
-  },
-  {
-    id: 'le-quoc-bao',
-    name: 'Anh Lê Quốc Bảo',
-    district: 'Quận Bình Thủy',
-    avatar: '/images/home-mockup/review-avatar-2.jpg',
-    spotlightImage: '/images/home-mockup/review-spotlight-bao.webp',
-    rating: '5.0/5',
-    quote:
-      'Vệ sinh máy lạnh kỹ, sạch sẽ, máy mát hơn hẳn và tiết kiệm điện rõ rệt.”',
-    serviceLabel: 'Vệ sinh máy lạnh',
-    serviceSlug: 've-sinh-may-lanh',
-    ServiceIcon: ReviewSparklesIcon,
-  },
-  {
-    id: 'pham-ngoc-anh',
-    name: 'Chị Phạm Ngọc Anh',
-    district: 'Quận Ô Môn',
-    avatar: '/images/home-mockup/review-avatar-3.jpg',
-    spotlightImage: '/images/home-mockup/review-spotlight-ngocanh.webp',
-    rating: '5.0/5',
-    quote:
-      'Gọi hỗ trợ rất nhanh, tác phong chuyên nghiệp, giá cả minh bạch, rất đáng tin cậy!”',
-    serviceLabel: 'Sửa chữa máy giặt',
-    serviceSlug: 'sua-may-giat',
-    ServiceIcon: CrossedToolsIcon,
-  },
-];
-
-const ALL_REVIEWS: CustomerReviewItem[] = [FEATURED_DEFAULT_REVIEW, ...CUSTOMER_REVIEWS];
-
 export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
   const heroRef = useRef<HTMLElement>(null);
+  const { openModal } = useConsultationModal();
   const prefersReducedMotion = useMotionBudget() === 'reduced';
   const [equipmentSelection, setEquipmentSelection] = useState({ id: 'may-lanh', focusScene: false });
   const selectedEquipment = equipmentSelection.id;
   const [hasInteracted, setHasInteracted] = useState(false);
   const [activeStep, setActiveStep] = useState<number>(0);
-  const [featuredReviewIdx, setFeaturedReviewIdx] = useState<number>(0);
 
   useLayoutEffect(() => {
     const section = heroRef.current;
@@ -367,8 +316,6 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
     EQUIPMENT_OPTIONS.find((item) => item.id === selectedEquipment) || EQUIPMENT_OPTIONS[0];
   const validSlugs = new Set(services.map((s) => s.slug));
   const currentStep = PROCESS_STEPS[activeStep] ?? PROCESS_STEPS[0];
-  const activeReview = ALL_REVIEWS[featuredReviewIdx] ?? FEATURED_DEFAULT_REVIEW;
-  const ActiveFeaturedServiceIcon = activeReview.ServiceIcon;
 
   const handleSelectEquipment = useCallback((id: string) => {
     setEquipmentSelection({ id, focusScene: true });
@@ -382,9 +329,11 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
 
   return (
     <div className={styles.pageWrap}>
+      <div className={styles.firstScreen}>
       {/* Hero Banner with Staggered Word & Art Entrance (u216) */}
       <section
         ref={heroRef}
+        data-scroll-reveal-skip
         className={styles.heroBand}
         aria-label="Giới thiệu Điện lạnh Minh Nhật"
       >
@@ -409,17 +358,21 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               <HeroWords text="Sửa chữa – Vệ sinh – Lắp đặt – Bảo trì" start={4} />
             </p>
             <p className={styles.heroDesc} data-u216="description">
-              Chăm sóc toàn diện các thiết bị điện lạnh trong gia đình,
+              Sửa máy lạnh, máy giặt, tủ lạnh và điện nước cho gia đình,
               <br className={styles.desktopBr} />
-              văn phòng và cửa hàng. Nhanh chóng – Tận tâm – Đúng hẹn.
+              văn phòng, cửa hàng. Kiểm tra và báo giá trước khi sửa.
             </p>
 
             <div className={styles.heroActions} data-u216="actions">
-              <Link className={styles.ctaPrimary} href="/contact#tu-van">
+              <button
+                type="button"
+                className={styles.ctaPrimary}
+                onClick={() => openModal()}
+              >
                 <MessageCircleMore size={19} strokeWidth={2.1} aria-hidden="true" />
                 <span>Nhận tư vấn ngay</span>
                 <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
-              </Link>
+              </button>
               <a
                 className={styles.ctaPhone}
                 href={siteContent.phoneHref}
@@ -557,6 +510,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
           </div>
         </div>
       </StaggeredServiceCards>
+      </div>
 
       {/* Services Section with Word-by-Word Scroll Reveal, Staggered Cards (u251) & Cursor Glow (u228) */}
       <StaggeredServiceCards
@@ -567,11 +521,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
           <header className={styles.sectionHeaderCentered}>
             <MockupRevealHeading
               id="home-services-heading"
-              firstLine="Dịch vụ của chúng tôi"
+              firstLine="Dịch vụ"
+              accent="nổi bật"
             />
             <span className={styles.sectionHeaderBar} aria-hidden="true" />
             <p data-scroll-description>
-              Cung cấp đa dạng dịch vụ sửa chữa, vệ sinh và lắp đặt thiết bị điện lạnh.
+              Kiểm tra tận nơi tại Cần Thơ, chỉ rõ nguyên nhân và báo phương án minh bạch trước khi làm.
             </p>
           </header>
 
@@ -609,6 +564,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 : '/services';
               const isHighlighted =
                 hasInteracted && activeOption.relatedSlugs.includes(item.slug);
+              const ServiceIcon = item.Icon;
               return (
                 <Link
                   key={item.slug}
@@ -627,29 +583,53 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                   <div className={styles.serviceMedia}>
                     <Image
                       src={item.image}
+                      quality={95}
                       alt={item.alt}
                       fill
-                      sizes="(max-width: 600px) 92vw, (max-width: 900px) 48vw, 420px"
+                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
                       className={styles.serviceImg}
                       style={{ objectPosition: item.objectPosition }}
                     />
+                    <span className={styles.serviceIconBadge} aria-hidden="true">
+                      <ServiceIcon size={20} strokeWidth={2} />
+                    </span>
                   </div>
                   <div className={styles.serviceBody}>
-                    <h3 className={styles.serviceTitle}>
-                      {item.titleLines[0]}
-                      <br />
-                      {item.titleLines[1]}
-                    </h3>
-                    <span className={styles.serviceArrow} aria-hidden="true">
-                      <ChevronRight size={19} strokeWidth={2.7} />
-                    </span>
+                    <h3 className={styles.serviceTitle}>{item.title}</h3>
+                    <p className={styles.serviceDesc}>{item.description}</p>
+                    <div className={styles.serviceFooter}>
+                      <span className={styles.serviceDetails}>
+                        Xem chi tiết
+                        <ArrowRight
+                          className={styles.serviceArrow}
+                          size={16}
+                          strokeWidth={2.2}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className={styles.serviceMeta}>Tại nhà Cần Thơ</span>
+                    </div>
+                    <span className={styles.serviceCardAccentBar} aria-hidden="true" />
                   </div>
                 </Link>
               );
             })}
           </CursorGlowGrid>
+          <div className={styles.servicesMore}>
+            <Link href="/services" className={styles.servicesMoreLink}>
+              <span>
+                {services.length > MOCKUP_SERVICES.length
+                  ? `Xem tất cả ${services.length} dịch vụ`
+                  : 'Xem tất cả dịch vụ'}
+              </span>
+              <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </StaggeredServiceCards>
+
+      {/* Supported Appliance Brands Smooth Marquee (u421) */}
+      <HomeBrandMarquee />
 
       {/* Service Process Section with Word Reveal & Staggered Step Pop-In */}
       <StaggeredServiceCards
@@ -764,10 +744,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
             <div className={styles.aboutPhotoVisual} data-reveal="left">
               <div className={styles.aboutPhotoCard}>
                 <Image
+                  quality={95}
                   src="/images/home-mockup/about-mockup-v4.jpg"
                   alt="Kỹ thuật viên Điện lạnh Minh Nhật bên xe dịch vụ tại Cần Thơ"
-                  fill
-                  sizes="(max-width: 900px) 100vw, 560px"
+                  width={1376}
+                  height={768}
+                  sizes={halfContentImageSizes}
                   className={styles.aboutImg}
                 />
               </div>
@@ -796,9 +778,8 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 firstLine="Về Điện Lạnh Minh Nhật"
               />
               <p data-scroll-description>
-                Là đơn vị chuyên cung cấp dịch vụ sửa chữa, vệ sinh và lắp đặt các thiết bị điện
-                lạnh, điện nước tại Cần Thơ. Với đội ngũ kỹ thuật viên giàu kinh nghiệm, chúng tôi
-                luôn mang đến giải pháp nhanh chóng, an toàn và hiệu quả cho gia đình bạn.
+                Minh Nhật sửa chữa, vệ sinh và lắp đặt thiết bị điện lạnh, điện nước tại Cần Thơ.
+                Thợ kiểm tra tại nhà, giải thích tình trạng máy và báo giá để bạn cân nhắc trước khi làm.
               </p>
 
               <ul className={styles.aboutPillars}>
@@ -830,370 +811,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
           </div>
         </div>
       </StaggeredServiceCards>
-
-      {/* Customer Reviews Section matching Mockup with Word Reveal, Staggered Cards & Cursor Glow */}
-      <StaggeredServiceCards
-        className={styles.reviewsSection}
-        labelledBy="home-reviews-heading"
-      >
-        {/* Subtle decorative corner waves matching the reviews mockup backdrop */}
-        <svg
-          className={styles.reviewsBgWaveTopRight}
-          viewBox="0 0 380 180"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M80 0C185 18 290 70 380 155V0H80Z"
-            fill="url(#mnRevTopWave1)"
-          />
-          <path
-            d="M165 0C248 16 322 54 380 118V0H165Z"
-            fill="url(#mnRevTopWave2)"
-          />
-          <defs>
-            <linearGradient id="mnRevTopWave1" x1="80" y1="0" x2="380" y2="155" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.65" />
-              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.85" />
-            </linearGradient>
-            <linearGradient id="mnRevTopWave2" x1="165" y1="0" x2="380" y2="118" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.75" />
-              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.9" />
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <svg
-          className={styles.reviewsBgWaveBottomRight}
-          viewBox="0 0 420 120"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0 120C148 114 288 76 420 0V120H0Z"
-            fill="url(#mnRevBotWave1)"
-          />
-          <path
-            d="M110 120C226 112 330 82 420 28V120H110Z"
-            fill="url(#mnRevBotWave2)"
-          />
-          <defs>
-            <linearGradient id="mnRevBotWave1" x1="0" y1="120" x2="420" y2="0" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--mn-palette-surface)" stopOpacity="0.6" />
-              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.88" />
-            </linearGradient>
-            <linearGradient id="mnRevBotWave2" x1="110" y1="120" x2="420" y2="28" gradientUnits="userSpaceOnUse">
-              <stop stopColor="var(--mn-palette-peach)" stopOpacity="0.75" />
-              <stop offset="1" stopColor="var(--mn-palette-peach)" stopOpacity="0.92" />
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <div className={styles.container}>
-          <div className={styles.mobileReviews}>
-            <p className={styles.mobileKicker}>Đánh giá khách hàng</p>
-            <h2>Khách hàng nói gì?</h2>
-            <div className={styles.mobileReviewList}>
-              {ALL_REVIEWS.map((review) => {
-                const ServiceIcon = review.ServiceIcon;
-                return (
-                  <article key={review.id} className={styles.mobileReviewCard}>
-                    <div className={styles.mobileReviewPerson}>
-                      <Image
-                        src={review.avatar}
-                        alt={review.name}
-                        width={38}
-                        height={38}
-                        sizes="38px"
-                        className={styles.mobileReviewAvatar}
-                        style={review.id === 'nguyen-van-hung' ? { objectPosition: '39% 22%' } : undefined}
-                      />
-                      <div>
-                        <h3>{review.name}</h3>
-                        <p>{review.district}</p>
-                      </div>
-                    </div>
-                    <div className={styles.mobileReviewRating} aria-label={`Đánh giá ${review.rating} sao`}>
-                      <span aria-hidden="true">★★★★★</span>
-                      <strong>{review.rating}</strong>
-                    </div>
-                    <blockquote>“{review.quote.replace(/”$/g, '')}”</blockquote>
-                    <Link
-                      href={validSlugs.has(review.serviceSlug) ? `/services/${review.serviceSlug}` : '/services'}
-                      className={styles.mobileReviewService}
-                    >
-                      <ServiceIcon size={13} />
-                      <span>{review.serviceLabel}</span>
-                    </Link>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-          <header className={styles.reviewsHeader}>
-            <div className={styles.reviewsEyebrowRow}>
-              <span className={styles.reviewsEyebrowLineLeft} aria-hidden="true" />
-              <div className={styles.reviewsEyebrowPill}>
-                <ReviewBadgeChatStarsIcon className={styles.reviewsBadgeIcon} />
-                <span>Đánh giá khách hàng</span>
-              </div>
-              <span className={styles.reviewsEyebrowLineRight} aria-hidden="true" />
-            </div>
-
-            <MockupRevealHeading
-              id="home-reviews-heading"
-              firstLine="Khách hàng nói gì sau khi sử dụng dịch vụ?"
-            />
-            <p data-scroll-description>
-              Hàng nghìn khách hàng tại Cần Thơ đã tin tưởng và hài lòng với dịch vụ của Điện Lạnh
-              Minh Nhật.
-            </p>
-            <span className={styles.reviewsHeaderBar} aria-hidden="true" />
-          </header>
-
-          <CursorGlowGrid className={styles.reviewsLayout}>
-            {/* Left Interactive Featured Customer Spotlight */}
-            <article
-              className={styles.featuredReviewCard}
-              data-u228-card
-              data-u251-card
-              style={{ '--u251-delay': '0ms' } as CSSProperties}
-            >
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeReview.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0.45, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0.45, y: -4 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  <div className={styles.featuredReviewMedia}>
-                    <Image
-                      src={activeReview.spotlightImage}
-                      alt={`Không gian dịch vụ của khách hàng ${activeReview.name} – ${activeReview.serviceLabel}`}
-                      fill
-                      sizes="(max-width: 900px) 100vw, 480px"
-                      className={styles.featuredReviewImg}
-                    />
-                  </div>
-
-                  <div className={styles.featuredReviewBody}>
-                    <div className={styles.featuredMetaBar}>
-                      <div className={styles.featuredAuthorBlock}>
-                        <ReviewUserCircleIcon className={styles.featuredUserIcon} />
-                        <div className={styles.featuredAuthorText}>
-                          <strong>{activeReview.name}</strong>
-                          <span className={styles.featuredLocation}>
-                            <ReviewPinIcon className={styles.reviewPinSvg} />
-                            <span>{activeReview.district}</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className={styles.featuredServiceBlock}>
-                        <ActiveFeaturedServiceIcon className={styles.featuredToolsIcon} />
-                        <div className={styles.featuredServiceText}>
-                          <span>Dịch vụ đã sử dụng:</span>
-                          <Link
-                            href={validSlugs.has(activeReview.serviceSlug) ? `/services/${activeReview.serviceSlug}` : '/services'}
-                            className={styles.featuredServiceLink}
-                          >
-                            {activeReview.serviceLabel}
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={styles.featuredQuoteBox}>
-                      <ReviewQuoteOpenIcon className={styles.featuredQuoteOpen} />
-                      <p className={styles.featuredQuoteText}>{activeReview.quote.replace(/”$/g, '')}</p>
-                      <ReviewQuoteCloseIcon className={styles.featuredQuoteClose} />
-                    </div>
-
-                    <div className={styles.featuredFooterRow}>
-                      <div className={styles.reviewStarsGroup} aria-label={`Đánh giá ${activeReview.rating} sao`}>
-                        <div className={styles.reviewStarsRow} aria-hidden="true">
-                          <ReviewStarIcon className={styles.featuredStarSvg} />
-                          <ReviewStarIcon className={styles.featuredStarSvg} />
-                          <ReviewStarIcon className={styles.featuredStarSvg} />
-                          <ReviewStarIcon className={styles.featuredStarSvg} />
-                          <ReviewStarIcon className={styles.featuredStarSvg} />
-                        </div>
-                        <strong className={styles.featuredScoreText}>{activeReview.rating}</strong>
-                      </div>
-
-                      <div className={styles.reviewSwitcherBar} role="group" aria-label="Chuyển đánh giá khách hàng">
-                        <button
-                          type="button"
-                          className={styles.reviewNavBtn}
-                          aria-label="Đánh giá trước"
-                          onClick={() => setFeaturedReviewIdx((prev) => (prev - 1 + ALL_REVIEWS.length) % ALL_REVIEWS.length)}
-                        >
-                          <ChevronLeft size={16} aria-hidden="true" />
-                        </button>
-                        <div className={styles.reviewDots}>
-                          {ALL_REVIEWS.map((item, idx) => (
-                            <button
-                              key={item.id}
-                              type="button"
-                              aria-label={`Xem đánh giá của ${item.name}`}
-                              aria-pressed={idx === featuredReviewIdx}
-                              className={styles.reviewDotBtn}
-                              onClick={() => setFeaturedReviewIdx(idx)}
-                            >
-                              <span
-                                className={`${styles.reviewDotVisual} ${idx === featuredReviewIdx ? styles.reviewDotActive : ''}`}
-                                aria-hidden="true"
-                              />
-                            </button>
-                          ))}
-                        </div>
-                        <button
-                          type="button"
-                          className={styles.reviewNavBtn}
-                          aria-label="Đánh giá tiếp theo"
-                          onClick={() => setFeaturedReviewIdx((prev) => (prev + 1) % ALL_REVIEWS.length)}
-                        >
-                          <ChevronRight size={16} aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Bottom-right two-tone blue corner wave inside Featured Card */}
-                    <svg
-                      className={styles.featuredCornerWave}
-                      viewBox="0 0 240 68"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M0 68C82 65 162 42 240 0V68H0Z"
-                        fill="url(#mnFeatWaveOuter)"
-                      />
-                      <path
-                        d="M58 68C128 62 188 42 240 16V68H58Z"
-                        fill="url(#mnFeatWaveInner)"
-                      />
-                      <defs>
-                        <linearGradient id="mnFeatWaveOuter" x1="0" y1="68" x2="240" y2="0" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="var(--mn-palette-orange)" />
-                          <stop offset="1" stopColor="var(--mn-palette-pink)" />
-                        </linearGradient>
-                        <linearGradient id="mnFeatWaveInner" x1="58" y1="68" x2="240" y2="16" gradientUnits="userSpaceOnUse">
-                          <stop stopColor="var(--mn-palette-pink)" />
-                          <stop offset="1" stopColor="var(--mn-palette-pink)" />
-                        </linearGradient>
-                      </defs>
-                    </svg>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </article>
-
-            {/* Right Column: 3 Customer Review Cards (click to promote) + Bottom Action Buttons */}
-            <div className={styles.reviewsRightCol}>
-              <div className={styles.smallReviewsGrid}>
-                {CUSTOMER_REVIEWS.map((review, idx) => {
-                  const ServiceIcon = review.ServiceIcon;
-                  const targetHref = validSlugs.has(review.serviceSlug)
-                    ? `/services/${review.serviceSlug}`
-                    : '/services';
-                  const reviewGlobalIdx = idx + 1;
-                  const isSpotlit = featuredReviewIdx === reviewGlobalIdx;
-                  return (
-                    <article
-                      key={review.id}
-                      className={`${styles.smallReviewCard} ${isSpotlit ? styles.smallReviewCardActive : ''}`}
-                      data-u228-card
-                      data-u251-card
-                      style={{ '--u251-delay': `${(idx + 1) * 85}ms` } as CSSProperties}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setFeaturedReviewIdx(reviewGlobalIdx)}
-                        className={styles.smallReviewSelectBtn}
-                        aria-pressed={isSpotlit}
-                        aria-label={`Phóng to đánh giá của ${review.name}`}
-                      >
-                        <div className={styles.smallReviewTop}>
-                          <div className={styles.smallReviewHeader}>
-                            <div className={styles.smallAvatarWrap}>
-                              <Image
-                                src={review.avatar}
-                                alt={review.name}
-                                fill
-                                sizes="56px"
-                                className={styles.smallAvatarImg}
-                              />
-                            </div>
-                            <div className={styles.smallAuthorMeta}>
-                              <h3 className={styles.smallAuthorName}>{review.name}</h3>
-                              <span className={styles.smallAuthorLocation}>
-                                <ReviewPinIcon className={styles.reviewPinSvg} />
-                                <span>{review.district}</span>
-                              </span>
-                            </div>
-                          </div>
-
-                          <div
-                            className={styles.smallRatingRow}
-                            aria-label={`Đánh giá ${review.rating} sao`}
-                          >
-                            <div className={styles.reviewStarsRow} aria-hidden="true">
-                              <ReviewStarIcon className={styles.smallStarSvg} />
-                              <ReviewStarIcon className={styles.smallStarSvg} />
-                              <ReviewStarIcon className={styles.smallStarSvg} />
-                              <ReviewStarIcon className={styles.smallStarSvg} />
-                              <ReviewStarIcon className={styles.smallStarSvg} />
-                            </div>
-                            <strong className={styles.smallScoreText}>{review.rating}</strong>
-                          </div>
-
-                          <div className={styles.smallQuoteRow}>
-                            <ReviewQuoteOpenIcon className={styles.smallQuoteOpen} />
-                            <p className={styles.smallQuoteText}>{review.quote}</p>
-                          </div>
-                        </div>
-                      </button>
-
-                      <Link href={targetHref} className={styles.smallServicePill}>
-                        <ServiceIcon className={styles.smallServicePillIcon} />
-                        <span>{review.serviceLabel}</span>
-                      </Link>
-                    </article>
-                  );
-                })}
-              </div>
-
-              <div
-                className={styles.reviewsCtaRow}
-                data-u251-card
-                style={{ '--u251-delay': '320ms' } as CSSProperties}
-              >
-                <Link className={styles.reviewsCtaPrimary} href="/contact#tu-van">
-                  <MessageCircleMore size={21} strokeWidth={2.2} aria-hidden="true" />
-                  <span>Nhận tư vấn ngay</span>
-                  <ChevronRight size={19} strokeWidth={2.6} aria-hidden="true" />
-                </Link>
-
-                <a
-                  className={styles.reviewsCtaPhone}
-                  href={siteContent.phoneHref}
-                  aria-label={`Gọi ngay ${siteContent.phoneDisplay}`}
-                >
-                  <SolidPhoneIcon className={styles.reviewsCtaPhoneIcon} />
-                  <span>{siteContent.phoneDisplay}</span>
-                </a>
-              </div>
-            </div>
-          </CursorGlowGrid>
-        </div>
-      </StaggeredServiceCards>
     </div>
   );
 }
 
 export function HomePreFooterCta({ mobileAbout = false, mobileServices = false }: { mobileAbout?: boolean; mobileServices?: boolean } = {}) {
+  const { openModal } = useConsultationModal();
   return (
     <StaggeredServiceCards
       className={`${styles.preFooterBand} ${mobileAbout ? styles.aboutMobileCta : ''} ${mobileServices ? styles.servicesMobileCta : ''}`}
@@ -1227,16 +850,20 @@ export function HomePreFooterCta({ mobileAbout = false, mobileServices = false }
                 firstLine="Nhận tư vấn miễn phí"
               />
               <p data-scroll-description>
-                Liên hệ ngay để được tư vấn giải pháp phù hợp và báo giá chi tiết.
+                Cho Minh Nhật biết máy đang gặp lỗi gì để được tư vấn và hẹn thợ.
               </p>
             </div>
           </div>
 
           <div className={styles.preFooterActions}>
-            <Link className={styles.ctaPrimary} href="/contact#tu-van">
+            <button
+              type="button"
+              className={styles.ctaPrimary}
+              onClick={() => openModal()}
+            >
               <span>Nhận tư vấn ngay</span>
               <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
-            </Link>
+            </button>
             <a
               className={styles.ctaPhonePreFooter}
               href={siteContent.phoneHref}

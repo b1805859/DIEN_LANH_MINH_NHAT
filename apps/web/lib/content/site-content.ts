@@ -6,6 +6,8 @@ import { integrationSettings } from '@/lib/integrations/settings';
 // Never publish the mockup's 5+, 1000+, 98% claims until the business verifies them.
 export const siteContent = {
   phone: integrationSettings.phone,
+  workDays: 'Thứ 2 – Chủ nhật',
+  workHours: '7:30 – 20:00',
   phoneDisplay: integrationSettings.phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3'),
   phoneHref: `tel:${integrationSettings.phone.replace(/\s/g, '')}`,
   zalo: integrationSettings.zaloUrl,

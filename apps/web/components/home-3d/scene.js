@@ -2,15 +2,23 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HOME_3D_MODEL_URL } from './constants';
 
 
 /** Mount one self-contained scene. The caller owns the AbortSignal and the surrounding React UI. */
-export async function mountHomeScene(root, { signal, onEquipmentChange }) {
+export async function mountHomeScene(root, { signal, onEquipmentChange, modelBufferPromise }) {
+  // Skip shadow render passes and contact-shadow textures for a lighter first frame.
+  const shadowsEnabled = false;
   signal.throwIfAborted();
-  const response = await fetch('/models/home-3d/technician.glb', { signal });
-  if (!response.ok) throw new Error('Unable to load the technician model');
-  const techGlbBuffer = await response.arrayBuffer();
-  signal.throwIfAborted();
+  // Kick off or adopt the GLB fetch immediately without blocking WebGL/room setup.
+  const techGlbPromise = modelBufferPromise ?? fetch(HOME_3D_MODEL_URL, {
+    mode: 'cors',
+    credentials: 'same-origin',
+    signal,
+  }).then((response) => {
+    if (!response.ok) throw new Error('Unable to load the technician model');
+    return response.arrayBuffer();
+  });
   const listeners = new AbortController();
   let renderer, scene, pmremGenerator, roomEnv, keySun;
   let washerPinObserver, visObs, resizeObserver;
@@ -86,18 +94,31 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       onEquipmentChange(id);
     }
 
+    const roundedBoxCache = new Map();
+    function roundedBox(w, h, d, segments = 2, radius = 0.01) {
+      const maxDim = Math.max(w, h, d);
+      const cappedSeg = maxDim >= 0.7 ? Math.min(segments, 3) : Math.min(segments, 2);
+      const key = `${w}|${h}|${d}|${cappedSeg}|${radius}`;
+      let geo = roundedBoxCache.get(key);
+      if (!geo) {
+        geo = new RoundedBoxGeometry(w, h, d, cappedSeg, radius);
+        roundedBoxCache.set(key, geo);
+      }
+      return geo;
+    }
+
     // ================= PROCEDURAL PHOTOREALISTIC PBR TEXTURE GENERATORS =================
-    function makeCanvas(w, h) {
+    function makeCanvas(w, h, willReadFrequently = false) {
       const c = document.createElement('canvas');
       c.width = w;
       c.height = h;
-      return { c, ctx: c.getContext('2d') };
+      return { c, ctx: c.getContext('2d', willReadFrequently ? { willReadFrequently: true } : undefined) };
     }
 
     function toTex(canvas, isColor = true, repeatX = 1, repeatY = 1) {
       const tex = new THREE.CanvasTexture(canvas);
       tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      tex.anisotropy = 8;
+      tex.anisotropy = 4;
       if (repeatX !== 1 || repeatY !== 1) {
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.RepeatWrapping;
@@ -106,71 +127,123 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       return tex;
     }
 
-    // Sobel filter converts any procedural grayscale height canvas into seamless tangent-space RGB Normal Map!
-    function heightCanvasToNormalTex(srcCanvas, strength = 2.0, repeatX = 1, repeatY = 1) {
+    // Fast Sobel normal map generator (no per-pixel closures or modulo; supports 1D uniform-row height maps).
+    function heightCanvasToNormalTex(srcCanvas, strength = 2.0, repeatX = 1, repeatY = 1, uniformRows = false) {
       const w = srcCanvas.width;
       const h = srcCanvas.height;
-      const src = srcCanvas.getContext('2d').getImageData(0, 0, w, h).data;
-      const { c: normC, ctx: normCtx } = makeCanvas(w, h);
-      const out = normCtx.createImageData(w, h);
-      const od = out.data;
-      const sample = (x, y) => {
-        const wx = ((x % w) + w) % w;
-        const wy = ((y % h) + h) % h;
-        return src[(wy * w + wx) * 4] / 255;
-      };
-      for (let y = 0; y < h; y++) {
+      const src = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const inv255 = 1 / 255;
+
+      if (uniformRows) {
+        const rowH = new Float32Array(w);
+        for (let x = 0; x < w; x++) rowH[x] = src[x << 2] * inv255;
+        const od = new Uint8Array(w * 4);
+        const maskX = (w & (w - 1)) === 0 ? w - 1 : -1;
         for (let x = 0; x < w; x++) {
-          const tl = sample(x - 1, y - 1), t = sample(x, y - 1), tr = sample(x + 1, y - 1);
-          const l = sample(x - 1, y), r = sample(x + 1, y);
-          const bl = sample(x - 1, y + 1), b = sample(x, y + 1), br = sample(x + 1, y + 1);
+          const xL = maskX >= 0 ? (x - 1) & maskX : (x === 0 ? w - 1 : x - 1);
+          const xR = maskX >= 0 ? (x + 1) & maskX : (x === w - 1 ? 0 : x + 1);
+          const dX = 4 * (rowH[xR] - rowH[xL]) * strength;
+          const nx = -dX;
+          const invLen = 1 / Math.sqrt(nx * nx + 1.0);
+          const idx = x << 2;
+          od[idx] = ((nx * invLen * 0.5 + 0.5) * 255 + 0.5) | 0;
+          od[idx + 1] = 128;
+          od[idx + 2] = ((invLen * 0.5 + 0.5) * 255 + 0.5) | 0;
+          od[idx + 3] = 255;
+        }
+        const tex = new THREE.DataTexture(od, w, 1, THREE.RGBAFormat);
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.flipY = true;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+        tex.generateMipmaps = true;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.anisotropy = 4;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      const total = w * h;
+      const heights = new Float32Array(total);
+      for (let i = 0; i < total; i++) heights[i] = src[i << 2] * inv255;
+      const od = new Uint8Array(total * 4);
+      const maskX = (w & (w - 1)) === 0 ? w - 1 : -1;
+      const maskY = (h & (h - 1)) === 0 ? h - 1 : -1;
+
+      for (let y = 0; y < h; y++) {
+        const yUp = (maskY >= 0 ? (y - 1) & maskY : (y === 0 ? h - 1 : y - 1)) * w;
+        const yMid = y * w;
+        const yDn = (maskY >= 0 ? (y + 1) & maskY : (y === h - 1 ? 0 : y + 1)) * w;
+        for (let x = 0; x < w; x++) {
+          const xL = maskX >= 0 ? (x - 1) & maskX : (x === 0 ? w - 1 : x - 1);
+          const xR = maskX >= 0 ? (x + 1) & maskX : (x === w - 1 ? 0 : x + 1);
+          const tl = heights[yUp + xL], t = heights[yUp + x], tr = heights[yUp + xR];
+          const l = heights[yMid + xL], r = heights[yMid + xR];
+          const bl = heights[yDn + xL], b = heights[yDn + x], br = heights[yDn + xR];
           const dX = (tr + 2 * r + br - (tl + 2 * l + bl)) * strength;
           const dY = (bl + 2 * b + br - (tl + 2 * t + tr)) * strength;
-          const nx = -dX, ny = -dY, nz = 1.0;
-          const invLen = 1 / Math.hypot(nx, ny, nz);
-          const idx = (y * w + x) * 4;
-          od[idx] = Math.round((nx * invLen * 0.5 + 0.5) * 255);
-          od[idx + 1] = Math.round((ny * invLen * 0.5 + 0.5) * 255);
-          od[idx + 2] = Math.round((nz * invLen * 0.5 + 0.5) * 255);
+          const nx = -dX, ny = -dY;
+          const invLen = 1 / Math.sqrt(nx * nx + ny * ny + 1.0);
+          const idx = (yMid + x) << 2;
+          od[idx] = ((nx * invLen * 0.5 + 0.5) * 255 + 0.5) | 0;
+          od[idx + 1] = ((ny * invLen * 0.5 + 0.5) * 255 + 0.5) | 0;
+          od[idx + 2] = ((invLen * 0.5 + 0.5) * 255 + 0.5) | 0;
           od[idx + 3] = 255;
         }
       }
-      normCtx.putImageData(out, 0, 0);
-      return toTex(normC, false, repeatX, repeatY);
+
+      const tex = new THREE.DataTexture(od, w, h, THREE.RGBAFormat);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.flipY = true;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 4;
+      if (repeatX !== 1 || repeatY !== 1) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeatX, repeatY);
+      }
+      tex.needsUpdate = true;
+      return tex;
     }
 
     function makeBrushedMetalMaps(baseRgb = [184, 194, 206], vertical = true) {
       const rng = createRng(410);
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 512);
-      const { c: roughC, ctx: roughCtx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const roughH = vertical ? 2 : size;
+      const { c: roughC, ctx: roughCtx } = makeCanvas(size, roughH, true);
 
       const grad = vertical
-        ? mapCtx.createLinearGradient(0, 0, 512, 0)
-        : mapCtx.createLinearGradient(0, 0, 0, 512);
+        ? mapCtx.createLinearGradient(0, 0, size, 0)
+        : mapCtx.createLinearGradient(0, 0, 0, size);
       const [r, g, b] = baseRgb;
       grad.addColorStop(0, `rgb(${r - 12}, ${g - 11}, ${b - 10})`);
       grad.addColorStop(0.35, `rgb(${r + 8}, ${g + 8}, ${b + 9})`);
       grad.addColorStop(0.65, `rgb(${r - 5}, ${g - 5}, ${b - 4})`);
       grad.addColorStop(1, `rgb(${r + 4}, ${g + 5}, ${b + 6})`);
       mapCtx.fillStyle = grad;
-      mapCtx.fillRect(0, 0, 512, 512);
+      mapCtx.fillRect(0, 0, size, size);
 
       roughCtx.fillStyle = 'rgb(72,72,72)';
-      roughCtx.fillRect(0, 0, 512, 512);
+      roughCtx.fillRect(0, 0, size, roughH);
 
-      for (let i = 0; i < 2000; i++) {
-        const pos = rng() * 512;
+      for (let i = 0; i < 900; i++) {
+        const pos = rng() * size;
         const delta = Math.round((rng() - 0.5) * 26);
         const alpha = 0.08 + rng() * 0.14;
         mapCtx.strokeStyle = `rgba(${r + delta}, ${g + delta}, ${b + delta}, ${alpha})`;
-        mapCtx.lineWidth = 0.6 + rng() * 1.0;
+        mapCtx.lineWidth = 0.6 + rng() * 0.9;
         mapCtx.beginPath();
         if (vertical) {
           mapCtx.moveTo(pos, 0);
-          mapCtx.lineTo(pos + (rng() - 0.5) * 1.5, 512);
+          mapCtx.lineTo(pos + (rng() - 0.5) * 1.0, size);
         } else {
           mapCtx.moveTo(0, pos);
-          mapCtx.lineTo(512, pos + (rng() - 0.5) * 1.5);
+          mapCtx.lineTo(size, pos + (rng() - 0.5) * 1.0);
         }
         mapCtx.stroke();
 
@@ -180,45 +253,47 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         roughCtx.beginPath();
         if (vertical) {
           roughCtx.moveTo(pos, 0);
-          roughCtx.lineTo(pos, 512);
+          roughCtx.lineTo(pos, roughH);
         } else {
           roughCtx.moveTo(0, pos);
-          roughCtx.lineTo(512, pos);
+          roughCtx.lineTo(size, pos);
         }
         roughCtx.stroke();
       }
+      const roughTex = toTex(roughC, false);
+      if (vertical) {
+        roughTex.wrapS = THREE.RepeatWrapping;
+        roughTex.wrapT = THREE.RepeatWrapping;
+      }
       return {
         map: toTex(mapC, true),
-        roughnessMap: toTex(roughC, false),
-        normalMap: heightCanvasToNormalTex(roughC, 0.9),
+        roughnessMap: roughTex,
+        normalMap: heightCanvasToNormalTex(roughC, 0.9, 1, 1, vertical),
       };
     }
 
     function makePlasterWallMaps() {
       const rng = createRng(820);
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 512);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(size, size, true);
 
       mapCtx.fillStyle = '#d7e0e7';
-      mapCtx.fillRect(0, 0, 512, 512);
+      mapCtx.fillRect(0, 0, size, size);
       bumpCtx.fillStyle = '#808080';
-      bumpCtx.fillRect(0, 0, 512, 512);
+      bumpCtx.fillRect(0, 0, size, size);
 
-      for (let i = 0; i < 6500; i++) {
-        const x = rng() * 512;
-        const y = rng() * 512;
-        const rad = 0.8 + rng() * 3.2;
+      for (let i = 0; i < 1800; i++) {
+        const x = rng() * size;
+        const y = rng() * size;
+        const rad = 0.6 + rng() * 2.0;
         const shade = rng() > 0.5 ? 232 : 196;
         mapCtx.fillStyle = `rgba(${shade - 6}, ${shade}, ${shade + 7}, 0.11)`;
-        mapCtx.beginPath();
-        mapCtx.arc(x, y, rad, 0, Math.PI * 2);
-        mapCtx.fill();
+        mapCtx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
 
         const bVal = Math.round(108 + rng() * 40);
         bumpCtx.fillStyle = `rgba(${bVal}, ${bVal}, ${bVal}, 0.2)`;
-        bumpCtx.beginPath();
-        bumpCtx.arc(x, y, rad * 0.8, 0, Math.PI * 2);
-        bumpCtx.fill();
+        bumpCtx.fillRect(x - rad * 0.8, y - rad * 0.8, rad * 1.6, rad * 1.6);
       }
       return {
         map: toTex(mapC, true, 3, 2),
@@ -228,64 +303,66 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     function makeFloorTileMaps() {
       const rng = createRng(933);
-      const { c: mapC, ctx: mapCtx } = makeCanvas(1024, 1024);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(1024, 1024);
-      const { c: roughC, ctx: roughCtx } = makeCanvas(1024, 1024);
+      const size = 512;
+      const half = size / 2;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(size, size, true);
+      const { c: roughC, ctx: roughCtx } = makeCanvas(size, size);
 
       mapCtx.fillStyle = '#cbc5bc';
-      mapCtx.fillRect(0, 0, 1024, 1024);
+      mapCtx.fillRect(0, 0, size, size);
       bumpCtx.fillStyle = '#d8d8d8';
-      bumpCtx.fillRect(0, 0, 1024, 1024);
+      bumpCtx.fillRect(0, 0, size, size);
       roughCtx.fillStyle = '#525252';
-      roughCtx.fillRect(0, 0, 1024, 1024);
+      roughCtx.fillRect(0, 0, size, size);
 
       for (let row = 0; row < 2; row++) {
         for (let col = 0; col < 2; col++) {
-          const tx = col * 512;
-          const ty = row * 512;
+          const tx = col * half;
+          const ty = row * half;
           const tint = Math.round((rng() - 0.5) * 10);
           mapCtx.fillStyle = `rgb(${214 + tint}, ${209 + tint}, ${202 + tint})`;
-          mapCtx.fillRect(tx + 6, ty + 6, 500, 500);
+          mapCtx.fillRect(tx + 3, ty + 3, half - 6, half - 6);
           // Natural subtle porcelain mineral veins + micro variation
-          for (let s = 0; s < 750; s++) {
-            const sx = tx + 8 + rng() * 496;
-            const sy = ty + 8 + rng() * 496;
+          for (let s = 0; s < 350; s++) {
+            const sx = tx + 4 + rng() * (half - 8);
+            const sy = ty + 4 + rng() * (half - 8);
             const colv = 182 + Math.round(rng() * 40);
             mapCtx.fillStyle = `rgba(${colv}, ${colv - 4}, ${colv - 8}, 0.16)`;
-            mapCtx.fillRect(sx, sy, 2 + rng() * 4, 2 + rng() * 4);
+            mapCtx.fillRect(sx, sy, 1.5 + rng() * 2.5, 1.5 + rng() * 2.5);
             const rS = 68 + Math.round(rng() * 34);
             roughCtx.fillStyle = `rgba(${rS}, ${rS}, ${rS}, 0.25)`;
-            roughCtx.fillRect(sx, sy, 8 + rng() * 20, 4 + rng() * 14);
+            roughCtx.fillRect(sx, sy, 4 + rng() * 10, 2 + rng() * 7);
           }
         }
       }
       // Crisp chamfered recessed grout joints
       mapCtx.strokeStyle = '#928b80';
-      mapCtx.lineWidth = 7;
+      mapCtx.lineWidth = 3.5;
       bumpCtx.strokeStyle = '#282828';
-      bumpCtx.lineWidth = 9;
+      bumpCtx.lineWidth = 4.5;
       roughCtx.strokeStyle = '#dcdcdc';
-      roughCtx.lineWidth = 9;
-      for (const p of [0, 512]) {
+      roughCtx.lineWidth = 4.5;
+      for (const p of [0, half]) {
         mapCtx.beginPath();
         mapCtx.moveTo(p, 0);
-        mapCtx.lineTo(p, 1024);
+        mapCtx.lineTo(p, size);
         mapCtx.moveTo(0, p);
-        mapCtx.lineTo(1024, p);
+        mapCtx.lineTo(size, p);
         mapCtx.stroke();
 
         bumpCtx.beginPath();
         bumpCtx.moveTo(p, 0);
-        bumpCtx.lineTo(p, 1024);
+        bumpCtx.lineTo(p, size);
         bumpCtx.moveTo(0, p);
-        bumpCtx.lineTo(1024, p);
+        bumpCtx.lineTo(size, p);
         bumpCtx.stroke();
 
         roughCtx.beginPath();
         roughCtx.moveTo(p, 0);
-        roughCtx.lineTo(p, 1024);
+        roughCtx.lineTo(p, size);
         roughCtx.moveTo(0, p);
-        roughCtx.lineTo(1024, p);
+        roughCtx.lineTo(size, p);
         roughCtx.stroke();
       }
 
@@ -297,31 +374,32 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     function makeBacksplashTileMaps() {
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 512);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(size, size, true);
       mapCtx.fillStyle = '#dce5ee';
-      mapCtx.fillRect(0, 0, 512, 512);
+      mapCtx.fillRect(0, 0, size, size);
       bumpCtx.fillStyle = '#e6e6e6';
-      bumpCtx.fillRect(0, 0, 512, 512);
+      bumpCtx.fillRect(0, 0, size, size);
 
       const cols = 4;
       const rows = 8;
-      const w = 512 / cols;
-      const h = 512 / rows;
+      const w = size / cols;
+      const h = size / rows;
       mapCtx.strokeStyle = '#9aa9b8';
-      mapCtx.lineWidth = 3;
+      mapCtx.lineWidth = 1.5;
       bumpCtx.strokeStyle = '#383838';
-      bumpCtx.lineWidth = 5;
+      bumpCtx.lineWidth = 2.5;
       for (let r = 0; r < rows; r++) {
         const y = r * h;
         const off = (r % 2) * (w * 0.5);
         mapCtx.beginPath();
         mapCtx.moveTo(0, y);
-        mapCtx.lineTo(512, y);
+        mapCtx.lineTo(size, y);
         mapCtx.stroke();
         bumpCtx.beginPath();
         bumpCtx.moveTo(0, y);
-        bumpCtx.lineTo(512, y);
+        bumpCtx.lineTo(size, y);
         bumpCtx.stroke();
         for (let c = -1; c <= cols; c++) {
           const x = c * w + off;
@@ -342,34 +420,34 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     function makeEvaporatorCoilMaps() {
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 256);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(512, 256);
+      const { c: mapC, ctx: mapCtx } = makeCanvas(256, 128);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(256, 2, true);
 
       mapCtx.fillStyle = '#2d3f54';
-      mapCtx.fillRect(0, 0, 512, 256);
+      mapCtx.fillRect(0, 0, 256, 128);
       bumpCtx.fillStyle = '#181818';
-      bumpCtx.fillRect(0, 0, 512, 256);
+      bumpCtx.fillRect(0, 0, 256, 2);
 
       // Dense hydrophilic blue-silver aluminum cooling micro-fins
-      for (let x = 2; x < 512; x += 3) {
-        const shade = 158 + Math.round(Math.sin(x * 0.3) * 26);
+      for (let x = 1; x < 256; x += 2) {
+        const shade = 158 + Math.round(Math.sin(x * 0.6) * 26);
         mapCtx.fillStyle = `rgb(${shade - 10}, ${shade + 8}, ${shade + 26})`;
-        mapCtx.fillRect(x, 0, 1.9, 256);
+        mapCtx.fillRect(x, 0, 1.2, 128);
         bumpCtx.fillStyle = '#f0f0f0';
-        bumpCtx.fillRect(x, 0, 1.9, 256);
+        bumpCtx.fillRect(x, 0, 1.2, 2);
       }
       for (let row = 0; row < 6; row++) {
-        const y = 26 + row * 40;
-        const g = mapCtx.createLinearGradient(0, y - 6, 0, y + 6);
+        const y = 13 + row * 20;
+        const g = mapCtx.createLinearGradient(0, y - 3, 0, y + 3);
         g.addColorStop(0, 'rgba(30, 41, 59, 0.42)');
         g.addColorStop(0.5, 'rgba(203, 213, 225, 0.28)');
         g.addColorStop(1, 'rgba(15, 23, 42, 0.46)');
         mapCtx.fillStyle = g;
-        mapCtx.fillRect(0, y - 6, 512, 12);
+        mapCtx.fillRect(0, y - 3, 256, 6);
       }
       return {
         map: toTex(mapC, true),
-        normalMap: heightCanvasToNormalTex(bumpC, 2.3),
+        normalMap: heightCanvasToNormalTex(bumpC, 2.3, 1, 1, true),
       };
     }
 
@@ -412,38 +490,39 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     function makeHoneycombDrumMaps() {
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 512);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(size, size, true);
 
       mapCtx.fillStyle = '#9aa6b4';
-      mapCtx.fillRect(0, 0, 512, 512);
+      mapCtx.fillRect(0, 0, size, size);
       bumpCtx.fillStyle = '#b8b8b8';
-      bumpCtx.fillRect(0, 0, 512, 512);
+      bumpCtx.fillRect(0, 0, size, size);
 
-      const stepX = 32;
-      const stepY = 28;
+      const stepX = 16;
+      const stepY = 14;
       for (let row = 0; row < 20; row++) {
         for (let col = 0; col < 18; col++) {
           const cx = col * stepX + (row % 2) * (stepX / 2);
           const cy = row * stepY;
-          const rg = mapCtx.createRadialGradient(cx, cy, 1, cx, cy, 11);
+          const rg = mapCtx.createRadialGradient(cx, cy, 0.5, cx, cy, 5.5);
           rg.addColorStop(0, '#c8d2dd');
           rg.addColorStop(0.65, '#95a3b2');
           rg.addColorStop(1, '#5d6978');
           mapCtx.fillStyle = rg;
           mapCtx.beginPath();
-          mapCtx.arc(cx, cy, 11, 0, Math.PI * 2);
+          mapCtx.arc(cx, cy, 5.5, 0, Math.PI * 2);
           mapCtx.fill();
 
           // Dark recessed drainage perforation in center of each dimple
           mapCtx.fillStyle = '#202936';
           mapCtx.beginPath();
-          mapCtx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+          mapCtx.arc(cx, cy, 1.15, 0, Math.PI * 2);
           mapCtx.fill();
 
           bumpCtx.fillStyle = '#252525';
           bumpCtx.beginPath();
-          bumpCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+          bumpCtx.arc(cx, cy, 2, 0, Math.PI * 2);
           bumpCtx.fill();
         }
       }
@@ -533,35 +612,37 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     function makeTarpPleatMaps() {
       const rng = createRng(520);
-      const { c: mapC, ctx: mapCtx } = makeCanvas(512, 512);
-      const { c: bumpC, ctx: bumpCtx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c: mapC, ctx: mapCtx } = makeCanvas(size, size);
+      const { c: bumpC, ctx: bumpCtx } = makeCanvas(size, 2, true);
 
       mapCtx.fillStyle = '#144982';
-      mapCtx.fillRect(0, 0, 512, 512);
+      mapCtx.fillRect(0, 0, size, size);
       bumpCtx.fillStyle = '#808080';
-      bumpCtx.fillRect(0, 0, 512, 512);
+      bumpCtx.fillRect(0, 0, size, 2);
 
-      for (let x = 0; x < 512; x += 2) {
-        const fold = Math.sin(x * 0.095) * 0.5 + Math.sin(x * 0.038 + 1.1) * 0.5;
+      for (let x = 0; x < size; x++) {
+        const sx = x * 2;
+        const fold = Math.sin(sx * 0.095) * 0.5 + Math.sin(sx * 0.038 + 1.1) * 0.5;
         const l = Math.round(fold * 22);
         mapCtx.fillStyle = `rgb(${20 + l}, ${73 + l}, ${130 + l})`;
-        mapCtx.fillRect(x, 0, 2, 512);
+        mapCtx.fillRect(x, 0, 1, size);
         const bv = Math.round(128 + fold * 70);
         bumpCtx.fillStyle = `rgb(${bv}, ${bv}, ${bv})`;
-        bumpCtx.fillRect(x, 0, 2, 512);
+        bumpCtx.fillRect(x, 0, 1, 2);
       }
       // Subtle stitched seam trim near top & wet sheen spots
       mapCtx.fillStyle = '#0f3968';
-      mapCtx.fillRect(0, 0, 512, 18);
-      for (let i = 0; i < 180; i++) {
+      mapCtx.fillRect(0, 0, size, 9);
+      for (let i = 0; i < 120; i++) {
         mapCtx.fillStyle = 'rgba(210, 238, 255, 0.12)';
         mapCtx.beginPath();
-        mapCtx.arc(rng() * 512, rng() * 512, 2 + rng() * 5, 0, Math.PI * 2);
+        mapCtx.arc(rng() * size, rng() * size, 1 + rng() * 2.5, 0, Math.PI * 2);
         mapCtx.fill();
       }
       return {
         map: toTex(mapC, true),
-        normalMap: heightCanvasToNormalTex(bumpC, 2.1),
+        normalMap: heightCanvasToNormalTex(bumpC, 2.1, 1, 1, true),
       };
     }
 
@@ -714,14 +795,20 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       ctx.fillStyle = '#0f2854';
       ctx.fillRect(0, 0, 1024, 1024);
 
-      // Authentic diagonal twill weave & fine cotton texture across 1024px UV atlas
-      for (let y = 0; y < 1024; y += 3) {
-        ctx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(3,10,28,0.05)';
-        ctx.fillRect(0, y, 1024, 1);
+      // Authentic diagonal twill weave & fine cotton texture across 1024px UV atlas (tiled pattern)
+      const { c: weaveC, ctx: weaveCtx } = makeCanvas(64, 64);
+      for (let y = 0; y < 64; y += 3) {
+        weaveCtx.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.018)' : 'rgba(3,10,28,0.05)';
+        weaveCtx.fillRect(0, y, 64, 1);
       }
-      for (let i = 0; i < 6000; i++) {
-        ctx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.022)' : 'rgba(2,8,24,0.05)';
-        ctx.fillRect(rng() * 1024, rng() * 1024, 2, 2);
+      for (let i = 0; i < 180; i++) {
+        weaveCtx.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.022)' : 'rgba(2,8,24,0.05)';
+        weaveCtx.fillRect(rng() * 64, rng() * 64, 2, 2);
+      }
+      const weavePattern = ctx.createPattern(weaveC, 'repeat');
+      if (weavePattern) {
+        ctx.fillStyle = weavePattern;
+        ctx.fillRect(0, 0, 1024, 1024);
       }
 
       // Subtle vertical seam & shoulder yoke shading (u=0..0.5 front, u=0.5..1.0 back)
@@ -821,23 +908,24 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     function makeClothNormalMap() {
       const rng = createRng(912);
-      const { c, ctx } = makeCanvas(512, 512);
+      const size = 256;
+      const { c, ctx } = makeCanvas(size, size, true);
       ctx.fillStyle = '#808080';
-      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillRect(0, 0, size, size);
       ctx.strokeStyle = 'rgba(255,255,255,0.16)';
       ctx.lineWidth = 1;
-      for (let i = -512; i < 1024; i += 4) {
+      for (let i = -size; i < size * 2; i += 2) {
         ctx.beginPath();
         ctx.moveTo(i, 0);
-        ctx.lineTo(i + 512, 512);
+        ctx.lineTo(i + size, size);
         ctx.stroke();
       }
       // Subtle organic cloth drape compression folds near chest/waist/armholes
       for (let i = 0; i < 24; i++) {
-        const cy = 180 + rng() * 280;
-        const cx = rng() * 512;
-        const rx = 45 + rng() * 90;
-        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
+        const cy = 90 + rng() * 140;
+        const cx = rng() * size;
+        const rx = 22 + rng() * 45;
+        const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, rx);
         g.addColorStop(0, rng() > 0.5 ? 'rgba(242,242,242,0.28)' : 'rgba(20,20,20,0.28)');
         g.addColorStop(1, 'rgba(128,128,128,0)');
         ctx.fillStyle = g;
@@ -875,19 +963,23 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: frozenTimeParam !== null,
         powerPreference: 'high-performance',
       });
     } catch {
       throw new Error('WebGL not supported');
     }
 
+    // Avoid synchronous gl.getShaderInfoLog/getProgramInfoLog GPU stalls during production first-frame compile.
+    if (process.env.NODE_ENV === 'production') {
+      renderer.debug.checkShaderErrors = false;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.96;
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = shadowsEnabled;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.setAttribute('role', 'img');
     renderer.domElement.setAttribute(
@@ -937,6 +1029,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     roomEnv = buildStudioEnvironment();
+    pmremGenerator.dispose();
+    pmremGenerator = null;
     scene.environment = roomEnv.texture;
     scene.environmentIntensity = 0.66;
 
@@ -949,7 +1043,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     keySun = new THREE.DirectionalLight(0xfff7ec, 1.38);
     keySun.position.set(4.8, 8.6, 6.8);
-    keySun.castShadow = true;
+    keySun.castShadow = shadowsEnabled;
     keySun.shadow.mapSize.set(2048, 2048);
     keySun.shadow.camera.near = 1.5;
     keySun.shadow.camera.far = 26;
@@ -977,8 +1071,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const tileMaps = makeBacksplashTileMaps();
     const coilMaps = makeEvaporatorCoilMaps();
     const tarpMaps = makeTarpPleatMaps();
-    const contactSquareTex = makeContactShadowTexture(0.2);
-    const contactRoundTex = makeContactShadowTexture(0.8);
+    const contactSquareTex = shadowsEnabled ? makeContactShadowTexture(0.2) : null;
+    const contactRoundTex = shadowsEnabled ? makeContactShadowTexture(0.8) : null;
 
     const matWhiteEnamel = new THREE.MeshPhysicalMaterial({
       color: 0xf4f6f9,
@@ -1063,6 +1157,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     });
 
     function addContactShadow(parent, w, d, x, y, z, round = false, opacity = 0.36) {
+      if (!shadowsEnabled) return null;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(w, d),
         new THREE.MeshBasicMaterial({
@@ -1145,10 +1240,10 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       tapSpout.rotation.x = Math.PI / 2;
       tapSpout.position.set(-1.58, 1.06, -1.49);
       arch.add(tapSpout);
-      const tapHandle = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.015, 0.018, 2, 0.003), matBrandBlue);
+      const tapHandle = new THREE.Mesh(roundedBox(0.05, 0.015, 0.018, 2, 0.003), matBrandBlue);
       tapHandle.position.set(-1.58, 1.09, -1.49);
       arch.add(tapHandle);
-      const wallOutlet = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.08, 0.016, 2, 0.004), matWhiteEnamel);
+      const wallOutlet = new THREE.Mesh(roundedBox(0.11, 0.08, 0.016, 2, 0.004), matWhiteEnamel);
       wallOutlet.position.set(-1.32, 1.08, -1.535);
       arch.add(wallOutlet);
 
@@ -1215,7 +1310,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x2e6f3d, roughness: 0.48, side: THREE.DoubleSide });
       for (let lf = 0; lf < 8; lf++) {
         const ang = (lf / 8) * Math.PI * 2;
-        const leaf = new THREE.Mesh(new RoundedBoxGeometry(0.1, 0.48, 0.012, 2, 0.005), leafMat);
+        const leaf = new THREE.Mesh(roundedBox(0.1, 0.48, 0.012, 2, 0.005), leafMat);
         leaf.position.set(-2.38 + Math.cos(ang) * 0.11, 2.07 + (lf % 2) * 0.09, -2.14 + Math.sin(ang) * 0.08);
         leaf.rotation.z = Math.cos(ang) * 0.52;
         leaf.rotation.x = Math.sin(ang) * 0.42;
@@ -1228,7 +1323,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       ledgeWall.position.set(-2.45, 0.78, -1.68);
       ledgeWall.receiveShadow = true;
       arch.add(ledgeWall);
-      const parapetCap = new THREE.Mesh(new RoundedBoxGeometry(2.64, 0.06, 0.28, 2, 0.008), new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.65 }));
+      const parapetCap = new THREE.Mesh(roundedBox(2.64, 0.06, 0.28, 2, 0.008), new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.65 }));
       parapetCap.position.set(-2.45, 1.57, -1.66);
       parapetCap.receiveShadow = true;
       arch.add(parapetCap);
@@ -1261,7 +1356,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const spiritLevel = new THREE.Group();
     spiritLevel.position.set(0, 0.39, -0.06);
     const levelBody = new THREE.Mesh(
-      new RoundedBoxGeometry(1.16, 0.072, 0.042, 3, 0.008),
+      roundedBox(1.16, 0.072, 0.042, 3, 0.008),
       new THREE.MeshPhysicalMaterial({ color: 0xeab308, roughness: 0.28, metalness: 0.45, clearcoat: 0.25 })
     );
     spiritLevel.add(levelBody);
@@ -1269,11 +1364,11 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     levelTopRail.position.y = 0.036;
     spiritLevel.add(levelTopRail);
     for (const sx of [-0.56, 0.56]) {
-      const cap = new THREE.Mesh(new RoundedBoxGeometry(0.068, 0.078, 0.048, 2, 0.01), matCharcoalRubber);
+      const cap = new THREE.Mesh(roundedBox(0.068, 0.078, 0.048, 2, 0.01), matCharcoalRubber);
       cap.position.set(sx, 0, 0);
       spiritLevel.add(cap);
     }
-    const levelWindow = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.034, 0.046, 2, 0.006), matClearGlass);
+    const levelWindow = new THREE.Mesh(roundedBox(0.12, 0.034, 0.046, 2, 0.006), matClearGlass);
     spiritLevel.add(levelWindow);
     const levelVial = new THREE.Mesh(
       new THREE.CylinderGeometry(0.011, 0.011, 0.085, 12),
@@ -1316,7 +1411,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     // Molded Side Cheek Caps framing the Split AC Ends
     for (const sideX of [-1.045, 1.045]) {
-      const sideCap = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.54, 0.46, 3, 0.012), matWhiteEnamel);
+      const sideCap = new THREE.Mesh(roundedBox(0.045, 0.54, 0.46, 3, 0.012), matWhiteEnamel);
       sideCap.position.set(sideX, 0, 0.01);
       sideCap.castShadow = true;
       acBodyGroup.add(sideCap);
@@ -1339,7 +1434,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       roughness: 0.24,
       metalness: 0.86,
     });
-    const evapCoil = new THREE.Mesh(new RoundedBoxGeometry(1.44, 0.31, 0.1, 2, 0.01), coilMat);
+    const evapCoil = new THREE.Mesh(roundedBox(1.44, 0.31, 0.1, 2, 0.01), coilMat);
     evapCoil.position.set(-0.2, 0.03, 0.12);
     evapCoil.rotation.x = -0.22;
     acBodyGroup.add(evapCoil);
@@ -1387,7 +1482,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     acFrontPivot.position.set(0, 0.24, 0.22);
     acBodyGroup.add(acFrontPivot);
 
-    const acFrontCover = new THREE.Mesh(new RoundedBoxGeometry(2.12, 0.4, 0.034, 4, 0.012), matWhiteEnamel);
+    const acFrontCover = new THREE.Mesh(roundedBox(2.12, 0.4, 0.034, 4, 0.012), matWhiteEnamel);
     acFrontCover.position.set(0, -0.19, 0.015);
     acFrontCover.castShadow = true;
     acFrontPivot.add(acFrontCover);
@@ -1432,7 +1527,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     acFrontPivot.add(acEnergyBadge);
 
     // Dual Air Outlet Louver Blades
-    const acVane = new THREE.Mesh(new RoundedBoxGeometry(1.94, 0.052, 0.02, 2, 0.006), matWhiteEnamel);
+    const acVane = new THREE.Mesh(roundedBox(1.94, 0.052, 0.02, 2, 0.006), matWhiteEnamel);
     acVane.position.set(0, -0.225, 0.225);
     acBodyGroup.add(acVane);
 
@@ -1579,17 +1674,17 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         hub.position.set(wx, 0.06, -0.06);
         pump.add(hub);
       }
-      const pumpChassis = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.03, 0.24, 2, 0.008), matDarkAluminum);
+      const pumpChassis = new THREE.Mesh(roundedBox(0.28, 0.03, 0.24, 2, 0.008), matDarkAluminum);
       pumpChassis.position.set(0, 0.06, 0.01);
       pump.add(pumpChassis);
       const pumpBody = new THREE.Mesh(
-        new RoundedBoxGeometry(0.24, 0.17, 0.2, 3, 0.02),
+        roundedBox(0.24, 0.17, 0.2, 3, 0.02),
         new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.14 })
       );
       pumpBody.position.set(0, 0.16, -0.01);
       pumpBody.castShadow = true;
       pump.add(pumpBody);
-      const pumpBrassHead = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.09, 0.08, 2, 0.008), matBrass);
+      const pumpBrassHead = new THREE.Mesh(roundedBox(0.11, 0.09, 0.08, 2, 0.008), matBrass);
       pumpBrassHead.position.set(0, 0.14, 0.11);
       pump.add(pumpBrassHead);
       const outletCoupling = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.017, 0.025, 10), matBrass);
@@ -1620,13 +1715,13 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     condenserGroup.position.set(-2.12, 2.38, -1.35);
     acGroup.add(condenserGroup);
 
-    const condenserShell = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.92, 0.52, 4, 0.024), matOutdoorCoat);
+    const condenserShell = new THREE.Mesh(roundedBox(1.18, 0.92, 0.52, 4, 0.024), matOutdoorCoat);
     condenserShell.castShadow = true;
     condenserShell.receiveShadow = true;
     condenserGroup.add(condenserShell);
 
     // Stamped sheet-metal top lid cap
-    const condenserLid = new THREE.Mesh(new RoundedBoxGeometry(1.2, 0.045, 0.54, 3, 0.012), matBrushedSteel);
+    const condenserLid = new THREE.Mesh(roundedBox(1.2, 0.045, 0.54, 3, 0.012), matBrushedSteel);
     condenserLid.position.y = 0.46;
     condenserGroup.add(condenserLid);
 
@@ -1645,7 +1740,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       diagBrace.position.set(bx, -0.57, -0.19);
       diagBrace.rotation.x = -0.68;
       condenserGroup.add(diagBrace);
-      const footPlate = new THREE.Mesh(new RoundedBoxGeometry(0.13, 0.018, 0.13, 2, 0.004), matDarkAluminum);
+      const footPlate = new THREE.Mesh(roundedBox(0.13, 0.018, 0.13, 2, 0.004), matDarkAluminum);
       footPlate.position.set(bx, -0.771, -0.31);
       condenserGroup.add(footPlate);
       for (const [hx, hz] of [[-0.04, -0.04], [0.04, -0.04], [-0.04, 0.04], [0.04, 0.04]]) {
@@ -1708,7 +1803,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     condenserGroup.add(centerEmblem);
 
     // Exposed Brass Hex Service Valves, Flare Fittings, Side Service Cover + Insulated Refrigerant Lines
-    const valveCover = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.24, 0.18, 2, 0.01), matBrushedSteel);
+    const valveCover = new THREE.Mesh(roundedBox(0.06, 0.24, 0.18, 2, 0.01), matBrushedSteel);
     valveCover.position.set(0.605, -0.3, -0.06);
     condenserGroup.add(valveCover);
     for (const vy of [-0.24, -0.35]) {
@@ -1766,7 +1861,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     // Enameled Pearl-White Cabinet Body (split rear casing + pierced front fascia so inner drum cavity is genuinely open)
-    const washerRearCabinet = new THREE.Mesh(new RoundedBoxGeometry(0.96, 1.32, 0.62, 5, 0.024), matWhiteEnamel);
+    const washerRearCabinet = new THREE.Mesh(roundedBox(0.96, 1.32, 0.62, 5, 0.024), matWhiteEnamel);
     washerRearCabinet.position.set(0, 0.69, -0.13);
     washerRearCabinet.castShadow = true;
     washerRearCabinet.receiveShadow = true;
@@ -1809,7 +1904,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerGroup.add(washerFrontWall);
 
     // Molded Top Countertop Work Lid with gentle overhang seam
-    const washerTopLid = new THREE.Mesh(new RoundedBoxGeometry(0.97, 0.045, 0.9, 3, 0.01), matWhiteEnamel);
+    const washerTopLid = new THREE.Mesh(roundedBox(0.97, 0.045, 0.9, 3, 0.01), matWhiteEnamel);
     washerTopLid.position.set(0, 1.355, 0.005);
     washerTopLid.castShadow = true;
     washerGroup.add(washerTopLid);
@@ -1819,7 +1914,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerServiceHatch.position.set(0.31, 1.379, -0.02);
     washerGroup.add(washerServiceHatch);
 
-    const hatchTray = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.014, 0.28, 2, 0.003), matDarkAluminum);
+    const hatchTray = new THREE.Mesh(roundedBox(0.24, 0.014, 0.28, 2, 0.003), matDarkAluminum);
     hatchTray.position.y = 0.005;
     washerServiceHatch.add(hatchTray);
 
@@ -1860,13 +1955,13 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerHatchLidPivot.position.set(-0.12, 0.012, 0);
     washerHatchLidPivot.rotation.z = 1.12;
     washerServiceHatch.add(washerHatchLidPivot);
-    const washerHatchDoor = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.012, 0.28, 2, 0.003), matBrushedSteel);
+    const washerHatchDoor = new THREE.Mesh(roundedBox(0.24, 0.012, 0.28, 2, 0.003), matBrushedSteel);
     washerHatchDoor.position.set(0.12, 0, 0);
     washerHatchDoor.castShadow = true;
     washerHatchLidPivot.add(washerHatchDoor);
 
     // Upper Left: Detergent Dispenser Drawer + Chrome Pull Accent
-    const drawerPanel = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.135, 0.024, 3, 0.006), matWhiteEnamel);
+    const drawerPanel = new THREE.Mesh(roundedBox(0.28, 0.135, 0.024, 3, 0.006), matWhiteEnamel);
     drawerPanel.position.set(-0.31, 1.24, 0.438);
     washerGroup.add(drawerPanel);
 
@@ -1909,7 +2004,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerGroup.add(washerBadge);
 
     // Right: Sleek Dark Smoked Glass Control Panel + Crisp OLED Readout
-    const controlStrip = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.138, 0.022, 3, 0.006), matPianoBlack);
+    const controlStrip = new THREE.Mesh(roundedBox(0.58, 0.138, 0.022, 3, 0.006), matPianoBlack);
     controlStrip.position.set(0.16, 1.24, 0.438);
     washerGroup.add(controlStrip);
 
@@ -1964,14 +2059,14 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     drainPumpPlug.rotation.x = Math.PI / 2;
     drainPumpPlug.position.z = 0.008;
     drainPumpBay.add(drainPumpPlug);
-    const drainPumpGrip = new THREE.Mesh(new RoundedBoxGeometry(0.062, 0.014, 0.014, 2, 0.003), matDarkAluminum);
+    const drainPumpGrip = new THREE.Mesh(roundedBox(0.062, 0.014, 0.014, 2, 0.003), matDarkAluminum);
     drainPumpGrip.position.z = 0.016;
     drainPumpBay.add(drainPumpGrip);
 
     const washerDrainFlapPivot = new THREE.Group();
     washerDrainFlapPivot.position.set(0.38, 0.14, 0.438);
     washerGroup.add(washerDrainFlapPivot);
-    const filterFlap = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.14, 0.014, 2, 0.005), matWhiteEnamel);
+    const filterFlap = new THREE.Mesh(roundedBox(0.14, 0.14, 0.014, 2, 0.005), matWhiteEnamel);
     filterFlap.position.set(-0.07, 0, 0);
     filterFlap.castShadow = true;
     washerDrainFlapPivot.add(filterFlap);
@@ -2020,7 +2115,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     for (let f = 0; f < 3; f++) {
       const ang = (f * Math.PI * 2) / 3;
-      const paddle = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.12, 0.16, 2, 0.008), matBrushedSteel);
+      const paddle = new THREE.Mesh(roundedBox(0.036, 0.12, 0.16, 2, 0.008), matBrushedSteel);
       paddle.position.set(Math.cos(ang) * 0.22, Math.sin(ang) * 0.22, -0.01);
       paddle.rotation.z = ang + Math.PI / 2;
       washerDrumSpin.add(paddle);
@@ -2092,11 +2187,11 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     doorChromeTrim.position.set(0, 0.65, 0.476);
     washerDoorCabinetGroup.add(doorChromeTrim);
 
-    const doorHinge = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.15, 0.036, 2, 0.008), matChrome);
+    const doorHinge = new THREE.Mesh(roundedBox(0.04, 0.15, 0.036, 2, 0.008), matChrome);
     doorHinge.position.set(-0.355, 0.65, 0.448);
     washerDoorCabinetGroup.add(doorHinge);
 
-    const doorCatch = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.11, 0.03, 2, 0.008), matDarkAluminum);
+    const doorCatch = new THREE.Mesh(roundedBox(0.036, 0.11, 0.03, 2, 0.008), matDarkAluminum);
     doorCatch.position.set(0.355, 0.65, 0.448);
     washerDoorCabinetGroup.add(doorCatch);
 
@@ -2131,13 +2226,13 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerDisassembledRig.add(washMatGroup);
     addContactShadow(washMatGroup, 1.08, 0.92, 0, 0.003, 0, false, 0.34);
 
-    const washMatBase = new THREE.Mesh(new RoundedBoxGeometry(0.94, 0.012, 0.78, 2, 0.004), tarpMat);
+    const washMatBase = new THREE.Mesh(roundedBox(0.94, 0.012, 0.78, 2, 0.004), tarpMat);
     washMatBase.position.y = 0.006;
     washMatBase.receiveShadow = true;
     washMatGroup.add(washMatBase);
 
     for (const [rx, rz, rw, rd] of [[0, 0.38, 0.94, 0.028], [0, -0.38, 0.94, 0.028], [0.46, 0, 0.028, 0.78], [-0.46, 0, 0.028, 0.78]]) {
-      const rim = new THREE.Mesh(new RoundedBoxGeometry(rw, 0.032, rd, 2, 0.008), matDarkAluminum);
+      const rim = new THREE.Mesh(roundedBox(rw, 0.032, rd, 2, 0.008), matDarkAluminum);
       rim.position.set(rx, 0.016, rz);
       washMatGroup.add(rim);
     }
@@ -2150,7 +2245,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washMatGroup.add(washPuddleFilm);
 
     for (const cx of [-0.18, 0.18]) {
-      const chock = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.055, 0.32, 2, 0.01), matCharcoalRubber);
+      const chock = new THREE.Mesh(roundedBox(0.11, 0.055, 0.32, 2, 0.01), matCharcoalRubber);
       chock.position.set(cx, 0.036, 0.0);
       chock.castShadow = true;
       washMatGroup.add(chock);
@@ -2177,12 +2272,12 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     for (let f = 0; f < 3; f++) {
       const ang = (f * Math.PI * 2) / 3;
-      const paddle = new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.075, 0.24, 2, 0.009), matBrushedSteel);
+      const paddle = new THREE.Mesh(roundedBox(0.042, 0.075, 0.24, 2, 0.009), matBrushedSteel);
       paddle.position.set(Math.cos(ang) * 0.225, Math.sin(ang) * 0.225, 0.0);
       paddle.rotation.z = ang + Math.PI / 2;
       extractedDrumGroup.add(paddle);
       // 3-Arm Cast Aluminum Rear Spider Bracket & Stainless Drive Shaft
-      const arm = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.26, 0.024, 2, 0.006), matDarkAluminum);
+      const arm = new THREE.Mesh(roundedBox(0.045, 0.26, 0.024, 2, 0.006), matDarkAluminum);
       arm.position.set(Math.cos(ang) * 0.135, Math.sin(ang) * 0.135, -0.16);
       arm.rotation.z = ang - Math.PI / 2;
       extractedDrumGroup.add(arm);
@@ -2232,12 +2327,12 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerGroup.add(techKitGroup);
     addContactShadow(techKitGroup, 0.56, 0.42, 0, 0.004, 0, false, 0.35);
 
-    const toolTray = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.14, 0.32, 3, 0.015), matCharcoalRubber);
+    const toolTray = new THREE.Mesh(roundedBox(0.46, 0.14, 0.32, 3, 0.015), matCharcoalRubber);
     toolTray.position.y = 0.07;
     toolTray.castShadow = true;
     techKitGroup.add(toolTray);
 
-    const toolTrayLid = new THREE.Mesh(new RoundedBoxGeometry(0.46, 0.24, 0.03, 3, 0.01), matBrandBlue);
+    const toolTrayLid = new THREE.Mesh(roundedBox(0.46, 0.24, 0.03, 3, 0.01), matBrandBlue);
     toolTrayLid.position.set(0, 0.23, -0.155);
     toolTrayLid.rotation.x = -0.22;
     toolTrayLid.castShadow = true;
@@ -2245,7 +2340,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     // Yellow/Black Digital Clamp Meter (Ampe kìm) resting neatly inside/on tray
     const clampMeterBody = new THREE.Mesh(
-      new RoundedBoxGeometry(0.075, 0.03, 0.19, 2, 0.006),
+      roundedBox(0.075, 0.03, 0.19, 2, 0.006),
       new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.38 })
     );
     clampMeterBody.position.set(-0.08, 0.155, 0.03);
@@ -2257,7 +2352,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     techKitGroup.add(clampJaw);
 
     // Chrome Wrench + Insulated Electrician Screwdriver lying realistically inside kit
-    const chromeWrench = new THREE.Mesh(new RoundedBoxGeometry(0.025, 0.012, 0.24, 2, 0.004), matChrome);
+    const chromeWrench = new THREE.Mesh(roundedBox(0.025, 0.012, 0.24, 2, 0.004), matChrome);
     chromeWrench.position.set(0.05, 0.15, 0.01);
     chromeWrench.rotation.y = -0.28;
     techKitGroup.add(chromeWrench);
@@ -2294,28 +2389,28 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     // Solid Lower Freezer Cabinet + True Deep Hollow U-Shaped Upper Refrigerator Cavity!
-    const fridgeLowerBlock = new THREE.Mesh(new RoundedBoxGeometry(1.06, 1.02, 0.96, 4, 0.03), matBrushedSteel);
+    const fridgeLowerBlock = new THREE.Mesh(roundedBox(1.06, 1.02, 0.96, 4, 0.03), matBrushedSteel);
     fridgeLowerBlock.position.set(0, 0.54, -0.06);
     fridgeLowerBlock.castShadow = true;
     fridgeLowerBlock.receiveShadow = true;
     fridgeGroup.add(fridgeLowerBlock);
 
     // Back, Top & Left/Right Side Shell Walls forming real recessed refrigerator depth
-    const cabBackShell = new THREE.Mesh(new RoundedBoxGeometry(1.06, 1.36, 0.14, 3, 0.025), matBrushedSteel);
+    const cabBackShell = new THREE.Mesh(roundedBox(1.06, 1.36, 0.14, 3, 0.025), matBrushedSteel);
     cabBackShell.position.set(0, 1.69, -0.47);
     cabBackShell.castShadow = true;
     cabBackShell.receiveShadow = true;
     fridgeGroup.add(cabBackShell);
 
     for (const sx of [-0.495, 0.495]) {
-      const sidePanel = new THREE.Mesh(new RoundedBoxGeometry(0.07, 1.36, 0.96, 3, 0.02), matBrushedSteel);
+      const sidePanel = new THREE.Mesh(roundedBox(0.07, 1.36, 0.96, 3, 0.02), matBrushedSteel);
       sidePanel.position.set(sx, 1.69, -0.06);
       sidePanel.castShadow = true;
       sidePanel.receiveShadow = true;
       fridgeGroup.add(sidePanel);
     }
 
-    const cabTopCap = new THREE.Mesh(new RoundedBoxGeometry(1.06, 0.08, 0.96, 3, 0.02), matBrushedSteel);
+    const cabTopCap = new THREE.Mesh(roundedBox(1.06, 0.08, 0.96, 3, 0.02), matBrushedSteel);
     cabTopCap.position.set(0, 2.33, -0.06);
     cabTopCap.castShadow = true;
     fridgeGroup.add(cabTopCap);
@@ -2327,7 +2422,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     innerBackWall.receiveShadow = true;
     fridgeGroup.add(innerBackWall);
 
-    const airFlowTower = new THREE.Mesh(new RoundedBoxGeometry(0.18, 1.06, 0.024, 2, 0.006), matBrushedSteel);
+    const airFlowTower = new THREE.Mesh(roundedBox(0.18, 1.06, 0.024, 2, 0.006), matBrushedSteel);
     airFlowTower.position.set(0, 1.72, -0.34);
     fridgeGroup.add(airFlowTower);
 
@@ -2342,7 +2437,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     // Brushed Steel Top & Center Door Hinges
     for (const [hx, hy, hz] of [[0.49, 2.385, 0.435], [0.495, 1.03, 0.455]]) {
-      const hingeCap = new THREE.Mesh(new RoundedBoxGeometry(0.085, 0.036, 0.095, 2, 0.008), matBrushedSteel);
+      const hingeCap = new THREE.Mesh(roundedBox(0.085, 0.036, 0.095, 2, 0.008), matBrushedSteel);
       hingeCap.position.set(hx, hy, hz);
       hingeCap.castShadow = true;
       fridgeGroup.add(hingeCap);
@@ -2385,7 +2480,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     const crisperDrawer = new THREE.Mesh(
-      new RoundedBoxGeometry(0.82, 0.24, 0.54, 2, 0.01),
+      roundedBox(0.82, 0.24, 0.54, 2, 0.01),
       new THREE.MeshPhysicalMaterial({ color: 0xdbeafe, roughness: 0.14, transparent: true, opacity: 0.54, clearcoat: 0.8 })
     );
     crisperDrawer.position.set(0, 1.22, 0.06);
@@ -2396,7 +2491,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeDiagMeter.position.set(0.16, 1.495, 0.28);
     fridgeDiagMeter.visible = false;
     fridgeGroup.add(fridgeDiagMeter);
-    const thermBody = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.088, 0.036, 2, 0.008), new THREE.MeshStandardMaterial({ color: 0x0f2854, roughness: 0.35 }));
+    const thermBody = new THREE.Mesh(roundedBox(0.14, 0.088, 0.036, 2, 0.008), new THREE.MeshStandardMaterial({ color: 0x0f2854, roughness: 0.35 }));
     thermBody.position.y = 0.044;
     thermBody.castShadow = true;
     fridgeDiagMeter.add(thermBody);
@@ -2525,7 +2620,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     // Open 6-Egg Tray beside bottles on middle glass shelf
     const eggTray = new THREE.Mesh(
-      new RoundedBoxGeometry(0.16, 0.026, 0.11, 2, 0.006),
+      roundedBox(0.16, 0.026, 0.11, 2, 0.006),
       new THREE.MeshPhysicalMaterial({ color: 0xe2e8f0, roughness: 0.25, transparent: true, opacity: 0.65 })
     );
     eggTray.position.set(0.24, 1.48, 0.18);
@@ -2544,7 +2639,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     // Gable-top Fresh Milk Carton + Labeled Aluminum Cans + Lidded Glass Jar on top glass shelf
     const milkTex = makeFoodLabelTex('SỮA TƯƠI', '100% NGUYÊN CHẤT', '#ffffff', '#0284c7');
     const milkCarton = new THREE.Mesh(
-      new RoundedBoxGeometry(0.082, 0.18, 0.082, 2, 0.004),
+      roundedBox(0.082, 0.18, 0.082, 2, 0.004),
       new THREE.MeshStandardMaterial({ map: milkTex, roughness: 0.38 })
     );
     milkCarton.position.set(0.22, 1.86, 0.18);
@@ -2580,7 +2675,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeGroup.add(jarLid);
 
     // Lower Freezer Door (Brushed Steel + Recessed Pocket Handle)
-    const freezerDoor = new THREE.Mesh(new RoundedBoxGeometry(1.03, 0.92, 0.075, 4, 0.025), matBrushedSteel);
+    const freezerDoor = new THREE.Mesh(roundedBox(1.03, 0.92, 0.075, 4, 0.025), matBrushedSteel);
     freezerDoor.position.set(0, 0.54, 0.465);
     freezerDoor.castShadow = true;
     fridgeGroup.add(freezerDoor);
@@ -2595,7 +2690,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeDoorPivot.rotation.y = 0.82;
     fridgeGroup.add(fridgeDoorPivot);
 
-    const upperDoor = new THREE.Mesh(new RoundedBoxGeometry(1.03, 1.32, 0.075, 4, 0.025), matBrushedSteel);
+    const upperDoor = new THREE.Mesh(roundedBox(1.03, 1.32, 0.075, 4, 0.025), matBrushedSteel);
     upperDoor.position.set(-0.515, 0, 0);
     upperDoor.castShadow = true;
     fridgeDoorPivot.add(upperDoor);
@@ -2606,7 +2701,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeDoorPivot.add(innerDoorGasket);
 
     const screenBezel = new THREE.Mesh(
-      new RoundedBoxGeometry(0.31, 0.16, 0.014, 2, 0.004),
+      roundedBox(0.31, 0.16, 0.014, 2, 0.004),
       matPianoBlack
     );
     screenBezel.position.set(-0.515, 0.26, 0.036);
@@ -2621,7 +2716,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     // Inner Door Bottle Balconies with Chrome Retaining Rails + Mini Condiment Bottles!
     for (const dy of [-0.36, 0.06]) {
-      const doorTray = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.09, 0.11, 2, 0.008), matClearGlass);
+      const doorTray = new THREE.Mesh(roundedBox(0.76, 0.09, 0.11, 2, 0.008), matClearGlass);
       doorTray.position.set(-0.515, dy, -0.1);
       fridgeDoorPivot.add(doorTray);
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.012, 0.008), matChrome);
@@ -2647,7 +2742,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeGroup.add(serviceBay);
 
     // Black Anti-Static Technician Rubber Floor Mat grounding Compressor, Tank & Tools
-    const workMat = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.014, 0.56, 2, 0.005), matCharcoalRubber);
+    const workMat = new THREE.Mesh(roundedBox(0.76, 0.014, 0.56, 2, 0.005), matCharcoalRubber);
     workMat.position.set(0.06, 0.007, 0.05);
     workMat.receiveShadow = true;
     serviceBay.add(workMat);
@@ -2741,7 +2836,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     compBody.castShadow = true;
     compressorGroup.add(compBody);
 
-    const terminalBox = new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.095, 0.045, 2, 0.008), matDarkAluminum);
+    const terminalBox = new THREE.Mesh(roundedBox(0.065, 0.095, 0.045, 2, 0.008), matDarkAluminum);
     terminalBox.position.set(-0.125, 0.14, -0.01);
     compressorGroup.add(terminalBox);
 
@@ -2775,7 +2870,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const hookMesh = new THREE.Mesh(new THREE.TubeGeometry(hookCurve, 14, 0.006, 8, false), matChrome);
     manifoldGroup.add(hookMesh);
 
-    const manifoldBody = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.068, 0.052, 2, 0.008), matBrass);
+    const manifoldBody = new THREE.Mesh(roundedBox(0.28, 0.068, 0.052, 2, 0.008), matBrass);
     manifoldBody.castShadow = true;
     manifoldGroup.add(manifoldBody);
 
@@ -2938,7 +3033,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const matLadderRed = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.48, metalness: 0.1 });
     function addLadderRail(p0, p1) {
       const len = p0.distanceTo(p1);
-      const mesh = new THREE.Mesh(new RoundedBoxGeometry(0.032, len, 0.048, 2, 0.004), matBrushedSteel);
+      const mesh = new THREE.Mesh(roundedBox(0.032, len, 0.048, 2, 0.004), matBrushedSteel);
       mesh.position.copy(p0).add(p1).multiplyScalar(0.5);
       mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p1.clone().sub(p0).normalize());
       mesh.castShadow = true;
@@ -2970,14 +3065,14 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
       // Serrated black EPDM non-slip rubber floor shoes flush at floor y = 0.000
       for (const fz of [ladderFrontZ0, ladderRearZ0]) {
-        const shoe = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.036, 0.072, 2, 0.008), matCharcoalRubber);
+        const shoe = new THREE.Mesh(roundedBox(0.048, 0.036, 0.072, 2, 0.008), matCharcoalRubber);
         shoe.position.set(sideX * railX0, 0.018, fz);
         shoe.castShadow = true;
         stepLadderGroup.add(shoe);
       }
 
       // Red galvanized steel hinge gusset plates at apex & exact rail-to-rail spreader lock arm
-      const gusset = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.095, 0.088, 2, 0.004), matLadderRed);
+      const gusset = new THREE.Mesh(roundedBox(0.018, 0.095, 0.088, 2, 0.004), matLadderRed);
       gusset.position.set(sideX * (railX1 + 0.014), 1.09, 0.19);
       stepLadderGroup.add(gusset);
       const spY = 0.48;
@@ -2995,7 +3090,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const treadW = 2 * frontRailX(st.y) - 0.012;
       const treadZ = frontRailZ(st.y) + st.zOff;
       st.z = treadZ;
-      const tread = new THREE.Mesh(new RoundedBoxGeometry(treadW, 0.028, st.d, 2, 0.005), matBrushedSteel);
+      const tread = new THREE.Mesh(roundedBox(treadW, 0.028, st.d, 2, 0.005), matBrushedSteel);
       tread.position.set(0, st.y - 0.014, treadZ);
       tread.castShadow = true;
       tread.receiveShadow = true;
@@ -3014,11 +3109,11 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       stepLadderGroup.add(rBrace);
     }
 
-    const topCapPlatform = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.036, 0.16, 2, 0.008), matLadderRed);
+    const topCapPlatform = new THREE.Mesh(roundedBox(0.44, 0.036, 0.16, 2, 0.008), matLadderRed);
     topCapPlatform.position.set(0, 1.125, 0.19);
     topCapPlatform.castShadow = true;
     stepLadderGroup.add(topCapPlatform);
-    const topTrayInlay = new THREE.Mesh(new RoundedBoxGeometry(0.35, 0.012, 0.105, 2, 0.004), matCharcoalRubber);
+    const topTrayInlay = new THREE.Mesh(roundedBox(0.35, 0.012, 0.105, 2, 0.004), matCharcoalRubber);
     topTrayInlay.position.set(0, 1.145, 0.19);
     stepLadderGroup.add(topTrayInlay);
 
@@ -3101,7 +3196,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const img = oldTex.image;
       const w = img.width || 512;
       const h = img.height || 512;
-      const { c, ctx } = makeCanvas(w, h);
+      const { c, ctx } = makeCanvas(w, h, true);
       ctx.drawImage(img, 0, 0, w, h);
       const id = ctx.getImageData(0, 0, w, h);
       const px = id.data;
@@ -3166,39 +3261,103 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
 
     const TECHNICIAN_SCALE = 0.975;
 
-    async function createTechnicianRig(appliance, initPos, initYaw) {
-      const rigGroup = new THREE.Group();
-      rigGroup.position.set(initPos[0], initPos[1], initPos[2]);
-      rigGroup.rotation.y = initYaw;
-      rigGroup.userData.appliance = appliance;
-      stageRoot.add(rigGroup);
-
-      const gltf = await gltfLoader.parseAsync(techGlbBuffer.slice(0), '/models/home-3d/');
-      const techHumanRoot = gltf.scene;
-      loadedRoots.add(techHumanRoot);
-      signal.throwIfAborted();
-      techHumanRoot.updateMatrixWorld(true);
-
-      let baseSkeleton = null;
-      let footwearMesh = null;
-      const discardedMats = new Set();
-      techHumanRoot.traverse((obj) => {
-        if (obj.name === 'Wolf3D_Headwear' || obj.name === 'Wolf3D_Beard' || obj.name === 'Wolf3D_Outfit_Top') {
-          obj.visible = false;
-          if (obj.material) discardedMats.add(obj.material);
-          return;
+    function cloneSkinnedRoot(source) {
+      const sourceLookup = new Map();
+      const cloneLookup = new Map();
+      const clone = source.clone(true);
+      const stack = [[source, clone]];
+      while (stack.length) {
+        const [a, b] = stack.pop();
+        sourceLookup.set(b, a);
+        cloneLookup.set(a, b);
+        for (let i = 0; i < a.children.length; i++) {
+          stack.push([a.children[i], b.children[i]]);
         }
-        if (!obj.isMesh) return;
-        obj.castShadow = true;
-        obj.receiveShadow = true;
-        if (obj.isSkinnedMesh && !baseSkeleton && obj.name === 'Wolf3D_Outfit_Bottom') {
-          baseSkeleton = obj.skeleton;
+      }
+      // Preserve single shared Skeleton per technician instead of creating one Skeleton per SkinnedMesh.
+      const skeletonMap = new Map();
+      clone.traverse((node) => {
+        if (!node.isSkinnedMesh) return;
+        const sourceMesh = sourceLookup.get(node);
+        let clonedSkeleton = skeletonMap.get(sourceMesh.skeleton);
+        if (!clonedSkeleton) {
+          clonedSkeleton = sourceMesh.skeleton.clone();
+          clonedSkeleton.bones = sourceMesh.skeleton.bones.map((bone) => cloneLookup.get(bone));
+          skeletonMap.set(sourceMesh.skeleton, clonedSkeleton);
         }
-        if (obj.name === 'Wolf3D_Outfit_Footwear') footwearMesh = obj;
+        node.skeleton = clonedSkeleton;
+        node.bindMatrix.copy(sourceMesh.bindMatrix);
+        node.bind(clonedSkeleton, node.bindMatrix);
+      });
+      return clone;
+    }
 
-        if (obj.name === 'Wolf3D_Body') {
-          if (obj.material) discardedMats.add(obj.material);
-          obj.material = matNitrileGlove;
+    function mergePosNormGeometries(geos) {
+      let totalVerts = 0;
+      const nonIndexed = geos.map((g) => {
+        const ni = g.index ? g.toNonIndexed() : g;
+        if (!ni.attributes.normal) ni.computeVertexNormals();
+        totalVerts += ni.attributes.position.count;
+        return ni;
+      });
+      const positions = new Float32Array(totalVerts * 3);
+      const normals = new Float32Array(totalVerts * 3);
+      let offset = 0;
+      for (let i = 0; i < nonIndexed.length; i++) {
+        const ni = nonIndexed[i];
+        const p = ni.attributes.position;
+        const n = ni.attributes.normal;
+        for (let v = 0; v < p.count; v++) {
+          const dst = (offset + v) * 3;
+          positions[dst] = p.getX(v);
+          positions[dst + 1] = p.getY(v);
+          positions[dst + 2] = p.getZ(v);
+          normals[dst] = n.getX(v);
+          normals[dst + 1] = n.getY(v);
+          normals[dst + 2] = n.getZ(v);
+        }
+        offset += p.count;
+        if (ni !== geos[i]) ni.dispose();
+        geos[i].dispose();
+      }
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      merged.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+      return merged;
+    }
+
+    // Kick off parallel background GPU shader compilation for room & appliances while GLB parses & poses bake.
+    renderer.compile(scene, camera);
+
+    // Wait for the preloaded technician GLB right when needed, then parse & assemble uniform/cap ONCE.
+    const techGlbBuffer = await techGlbPromise;
+    signal.throwIfAborted();
+    const baseGltf = await gltfLoader.parseAsync(techGlbBuffer, '/models/home-3d/');
+    signal.throwIfAborted();
+    const hasBakedRecolor = Boolean(baseGltf.asset?.extras?.bakedRecolor);
+    const hasPrunedHandBody = Boolean(baseGltf.asset?.extras?.prunedHandBody);
+    const baseTechRoot = baseGltf.scene;
+    baseTechRoot.updateMatrixWorld(true);
+
+    let templateSkeleton = null;
+    const discardedMats = new Set();
+    baseTechRoot.traverse((obj) => {
+      if (obj.name === 'Wolf3D_Headwear' || obj.name === 'Wolf3D_Beard' || obj.name === 'Wolf3D_Outfit_Top') {
+        obj.visible = false;
+        if (obj.material) discardedMats.add(obj.material);
+        return;
+      }
+      if (!obj.isMesh) return;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+      if (obj.isSkinnedMesh && !templateSkeleton && obj.name === 'Wolf3D_Outfit_Bottom') {
+        templateSkeleton = obj.skeleton;
+      }
+
+      if (obj.name === 'Wolf3D_Body') {
+        if (obj.material) discardedMats.add(obj.material);
+        obj.material = matNitrileGlove;
+        if (!hasPrunedHandBody) {
           const idxAttr = obj.geometry.getIndex();
           const posAttr = obj.geometry.attributes.position;
           if (idxAttr && posAttr) {
@@ -3224,77 +3383,84 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
             }
             obj.geometry.setIndex(keptTris);
           }
-          return;
         }
+        return;
+      }
 
-        if (sharedGlbMats[obj.name]) {
-          if (obj.material && obj.material !== sharedGlbMats[obj.name]) discardedMats.add(obj.material);
-          obj.material = sharedGlbMats[obj.name];
-          return;
-        }
-
-        if (obj.name === 'Wolf3D_Outfit_Bottom') {
-          const m = obj.material;
+      if (obj.name === 'Wolf3D_Outfit_Bottom') {
+        const m = obj.material;
+        if (!hasBakedRecolor) {
           const oldMap = m.map;
           m.map = recolorTexturePreserveShading(oldMap, [46, 56, 70], 'pants') || oldMap;
           if (oldMap && m.map !== oldMap) oldMap.dispose();
-          if (m.map) sharedGlbTextures.add(m.map);
-          m.normalMap = clothNormalTex;
-          m.normalScale = new THREE.Vector2(0.28, 0.28);
-          m.roughness = 0.86;
-          m.metalness = 0.03;
-          m.needsUpdate = true;
-          sharedGlbMats[obj.name] = m;
-        } else if (obj.name === 'Wolf3D_Outfit_Footwear') {
-          const m = obj.material;
+        }
+        if (m.normalMap && m.normalMap !== clothNormalTex) m.normalMap.dispose();
+        m.normalMap = clothNormalTex;
+        m.normalScale = new THREE.Vector2(0.28, 0.28);
+        m.roughness = 0.86;
+        m.metalness = 0.03;
+        for (const k in m) if (m[k]?.isTexture) sharedGlbTextures.add(m[k]);
+        m.needsUpdate = true;
+        sharedGlbMats[obj.name] = m;
+      } else if (obj.name === 'Wolf3D_Outfit_Footwear') {
+        const m = obj.material;
+        if (!hasBakedRecolor) {
           const oldMap = m.map;
           m.map = recolorTexturePreserveShading(oldMap, [34, 41, 52], 'shoes') || oldMap;
           if (oldMap && m.map !== oldMap) oldMap.dispose();
-          if (m.map) sharedGlbTextures.add(m.map);
-          m.roughness = 0.6;
-          m.metalness = 0.05;
-          m.onBeforeCompile = (shader) => {
-            shader.vertexShader = shader.vertexShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vFootBindPos;')
-              .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFootBindPos = position;');
-            shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vFootBindPos;')
-              .replace('#include <color_fragment>', `#include <color_fragment>
+        }
+        m.roughness = 0.6;
+        m.metalness = 0.05;
+        for (const k in m) if (m[k]?.isTexture) sharedGlbTextures.add(m[k]);
+        m.onBeforeCompile = (shader) => {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vFootBindPos;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFootBindPos = position;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vFootBindPos;')
+            .replace('#include <color_fragment>', `#include <color_fragment>
                 float outsoleMask = smoothstep(0.036, 0.024, vFootBindPos.y);
                 float weltStripe = smoothstep(0.025, 0.032, vFootBindPos.y) * smoothstep(0.048, 0.039, vFootBindPos.y);
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.11, 0.14), outsoleMask);
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.72, 0.76, 0.82), weltStripe * 0.78);
               `);
-          };
-          m.needsUpdate = true;
-          sharedGlbMats[obj.name] = m;
-        } else if (obj.name === 'EyeLeft' || obj.name === 'EyeRight') {
-          const em = obj.material;
-          em.roughness = 0.06;
-          em.metalness = 0.02;
-          if ('clearcoat' in em) {
-            em.clearcoat = 1.0;
-            em.clearcoatRoughness = 0.03;
-          }
-          em.envMapIntensity = 1.5;
-          for (const k in em) if (em[k]?.isTexture) sharedGlbTextures.add(em[k]);
-          em.needsUpdate = true;
-          sharedGlbMats[obj.name] = em;
-        } else if (obj.name === 'Wolf3D_Head') {
-          const m = obj.material;
+        };
+        m.needsUpdate = true;
+        sharedGlbMats[obj.name] = m;
+      } else if (obj.name === 'EyeLeft' || obj.name === 'EyeRight') {
+        if (sharedGlbMats.Wolf3D_Eye) {
+          if (obj.material && obj.material !== sharedGlbMats.Wolf3D_Eye) discardedMats.add(obj.material);
+          obj.material = sharedGlbMats.Wolf3D_Eye;
+          return;
+        }
+        const em = obj.material;
+        em.roughness = 0.06;
+        em.metalness = 0.02;
+        if ('clearcoat' in em) {
+          em.clearcoat = 1.0;
+          em.clearcoatRoughness = 0.03;
+        }
+        em.envMapIntensity = 1.5;
+        for (const k in em) if (em[k]?.isTexture) sharedGlbTextures.add(em[k]);
+        em.needsUpdate = true;
+        sharedGlbMats.Wolf3D_Eye = em;
+      } else if (obj.name === 'Wolf3D_Head') {
+        const m = obj.material;
+        if (!hasBakedRecolor) {
           const oldMap = m.map;
           m.map = recolorTexturePreserveShading(oldMap, [222, 174, 142], 'skin') || oldMap;
           if (oldMap && m.map !== oldMap) oldMap.dispose();
-          for (const k in m) if (m[k]?.isTexture) sharedGlbTextures.add(m[k]);
-          m.roughness = 0.5;
-          m.metalness = 0.01;
-          m.onBeforeCompile = (shader) => {
-            shader.vertexShader = shader.vertexShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vHeadBindPos;')
-              .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeadBindPos = position;');
-            shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nvarying vec3 vHeadBindPos;')
-              .replace('#include <color_fragment>', `#include <color_fragment>
+        }
+        for (const k in m) if (m[k]?.isTexture) sharedGlbTextures.add(m[k]);
+        m.roughness = 0.5;
+        m.metalness = 0.01;
+        m.onBeforeCompile = (shader) => {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vHeadBindPos;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvHeadBindPos = position;');
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vHeadBindPos;')
+            .replace('#include <color_fragment>', `#include <color_fragment>
                 float pore = fract(sin(dot(vHeadBindPos.xy * 620.0, vec2(12.9898, 78.233))) * 43758.5453);
                 diffuseColor.rgb *= (0.97 + 0.03 * pore);
                 diffuseColor.rgb += vec3(0.025, 0.008, 0.002) * smoothstep(1.52, 1.68, vHeadBindPos.y);
@@ -3305,15 +3471,17 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
                 float hairGrain = 0.85 + 0.15 * fract(sin(dot(vHeadBindPos.xy * 420.0, vec2(12.9898, 78.233))) * 43758.5453);
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.065, 0.072, 0.095) * hairGrain, hairAlpha * 0.94);
               `);
-          };
-          m.needsUpdate = true;
-          sharedGlbMats[obj.name] = m;
-        }
-      });
-      for (const dm of discardedMats) {
-        if (!Object.values(sharedGlbMats).includes(dm)) disposeUnusedMaterial(dm, sharedGlbTextures);
+        };
+        m.needsUpdate = true;
+        sharedGlbMats[obj.name] = m;
       }
+    });
+    for (const dm of discardedMats) {
+      if (!Object.values(sharedGlbMats).includes(dm)) disposeUnusedMaterial(dm, sharedGlbTextures);
+    }
 
+    // Assemble uniform shirt, bare arms, cargo pockets, holster, and baseball cap ONCE on the bind-pose template.
+    (function assembleTemplateUniformAndCap(techHumanRoot, baseSkeleton) {
       techHumanRoot.updateMatrixWorld(true);
       const boneByName = {};
       const boneIdx = {};
@@ -3707,7 +3875,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         legBone.add(thighHolder);
         const legPos = getBoneBindPos(side > 0 ? 'LeftUpLeg' : 'RightUpLeg');
         const cargoPocket = new THREE.Mesh(
-          new RoundedBoxGeometry(0.018, 0.145, 0.1, 2, 0.005),
+          roundedBox(0.018, 0.145, 0.1, 2, 0.005),
           matCargoPocket
         );
         cargoPocket.position.set(legPos.x + side * 0.069, 0.72, 0.006);
@@ -3720,7 +3888,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const hipHolster = new THREE.Group();
       hipHolster.applyMatrix4(hipsBone.matrixWorld.clone().invert());
       hipsBone.add(hipHolster);
-      const pouchBody = new THREE.Mesh(new RoundedBoxGeometry(0.048, 0.115, 0.085, 2, 0.008), matCharcoalRubber);
+      const pouchBody = new THREE.Mesh(roundedBox(0.048, 0.115, 0.085, 2, 0.008), matCharcoalRubber);
       pouchBody.position.set(-0.184, 0.96, 0.02);
       pouchBody.castShadow = true;
       hipHolster.add(pouchBody);
@@ -3774,10 +3942,10 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
           .applyMatrix4(capCrown.matrix);
       }
 
+      const capThreadGeos = [];
       function addCapStitch(points, radius) {
         const path = new THREE.CatmullRomCurve3(points);
-        const seam = new THREE.Mesh(new THREE.TubeGeometry(path, points.length * 2, radius, 4, false), matCapThread);
-        holder.add(seam);
+        capThreadGeos.push(new THREE.TubeGeometry(path, points.length * 2, radius, 4, false));
       }
 
       // Crown seams follow the fabric panels from the top button to the hem.
@@ -3793,14 +3961,20 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         addCapStitch(points, 0.00065);
       }
       const eyeletGeo = new THREE.TorusGeometry(0.0032, 0.0009, 6, 12);
+      const tmpEyeletMat = new THREE.Matrix4();
+      const tmpEyeletQuat = new THREE.Quaternion();
+      const tmpEyeletScale = new THREE.Vector3(1, 1, 1);
       for (const angle of [-2.15, -1.15, 1.15, 2.15]) {
         const polar = Math.PI * 0.36;
-        const eyelet = new THREE.Mesh(eyeletGeo, matCapThread);
-        eyelet.position.copy(crownPoint(angle, polar, 0.0958));
-        const normal = crownPoint(angle, polar, 0.106).sub(eyelet.position).normalize();
-        eyelet.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
-        holder.add(eyelet);
+        const pos = crownPoint(angle, polar, 0.0958);
+        const normal = crownPoint(angle, polar, 0.106).sub(pos).normalize();
+        tmpEyeletQuat.setFromUnitVectors(new THREE.Vector3(0, 0, 1), normal);
+        tmpEyeletMat.compose(pos, tmpEyeletQuat, tmpEyeletScale);
+        const g = eyeletGeo.clone();
+        g.applyMatrix4(tmpEyeletMat);
+        capThreadGeos.push(g);
       }
+      eyeletGeo.dispose();
 
       // Stitched Front Crown Panel with Crisp Minh Nhat MN Logo hugging curved spherical cap crown flush
       const capFrontEmblem = new THREE.Mesh(
@@ -3897,7 +4071,37 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         });
         addCapStitch(points, 0.00045);
       }
+      holder.add(new THREE.Mesh(mergePosNormGeometries(capThreadGeos), matCapThread));
     })();
+    })(baseTechRoot, templateSkeleton);
+
+    // Clone the bind-pose template twice BEFORE posing tech #1 so all 3 rigs share every geometry & material.
+    const washerTechRoot = cloneSkinnedRoot(baseTechRoot);
+    const fridgeTechRoot = cloneSkinnedRoot(baseTechRoot);
+    const acTechRoot = baseTechRoot;
+
+    function createTechnicianRig(techHumanRoot, appliance, initPos, initYaw) {
+      const rigGroup = new THREE.Group();
+      rigGroup.position.set(initPos[0], initPos[1], initPos[2]);
+      rigGroup.rotation.y = initYaw;
+      rigGroup.userData.appliance = appliance;
+      stageRoot.add(rigGroup);
+
+      loadedRoots.add(techHumanRoot);
+      techHumanRoot.updateMatrixWorld(true);
+
+      let baseSkeleton = null;
+      let footwearMesh = null;
+      techHumanRoot.traverse((obj) => {
+        if (obj.isSkinnedMesh && !baseSkeleton && obj.name === 'Wolf3D_Outfit_Bottom') {
+          baseSkeleton = obj.skeleton;
+        }
+        if (obj.name === 'Wolf3D_Outfit_Footwear') footwearMesh = obj;
+      });
+      const boneByName = {};
+      baseSkeleton.bones.forEach((b) => {
+        boneByName[b.name] = b;
+      });
 
       // Save Rest-Pose Quaternions + Precompute Clean 2-Bone Analytical IK Snapshots for Smooth 60fps Slerping!
       const POSE_BONES = [
@@ -4272,7 +4476,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       group.position.set(0.004, 0.072, 0.024);
       group.rotation.set(0.0, 0.0, -1.15);
       rightHandBone.add(group);
-      const grip = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.125, 0.068, 3, 0.01), matCharcoalRubber);
+      const grip = new THREE.Mesh(roundedBox(0.036, 0.125, 0.068, 3, 0.01), matCharcoalRubber);
       grip.castShadow = true;
       group.add(grip);
       const hoseCoupling = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.022, 10), matDarkAluminum);
@@ -4322,7 +4526,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       group.rotation.set(-0.08, 0.01, 1.24);
       leftHandBone.add(group);
       const lcdTex = makeClampDisplayTexture(line1, line2);
-      const body = new THREE.Mesh(new RoundedBoxGeometry(0.064, 0.155, 0.032, 2, 0.008), matClampYellow);
+      const body = new THREE.Mesh(roundedBox(0.064, 0.155, 0.032, 2, 0.008), matClampYellow);
       body.castShadow = true;
       group.add(body);
       const lcd = new THREE.Mesh(new THREE.PlaneGeometry(0.048, 0.036), new THREE.MeshBasicMaterial({ map: lcdTex }));
@@ -4379,15 +4583,15 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const baseAnchor = new THREE.Object3D();
       baseAnchor.position.set(0, -0.02, 0);
       group.add(baseAnchor);
-      const shaft = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.25, 0.012, 2, 0.004), matChrome);
+      const shaft = new THREE.Mesh(roundedBox(0.026, 0.25, 0.012, 2, 0.004), matChrome);
       shaft.position.y = 0.075;
       shaft.castShadow = true;
       group.add(shaft);
-      const jawFixed = new THREE.Mesh(new RoundedBoxGeometry(0.036, 0.056, 0.016, 2, 0.004), matChrome);
+      const jawFixed = new THREE.Mesh(roundedBox(0.036, 0.056, 0.016, 2, 0.004), matChrome);
       jawFixed.position.set(-0.012, 0.205, 0);
       jawFixed.rotation.z = 0.25;
       group.add(jawFixed);
-      const jawSlide = new THREE.Mesh(new RoundedBoxGeometry(0.028, 0.044, 0.015, 2, 0.004), matChrome);
+      const jawSlide = new THREE.Mesh(roundedBox(0.028, 0.044, 0.015, 2, 0.004), matChrome);
       jawSlide.position.set(0.022, 0.195, 0);
       jawSlide.rotation.z = 0.25;
       group.add(jawSlide);
@@ -4421,7 +4625,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
 
     // ---- Instantiate Technician 1: AC Specialist (on 4-step Aluminum Ladder) ----
-    const acTech = await createTechnicianRig('ac', [-0.22, 0.74, -0.78], 2.6);
+    const acTech = createTechnicianRig(acTechRoot, 'ac', [-0.22, 0.74, -0.78], 2.6);
     const technicianGroup = acTech.root;
     const boneByName = acTech.boneByName;
     const ankleToSoleY = acTech.ankleToSoleY;
@@ -4493,7 +4697,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     acTech.mountRig();
 
     // ---- Instantiate Technician 2: Washing Machine Repair Specialist (grounded beside Washer) ----
-    const washerTech = await createTechnicianRig('washer', [-0.70, 0.0, 0.12], -1.24);
+    const washerTech = createTechnicianRig(washerTechRoot, 'washer', [-0.70, 0.0, 0.12], -1.24);
     const { group: wProbeGroup, rearAnchor: wProbeRear, tipAnchor: wProbeTip } = attachTestProbe(washerTech.rightHandBone);
     const { group: wClampGroup, bottomAnchor: wClampBottom, jawTip: wClampJawTip, centerAnchor: wClampCenter, screenTip: wClampScreenTip } = attachClampMeter(washerTech.leftHandBone, '224V', 'WASH INVERTER OK');
     const wProbeSocket = new THREE.Object3D();
@@ -4564,7 +4768,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     washerTech.applyBakedPose(WASHER_TECH_POSE, 1);
 
     // ---- Instantiate Technician 3: Refrigerator & R32 Gas Service Specialist (one-knee-down beside Service Bay) ----
-    const fridgeTech = await createTechnicianRig('fridge', [3.22, 0.0, 0.91], -1.30);
+    const fridgeTech = createTechnicianRig(fridgeTechRoot, 'fridge', [3.22, 0.0, 0.91], -1.30);
     const FRIDGE_TECH_POSE = fridgeTech.bakePose({
       hipDrop: -0.51,
       spinePitch: 0.28,
@@ -4596,7 +4800,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     fridgeTech.applyBakedPose(FRIDGE_TECH_POSE, 1);
 
     function addKneePad(parent) {
-      const pad = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.022, 0.18, 3, 0.008), matCharcoalRubber);
+      const pad = new THREE.Mesh(roundedBox(0.22, 0.022, 0.18, 3, 0.008), matCharcoalRubber);
       pad.castShadow = true;
       pad.receiveShadow = true;
       parent.add(pad);
@@ -4870,6 +5074,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         targetDesktop: new THREE.Vector3(-1.98, 1.04, -0.20),
         posMobile: new THREE.Vector3(0.42, 2.04, 10.60),
         targetMobile: new THREE.Vector3(0.32, 1.22, -0.05),
+        posPhone: new THREE.Vector3(0.72, 1.72, 6.30),
+        targetPhone: new THREE.Vector3(0.70, 1.35, -0.05),
       },
       ac: {
         posDesktop: new THREE.Vector3(-1.02, 2.52, 5.45),
@@ -4894,6 +5100,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         targetDesktop: new THREE.Vector3(-1.76, 0.96, 0.08),
         posMobile: new THREE.Vector3(0.38, 1.70, 9.35),
         targetMobile: new THREE.Vector3(0.28, 1.04, 0.10),
+        posPhone: new THREE.Vector3(0.72, 1.70, 6.25),
+        targetPhone: new THREE.Vector3(0.70, 1.35, -0.05),
       },
       install: {
         posDesktop: new THREE.Vector3(-1.08, 2.48, 6.25),
@@ -4963,6 +5171,31 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const currentCamPos = new THREE.Vector3();
     const currentCamTarget = new THREE.Vector3();
 
+    const stageDock = root.querySelector('.stageDock');
+    let dockLeftX = 0;
+    let heroCopyRightX = 0;
+    function updateDockLayout() {
+      const stageWidth = wrap.clientWidth;
+      if (!stageDock || window.innerWidth <= 720) {
+        dockLeftX = 0;
+      } else if (stageWidth > 0 && stageDock.offsetWidth > 0) {
+        dockLeftX = stageDock.offsetLeft;
+      } else {
+        dockLeftX = 0;
+      }
+      const heroHeading = root.parentElement?.querySelector('h1');
+      if (heroHeading && window.innerWidth > 1024 && stageWidth > 0) {
+        const stageRect = wrap.getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(heroHeading);
+        const textRect = range.getBoundingClientRect();
+        heroCopyRightX = textRect.width > 0 ? Math.max(0, textRect.right - stageRect.left) : 0;
+      } else {
+        heroCopyRightX = 0;
+      }
+    }
+    updateDockLayout();
+
     function getPresetForViewport(key) {
       const p = CAMERA_PRESETS[key] || CAMERA_PRESETS.overview;
       const isNarrow = window.innerWidth <= 1024;
@@ -4970,12 +5203,11 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const baseTarget = isNarrow ? p.targetMobile : p.targetDesktop;
       const aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
       if (isNarrow) {
-        if (window.innerWidth <= 680 && key === 'overview') {
-          // Fill the phone canvas while keeping all three service setups in view.
-          // Narrow phones need extra distance; wider phones are limited by height.
-          const fitDistance = Math.max(0.9, 1.18 / aspect);
-          const offset = basePos.clone().sub(baseTarget).multiplyScalar(fitDistance);
-          return { pos: baseTarget.clone().add(offset), target: baseTarget };
+        if (window.innerWidth <= 680 && p.posPhone && p.targetPhone) {
+          // Tightly frame all three service setups on mobile without excess wall/floor margins.
+          const fitDistance = Math.max(1.0, 1.80 / Math.max(0.9, aspect));
+          const offset = p.posPhone.clone().sub(p.targetPhone).multiplyScalar(fitDistance);
+          return { pos: p.targetPhone.clone().add(offset), target: p.targetPhone };
         }
         const tabletShiftX = window.innerWidth > 720 && key === 'overview' ? 0.36 : 0;
         const shiftedTarget = tabletShiftX ? baseTarget.clone().add(new THREE.Vector3(tabletShiftX, 0, 0)) : baseTarget;
@@ -4987,6 +5219,28 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         }
         return { pos: shiftedPos, target: shiftedTarget };
       }
+      if (dockLeftX > 0) {
+        const stageWidth = wrap.clientWidth;
+        const stageHeight = Math.max(1, wrap.clientHeight);
+        const scale = stageHeight / 572;
+        const dockFromCenter = dockLeftX - stageWidth * 0.5;
+        const deficitPx = Math.max(0, 562 * scale - dockFromCenter);
+        if (deficitPx > 0) {
+          const isWideShot = key === 'overview' || key === 'repair';
+          const isFridgeShot = key === 'fridge' || key === 'fridge-repair';
+          if (isWideShot || isFridgeShot) {
+            const dx = isWideShot
+              ? Math.min(1.35, deficitPx / (96 * scale))
+              : Math.min(0.65, deficitPx / (160 * scale));
+            const pull = isWideShot && deficitPx > 120 * scale
+              ? 1 + Math.min(0.22, (deficitPx - 120 * scale) / (700 * scale))
+              : 1;
+            const shiftedTarget = baseTarget.clone().add(new THREE.Vector3(dx, 0, 0));
+            const offset = basePos.clone().sub(baseTarget).multiplyScalar(pull);
+            return { pos: shiftedTarget.clone().add(offset), target: shiftedTarget };
+          }
+        }
+      }
       return { pos: basePos, target: baseTarget };
     }
 
@@ -4994,10 +5248,26 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     currentCamPos.copy(initP.pos);
     currentCamTarget.copy(initP.target);
 
+    function syncResettableState() {
+      const isOverviewView = activeFocus === 'overview' && activeMode === 'overview';
+      const isResettable = !isOverviewView || Math.abs(targetYaw) > 0.02;
+      root.dataset.sceneView = isOverviewView ? 'overview' : activeFocus;
+      root.dataset.sceneResettable = isResettable ? 'true' : 'false';
+      const mobileOverviewBtn = root.querySelector('.mobileOverviewBtn');
+      if (mobileOverviewBtn) {
+        mobileOverviewBtn.setAttribute('aria-pressed', !isResettable ? 'true' : 'false');
+      }
+      return isOverviewView;
+    }
+
     function syncControlHighlights(focusKey, modeKey) {
       const activePin = FOCUS_PIN_MAP[focusKey] || null;
+      const isOverviewView = syncResettableState();
       root.querySelectorAll('.stageDockBtn[data-mode]').forEach((btn) => {
-        btn.setAttribute('aria-pressed', btn.dataset.mode === modeKey ? 'true' : 'false');
+        const pressed = btn.dataset.mode === 'overview'
+          ? isOverviewView
+          : btn.dataset.mode === modeKey && !isOverviewView;
+        btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
       });
       root.querySelectorAll('.calloutPin').forEach((pin) => {
         pin.setAttribute('data-active', pin.dataset.focus === activePin ? 'true' : 'false');
@@ -5032,6 +5302,23 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     const pointerNdc = new THREE.Vector2();
     const interactiveRoots = [acGroup, washerGroup, fridgeGroup, technicianGroup, washerTech.root, fridgeTech.root];
     let hoveredAppliance = null;
+    let pointerActive = false;
+    let raycastDirty = false;
+
+    function pickHoveredAppliance() {
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(interactiveRoots, true);
+      if (hits.length > 0) {
+        let obj = hits[0].object;
+        while (obj && !obj.userData.appliance) obj = obj.parent;
+        hoveredAppliance = obj?.userData?.appliance || null;
+        wrap.style.cursor = hoveredAppliance ? 'pointer' : 'grab';
+      } else {
+        hoveredAppliance = null;
+        wrap.style.cursor = 'grab';
+      }
+      raycastDirty = false;
+    }
 
     function updatePointerNdc(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -5039,10 +5326,13 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       pointerNormX = pointerNdc.x;
       pointerNormY = pointerNdc.y;
+      pointerActive = true;
+      raycastDirty = true;
     }
 
     listen(wrap, 'pointerdown', (e) => {
       if (e.target !== renderer.domElement) return;
+      updatePointerNdc(e.clientX, e.clientY);
       isDragging = true;
       dragStartX = e.clientX;
       dragBaseYaw = targetYaw;
@@ -5052,14 +5342,18 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       if (isDragging) {
         const dx = (e.clientX - dragStartX) / Math.max(300, wrap.clientWidth);
         targetYaw = THREE.MathUtils.clamp(dragBaseYaw + dx * 1.35, -0.52, 0.52);
+        syncResettableState();
       }
     });
     listen(window, 'pointerup', (e) => {
-      if (isDragging && Math.abs(e.clientX - dragStartX) < 5 && hoveredAppliance) {
-        focusAppliance(hoveredAppliance);
-        if (hoveredAppliance === 'ac') updateEquipmentTray('may-lanh');
-        if (hoveredAppliance === 'washer') updateEquipmentTray('may-giat');
-        if (hoveredAppliance === 'fridge') updateEquipmentTray('tu-lanh');
+      if (isDragging && Math.abs(e.clientX - dragStartX) < 5) {
+        if (raycastDirty) pickHoveredAppliance();
+        if (hoveredAppliance) {
+          focusAppliance(hoveredAppliance);
+          if (hoveredAppliance === 'ac') updateEquipmentTray('may-lanh');
+          if (hoveredAppliance === 'washer') updateEquipmentTray('may-giat');
+          if (hoveredAppliance === 'fridge') updateEquipmentTray('tu-lanh');
+        }
       }
       isDragging = false;
     });
@@ -5075,6 +5369,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       if (e.touches.length === 1) {
         const dx = (e.touches[0].clientX - dragStartX) / Math.max(280, wrap.clientWidth);
         targetYaw = THREE.MathUtils.clamp(dragBaseYaw + dx * 1.2, -0.52, 0.52);
+        syncResettableState();
       }
     }, { passive: true });
 
@@ -5146,6 +5441,16 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         py >= minY && py <= maxY && !overlaps(px, py));
     }
 
+    const pinHalfWidths = new Map();
+    function updatePinMetrics() {
+      for (const { el } of anchors) {
+        if (el.offsetWidth > 0) {
+          pinHalfWidths.set(el, el.offsetWidth * 0.5);
+        }
+      }
+    }
+    updatePinMetrics();
+
     function updateProjectedPins() {
       // Mobile labels live below the canvas so they never cover an appliance,
       // including while the camera rotates or focuses on a service.
@@ -5164,6 +5469,20 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const isDesktopWide = window.innerWidth > 1024;
       const hasRightRail = window.innerWidth > 720;
       const focusedPin = FOCUS_PIN_MAP[activeFocus] || null;
+      const baseMinX = isDesktopWide ? w * 0.45 : 70;
+      const getPinMinX = (el) => {
+        if (!isDesktopWide || heroCopyRightX <= 0) return baseMinX;
+        const halfW = pinHalfWidths.get(el) || 96;
+        return Math.max(baseMinX, heroCopyRightX + halfW + 14);
+      };
+      const getPinMaxX = (el, pinMinX) => {
+        if (!hasRightRail) return w - 108;
+        if (dockLeftX > 0) {
+          const halfW = pinHalfWidths.get(el) || (isDesktopWide ? 96 : 64);
+          return Math.max(pinMinX, dockLeftX - halfW - 14);
+        }
+        return Math.max(pinMinX, w - (isDesktopWide ? 245 : 195));
+      };
       for (const a of anchors) {
         tmpVec.copy(a.localPos);
         stageRoot.localToWorld(tmpVec);
@@ -5175,8 +5494,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         }
         const sx = (tmpVec.x * 0.5 + 0.5) * w;
         const sy = (-tmpVec.y * 0.5 + 0.5) * h;
-        const minX = isDesktopWide ? w * 0.45 : 70;
-        const maxX = hasRightRail ? w - (isDesktopWide ? 245 : 195) : w - 108;
+        const minX = getPinMinX(a.el);
+        const maxX = getPinMaxX(a.el, minX);
         const minY = isDesktopWide ? 78 : 74;
         const maxY = isDesktopWide ? h - 84 : h - 70;
         const offScreen = sx < minX - 24 || sx > w - 42 || sy < 38 || sy > maxY + 32;
@@ -5207,7 +5526,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
         const acTop = parseFloat(acPin.style.top || '0');
         const fridgeTop = parseFloat(fridgePin.style.top || '0');
         const xGap = isDesktopWide ? 185 : 120;
-        const maxPinX = hasRightRail ? w - (isDesktopWide ? 245 : 195) : w - 108;
+        const maxPinX = getPinMaxX(fridgePin, getPinMinX(fridgePin));
         if (Math.abs(fridgeTop - acTop) < 38 && Math.abs(fridgeLeft - acLeft) < xGap) {
           fridgePin.style.top = `${Math.min(h - 70, acTop + (isDesktopWide ? 42 : 40)).toFixed(1)}px`;
           fridgePin.style.left = `${Math.min(maxPinX, acLeft + (isDesktopWide ? 168 : 92)).toFixed(1)}px`;
@@ -5438,19 +5757,9 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       const openAngle = isFridgeRepairMode ? 1.56 : (activeFocus === 'fridge' ? 1.76 : (isInstallMode ? 0.36 : (isRepairMode ? 1.04 : 1.66)));
       fridgeDoorPivot.rotation.y = openAngle + Math.sin(motion * 0.8) * 0.018;
 
-      // Hover Highlight & Raycasting
-      if (!isDragging && frozenTimeParam === null) {
-        raycaster.setFromCamera(pointerNdc, camera);
-        const hits = raycaster.intersectObjects(interactiveRoots, true);
-        if (hits.length > 0) {
-          let obj = hits[0].object;
-          while (obj && !obj.userData.appliance) obj = obj.parent;
-          hoveredAppliance = obj?.userData?.appliance || null;
-          wrap.style.cursor = hoveredAppliance ? 'pointer' : 'grab';
-        } else {
-          hoveredAppliance = null;
-          wrap.style.cursor = 'grab';
-        }
+      // Hover Highlight & Raycasting (only when pointer has moved to avoid SkinnedMesh raycasts on frame 1 / idle)
+      if (!isDragging && frozenTimeParam === null && pointerActive && raycastDirty) {
+        pickHoveredAppliance();
       }
 
       renderer.render(scene, camera);
@@ -5460,6 +5769,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     function handleResize() {
       const w = wrap.clientWidth;
       const h = Math.max(1, wrap.clientHeight);
+      updateDockLayout();
+      updatePinMetrics();
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -5469,6 +5780,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
     }
     resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(wrap);
+    if (stageDock) resizeObserver.observe(stageDock);
+    for (const { el } of anchors) resizeObserver.observe(el);
 
     const clock = new THREE.Clock();
     let isHeroVisible = true;
@@ -5479,17 +5792,23 @@ export async function mountHomeScene(root, { signal, onEquipmentChange }) {
       visObs.observe(wrap);
     }
 
+    // Finish parallel shader compilation for the technician materials before painting frame 1.
+    if (typeof renderer.compileAsync === 'function') {
+      await renderer.compileAsync(scene, camera);
+      signal.throwIfAborted();
+    }
+
     if (frozenTimeParam !== null) {
       const tVal = parseFloat(frozenTimeParam) || 0;
       applySceneState(tVal, 0.016, true);
-      
     } else {
+      // Paint frame 1 before resolving so the poster never swaps out to an unrendered canvas.
+      applySceneState(0, 0.016, true);
       renderer.setAnimationLoop(() => {
         if (document.hidden || !isHeroVisible) { clock.getDelta(); return; }
         const dt = clock.getDelta();
         applySceneState(clock.getElapsedTime(), dt, false);
       });
-      
     }
 
     const api = {

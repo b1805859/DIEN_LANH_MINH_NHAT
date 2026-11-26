@@ -712,10 +712,11 @@
   outline-offset: 3px;
 }
 .floatingSupport {
+  --support-lift: 40px;
   position: fixed;
   z-index: 50;
   right: max(18px, var(--mn-safe-right));
-  bottom: calc(22px + var(--mn-safe-bottom));
+  bottom: calc(22px + var(--mn-safe-bottom) + var(--support-lift, 0px));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -743,10 +744,10 @@
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .launcher {
-  bottom: calc(22px + var(--mn-safe-bottom));
+  bottom: calc(22px + var(--mn-safe-bottom) + var(--support-lift, 0px));
 }
 .zalo {
-  bottom: calc(100px + var(--mn-safe-bottom));
+  bottom: calc(100px + var(--mn-safe-bottom) + var(--support-lift, 0px));
 }
 .zalo:hover,
 .launcher:hover {
@@ -888,27 +889,33 @@
 @media (min-width: 901px) {
   .launcher {
     right: calc(22px + var(--mn-safe-right));
-    bottom: calc(24px + var(--mn-safe-bottom));
+    bottom: calc(24px + var(--mn-safe-bottom) + var(--support-lift, 0px));
   }
   .zalo {
     right: calc(24px + var(--mn-safe-right));
-    bottom: calc(104px + var(--mn-safe-bottom));
+    bottom: calc(104px + var(--mn-safe-bottom) + var(--support-lift, 0px));
   }
 }
 .launcher[data-dragging='true'],
 .zalo[data-dragging='true'] {
   cursor: grabbing;
 }
+@media (max-width: 900px) {
+  :global(.mn-site) .zalo {
+    display: none;
+  }
+}
+
 /* Compact contact controls on phones and short landscape viewports. */
 @media (max-width: 900px), (max-height: 520px) and (orientation: landscape) {
   :global(.mn-site) .launcher {
     right: calc(14px + var(--mn-safe-right));
-    bottom: calc(14px + var(--mn-safe-bottom));
+    bottom: calc(14px + var(--mn-safe-bottom) + var(--support-lift, 0px));
     gap: 8px;
   }
   :global(.mn-site) .zalo {
     right: calc(15px + var(--mn-safe-right));
-    bottom: calc(76px + var(--mn-safe-bottom));
+    bottom: calc(76px + var(--mn-safe-bottom) + var(--support-lift, 0px));
     gap: 8px;
   }
   :global(.mn-site) .pillLabel {

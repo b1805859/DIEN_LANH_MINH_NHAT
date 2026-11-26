@@ -4,7 +4,7 @@
 }
 
 .container {
-  width: min(1220px, calc(100% - 32px));
+  width: min(var(--mn-content-max), calc(100% - var(--mn-content-gutter)));
   margin-inline: auto;
 }
 
@@ -164,7 +164,7 @@
 .heroDesc {
   margin: 0 0 20px;
   max-width: 48ch;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.58;
   color: #0f2542;
@@ -191,12 +191,16 @@
   gap: 9px;
   min-height: 46px;
   padding: 10px 22px;
+  border: 0;
   border-radius: 999px;
   background: linear-gradient(90deg, #ffa513 0%, #fb485e 55%, #b70979 100%);
   color: #ffffff;
+  font-family: inherit;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
+  cursor: pointer;
+  appearance: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
     0 10px 22px -6px rgba(218, 41, 112, 0.45);
@@ -426,7 +430,15 @@
 
 /* ================= SERVICES SECTION ================= */
 .servicesSection {
-  padding-block: 4px 38px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: 52px 68px;
+  background: radial-gradient(
+    ellipse 68% 46% at 50% 0%,
+    #fff0ea 0%,
+    var(--mn-palette-canvas) 65%
+  );
 }
 
 .sectionHeaderCentered {
@@ -456,7 +468,7 @@
 
 .sectionHeaderCentered p {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   color: var(--mn-palette-muted);
 }
@@ -599,101 +611,263 @@
   transform: translateY(-1px);
 }
 
+.servicesSection > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.servicesSection .sectionHeaderCentered {
+  max-width: 660px;
+  margin-bottom: 40px;
+}
+
+.servicesSection .sectionHeaderCentered h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.03em;
+}
+
+.servicesSection .sectionHeaderCentered p {
+  font-size: 15.5px;
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.servicesHeadingAccent {
+  background: var(--mn-palette-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.servicesMore {
+  display: flex;
+  justify-content: center;
+  margin-top: 36px;
+}
+
+.servicesMoreLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 1.5px solid #e4d8e8;
+  background: #ffffff;
+  color: #061c3d;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 4px 12px -6px rgba(6, 28, 61, 0.12);
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.servicesMoreLink:hover,
+.servicesMoreLink:focus-visible {
+  transform: translateY(-1px);
+  border-color: #fb485e;
+  color: var(--mn-palette-link);
+  box-shadow: 0 12px 24px -12px rgba(183, 9, 121, 0.24);
+}
+
+.servicesMoreLink:focus-visible {
+  outline: 2px solid var(--mn-palette-link);
+  outline-offset: 3px;
+}
+
+.servicesSection .sectionHeaderBar {
+  width: 72px;
+  height: 4.5px;
+  margin: 14px auto 16px;
+  background: var(--mn-palette-gradient);
+}
+
 .servicesGrid {
+  --ux-accent: #ff650e;
+  --ux-accent-2: #e50079;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
 }
 
 .serviceCard {
   position: relative;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: stretch;
-  min-height: 150px;
-  border-radius: 17px;
-  border: 1px solid var(--mn-palette-surface);
-  background: linear-gradient(135deg, #ffffff 0%, var(--mn-palette-canvas) 100%);
-  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  border-radius: 22px;
+  border: 1px solid #ebe8f3;
+  background: #ffffff;
   color: #061c3d;
+  text-decoration: none;
   overflow: hidden;
-  box-shadow: 0 10px 24px -12px rgba(8, 48, 92, 0.14);
+  box-shadow: 0 6px 20px -10px rgba(6, 28, 61, 0.08);
   transition:
-    transform 190ms ease,
-    border-color 190ms ease,
-    box-shadow 190ms ease;
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
 .serviceCard:hover,
 .serviceCard:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--mn-palette-peach);
-  box-shadow: 0 18px 34px -14px rgba(218, 41, 112, 0.22);
+  transform: translateY(-4px);
+  border-color: #f4bed1;
+  box-shadow:
+    0 20px 38px -18px rgba(183, 9, 121, 0.24),
+    0 6px 14px -6px rgba(6, 28, 61, 0.08);
+}
+
+.serviceCard:focus-visible {
+  outline: 3px solid var(--mn-palette-link);
+  outline-offset: 3px;
 }
 
 .serviceCardHighlighted {
-  border-color: var(--mn-palette-accent);
-  box-shadow: 0 14px 30px -12px rgba(218, 41, 112, 0.25);
+  transform: translateY(-3px);
+  border-color: #f4bed1;
+  box-shadow:
+    0 20px 38px -18px rgba(183, 9, 121, 0.26),
+    0 6px 14px -6px rgba(6, 28, 61, 0.08);
+}
+
+.serviceCardAccentBar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 3.5px;
+  background: var(--mn-palette-gradient);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.serviceCard:hover .serviceCardAccentBar,
+.serviceCard:focus-visible .serviceCardAccentBar,
+.serviceCardHighlighted .serviceCardAccentBar {
+  transform: scaleX(1);
 }
 
 .serviceMedia {
   position: relative;
-  min-height: 150px;
-  border-radius: 15px;
-  background: var(--mn-palette-soft);
+  width: 100%;
+  aspect-ratio: 16 / 10;
   overflow: hidden;
+  background: var(--mn-palette-soft);
 }
 
 .serviceImg {
   object-fit: cover;
-  transition: transform 280ms ease;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.serviceCard:hover .serviceImg {
-  transform: scale(1.04);
+.serviceCard:hover .serviceImg,
+.serviceCard:focus-visible .serviceImg {
+  transform: scale(1.045);
+}
+
+.serviceIconBadge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #ff650e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px -4px rgba(6, 28, 61, 0.16);
 }
 
 .serviceBody {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 16px 16px 20px 20px;
-  background: transparent;
+  flex: 1;
+  min-width: 0;
+  padding: 20px 22px 18px;
 }
 
 .serviceTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: 19.5px;
   font-weight: 800;
-  line-height: 1.26;
-  letter-spacing: -0.015em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   color: #061c3d;
-  padding-right: 4px;
+}
+
+.serviceDesc {
+  margin: 8px 0 18px;
+  flex: 1;
+  font-size: 14px;
+  line-height: 1.58;
+  color: var(--mn-palette-muted);
+}
+
+.serviceFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #f2eff8;
+}
+
+.serviceDetails {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--mn-palette-link);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: color 180ms ease;
+}
+
+.serviceCard:hover .serviceDetails,
+.serviceCard:focus-visible .serviceDetails,
+.serviceCardHighlighted .serviceDetails {
+  color: var(--mn-palette-accent);
 }
 
 .serviceArrow {
-  position: absolute;
-  right: 14px;
-  bottom: 13px;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--mn-palette-surface);
-  color: var(--mn-palette-link);
-  transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
+  flex: none;
+  transition: transform 200ms ease;
 }
 
 .serviceCard:hover .serviceArrow,
 .serviceCard:focus-visible .serviceArrow {
-  background: var(--mn-palette-accent);
-  color: #ffffff;
-  transform: translateX(2px);
+  transform: translateX(4px);
+}
+
+.serviceMeta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+  .servicesSection .servicesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 
 /* ================= PROCESS BANNER ================= */
@@ -923,14 +1097,14 @@
 
 .aboutPhotoVisual {
   position: relative;
+  width: 100%;
   aspect-ratio: 16 / 9.8;
   filter: drop-shadow(0 16px 28px rgba(7, 36, 74, 0.16));
 }
 
 .aboutPhotoCard {
-  position: relative;
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
   border-radius: 18px;
   overflow: hidden;
   background: var(--mn-palette-soft);
@@ -938,6 +1112,9 @@
 }
 
 .aboutImg {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 38% 18%;
 }
@@ -962,8 +1139,8 @@
 
 .aboutCopy p {
   margin: 12px 0 22px;
-  font-size: 15px;
-  line-height: 1.62;
+  font-size: 16px;
+  line-height: 1.75;
   color: #243d5a;
 }
 
@@ -1207,10 +1384,14 @@
   border-right: 1px solid var(--mn-palette-surface);
 }
 
-.featuredUserIcon {
-  width: 36px;
-  height: 36px;
+.featuredAvatar {
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--mn-palette-surface);
+  background: var(--mn-palette-soft);
 }
 
 .featuredAuthorText {
@@ -1637,9 +1818,12 @@
   border: 1.5px solid var(--mn-palette-coral);
   background: linear-gradient(180deg, #ffa513 0%, #b70979 100%);
   color: #ffffff;
+  font-family: inherit;
   font-size: 17px;
   font-weight: 800;
   text-decoration: none;
+  cursor: pointer;
+  appearance: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     0 12px 26px -8px rgba(218, 41, 112, 0.45);
@@ -1963,15 +2147,11 @@
 
   .servicesGrid {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 16px;
   }
 
-  .serviceCard {
-    min-height: 142px;
-  }
-
-  .serviceMedia {
-    min-height: 142px;
+  .serviceBody {
+    padding: 18px;
   }
 
   .serviceTitle {
@@ -2095,8 +2275,10 @@
   .ctaPhonePreFooter,
   .deviceTile,
   .serviceCard,
+  .serviceCardAccentBar,
   .serviceImg,
-  .serviceArrow {
+  .serviceArrow,
+  .servicesMoreLink {
     transition: none;
     transform: none;
   }
@@ -2167,7 +2349,7 @@
   .mobileReviewService:focus-visible { outline: 2px solid var(--mn-palette-accent); outline-offset: 3px; }
 }
 @media (max-width: 680px) {
-  .heroBand, .mobileProcess, .mobileReviews { font-family: Arial, sans-serif; }
+  .heroBand, .mobileProcess, .mobileReviews { font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .heroBand .mobileHeroIntro > p { color: #102f4b; }
   .mobileProcess .mobileKicker, .mobileReviews .mobileKicker { color: var(--mn-palette-link); }
   .mobileReviewPerson > div > p { color: var(--mn-palette-muted); }
@@ -2178,9 +2360,9 @@
   .mobileReviewService::after { content: ''; position: absolute; inset: -9px 0; }
 }
 @media (max-width: 680px) {
-  /* The approved preview uses system headings and Arial quotation text. */
+  /* Use the shared Vietnamese typeface in the compact mobile sections. */
   .mobileProcess :is(h2, h3, p), .mobileReviews :is(h2, h3, p), .heroBand .mobileHeroIntro > p {
-    font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif;
   }
   .mobileProcess .mobileKicker, .mobileReviews .mobileKicker { line-height: 26px; }
 }
@@ -2190,8 +2372,8 @@
   .aboutMobileCta { padding: 0; background: var(--mn-palette-soft); }
   .aboutMobileCta > .container { width: 100%; }
   .aboutMobileCta .preFooterCard { display: none; }
-  .aboutMobileContact { display: block; padding: 24px 16px; font-family: Arial, sans-serif; }
-  .aboutMobileContact > h2 { margin: 0; color: #102f4b; font-size: 23px; line-height: 1.3; letter-spacing: -.5px; font-weight: 700; font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .aboutMobileContact { display: block; padding: 24px 16px; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
+  .aboutMobileContact > h2 { margin: 0; color: #102f4b; font-size: 23px; line-height: 1.3; letter-spacing: -.5px; font-weight: 700; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .aboutMobileContact > p { margin: 8px 0 16px; color: var(--mn-palette-muted); font-size: 13px; line-height: 1.65; }
   .aboutMobileContact > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
   .aboutMobileContact a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px; border-radius: 11px; background: var(--mn-palette-accent); color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
@@ -2199,7 +2381,7 @@
 }
 @media (max-width: 680px) {
   .aboutMobileCta .aboutMobileContact > h2 { font-size: 23px; line-height: 1.3; font-weight: 700; }
-  .aboutMobileCta .aboutMobileContact > p { color: var(--mn-palette-muted); font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .aboutMobileCta .aboutMobileContact > p { color: var(--mn-palette-muted); font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
 }
 
 .servicesMobileContact { display: none; }
@@ -2207,9 +2389,9 @@
   .servicesMobileCta { padding: 0; background: #fff; }
   .servicesMobileCta > .container { width: 100%; }
   .servicesMobileCta .preFooterCard { display: none; }
-  .servicesMobileContact { display: block; padding: 25px 16px; font-family: Arial, sans-serif; }
-  .servicesMobileCta .servicesMobileContact > h2 { margin: 0 0 8px; color: #102f4b; font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -.4px; font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
-  .servicesMobileCta .servicesMobileContact > p { margin: 0 0 16px; color: var(--mn-palette-muted); font-size: 13px; line-height: 1.6; font-family: -apple-system-body, ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .servicesMobileContact { display: block; padding: 25px 16px; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
+  .servicesMobileCta .servicesMobileContact > h2 { margin: 0 0 8px; color: #102f4b; font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -.4px; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
+  .servicesMobileCta .servicesMobileContact > p { margin: 0 0 16px; color: var(--mn-palette-muted); font-size: 13px; line-height: 1.6; font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
   .servicesMobileContact > div { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
   .servicesMobileContact a { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 10px; border-radius: 11px; background: var(--mn-palette-accent); color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
   .servicesMobileContact a + a { border: 1px solid var(--mn-palette-surface); background: var(--mn-palette-soft); color: var(--mn-palette-link); }
@@ -2218,4 +2400,55 @@
 /* Selected equipment uses the mockup’s plum text on a peach-pink surface. */
 .deviceTile[aria-pressed='true'] .deviceLabel {
   color: #531b3d;
+}
+
+
+/* Keep the equipment chooser inside the first screen on shorter desktop windows. */
+.firstScreen {
+  display: contents;
+}
+
+@media (min-width: 1101px) and (max-height: 850px) {
+  .firstScreen {
+    display: grid;
+    grid-template-rows: minmax(400px, 1fr) auto;
+    /* Shared 71px desktop header plus 12px of bottom clearance. */
+    min-height: clamp(560px, calc(100svh - 83px), 728px);
+  }
+
+  .heroBand {
+    min-height: 0;
+    padding-block: 20px 48px;
+  }
+
+  .heroInner {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .chooserSection {
+    margin-top: -32px;
+    margin-bottom: 0;
+  }
+
+  .chooserCard {
+    gap: 12px;
+    padding: 14px 18px;
+  }
+
+  .deviceTile {
+    min-height: 92px;
+    gap: 6px;
+    padding: 8px 6px;
+  }
+
+  .deviceIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chooserPreviewTray {
+    margin-top: 0;
+    padding-top: 10px;
+  }
 }

@@ -685,7 +685,9 @@ export function HeroAirflow({
     gl.bufferData(gl.ARRAY_BUFFER, quadData, gl.STATIC_DRAW);
 
     // 2. Area-scaled cooling micro-motes (balanced count + Curl LUT = 60fps zero Long Tasks)
-    const MAX_PARTICLES = 320;
+    // A denser field of finer motes keeps the About airflow delicate, including
+    // on phones where the visible room occupies only a small CSS area.
+    const MAX_PARTICLES = limited ? 420 : 560;
     const REFERENCE_AREA = 1280 * 666;
     let particleCount = MAX_PARTICLES;
     let particleSizeScale = 1;
@@ -706,7 +708,7 @@ export function HeroAirflow({
         vBand: 0.03 + h2 * 0.92,
         speed: 0.042 + h3 * 0.038,
         baseAlpha: (finder || mockup) ? 0.72 + h4 * 0.28 : 0.58 + h4 * 0.36,
-        size: (finder || mockup) ? 2.2 + h3 * 2.5 : 2.0 + h3 * 2.5,
+        size: (finder || mockup) ? 1.6 + h3 * 1.6 : 2.0 + h3 * 2.5,
       };
     });
 

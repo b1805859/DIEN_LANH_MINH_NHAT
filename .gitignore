@@ -1,5 +1,5 @@
 node_modules/
-.next/
+.next*/
 dist/
 coverage/
 test-results/
@@ -15,9 +15,7 @@ Dockerfile.local
 Thumbs.db
 .vercel/
 .vercel
-.next-ui*/
-.next-seo-build/
-.next-ice-blue*/
-audit-output/*.log
-audit-output/verification-*.log
+output/
+audit-output/
+*.tsbuildinfo
 .env*

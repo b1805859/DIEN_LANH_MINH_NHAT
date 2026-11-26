@@ -25,7 +25,7 @@ const TERMS_ITEMS = [
 
 export default function TermsPage() {
   return (
-    <main className="mn-reference-page">
+    <main className="mn-reference-page mn-policy-page">
       <PageHero
         title="Điều khoản dịch vụ"
         description="Nguyên tắc làm việc minh bạch từ khâu tiếp nhận yêu cầu, báo giá đến nghiệm thu và bảo hành."

@@ -1,8 +1,7 @@
 import type { NextConfig } from 'next';
+import { PHASE_DEVELOPMENT_SERVER } from 'next/constants';
 
 const nextConfig: NextConfig = {
-  // Keep audit/build artifacts separate from an already-running development server.
-  distDir: process.env.UI_AUDIT_DIST_DIR || '.next',
   poweredByHeader: false,
   devIndicators: false,
   reactStrictMode: true,
@@ -20,7 +19,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
-    qualities: [75, 92],
+    qualities: [75, 82, 92, 95],
     localPatterns: [
       { pathname: '/**', search: '' },
       { pathname: '/images/redesign/**', search: '?v=20261015-realism' },
@@ -34,6 +33,12 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: '/models/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
+        ],
+      },
       {
         source: '/:path*',
         headers: [
@@ -51,4 +56,10 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const configForPhase = (phase: string): NextConfig => ({
+  ...nextConfig,
+  // Production builds must not overwrite the running development server's chunks.
+  distDir: process.env.UI_AUDIT_DIST_DIR || (phase === PHASE_DEVELOPMENT_SERVER ? '.next-dev' : '.next'),
+});
+
+export default configForPhase;

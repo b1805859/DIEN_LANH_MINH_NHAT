@@ -1,5 +1,8 @@
+import { preload } from 'react-dom';
 import { getWebsiteContent } from '@/lib/content/website-content';
+import { HOME_3D_MODEL_URL } from '@/components/home-3d/constants';
 import { HomeMockupTop, HomePreFooterCta } from '@/components/home-mockup/home-mockup';
+import { HomeFaqSpotlight } from '@/components/home-mockup/home-faq-spotlight';
 import { VerifiedServiceArea } from '@/components/redesign/verified-service-area';
 import { buildMetadata } from '@/lib/seo/metadata';
 
@@ -10,7 +13,12 @@ export const metadata = buildMetadata({
   path: '/',
 });
 export default async function HomePage() {
-  const { services } = await getWebsiteContent();
+  preload(HOME_3D_MODEL_URL, {
+    as: 'fetch',
+    crossOrigin: 'anonymous',
+    fetchPriority: 'high',
+  });
+  const { services, faqs } = await getWebsiteContent();
   return (
     <main className="mn-home">
       <HomeMockupTop services={services} />
@@ -19,6 +27,7 @@ export default async function HomePage() {
           <VerifiedServiceArea revealIntro />
         </div>
       </div>
+      <HomeFaqSpotlight faqs={faqs} />
       <HomePreFooterCta />
     </main>
   );

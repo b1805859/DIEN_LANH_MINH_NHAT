@@ -2,7 +2,7 @@ const playing = 'data-u216-playing';
 const keepNav = 'data-u216-keep-nav';
 const reducedMotion = '(prefers-reduced-motion: reduce)';
 
-function playHeroEntrance(site: HTMLElement, keepNavigationVisible = false) {
+function playHeroEntrance(site: HTMLElement, keepNavigationVisible = true) {
   if (window.matchMedia(reducedMotion).matches) return;
   site.toggleAttribute(keepNav, keepNavigationVisible);
   site.setAttribute(playing, '');

@@ -11,17 +11,18 @@ import {
   RotateCcw,
   WashingMachine,
   Wrench,
-  X,
 } from 'lucide-react';
 import {
   AcUnitIcon,
   PlumbingIcon,
-  WaterDispenserIcon,
-  WaterHeaterIcon,
 } from '@/components/home-mockup/appliance-icons';
 import type { HomeScene, SceneFocus, SceneMode } from './scene';
+import { prefetchHome3dModel, prefetchHome3dSceneModule, warmHome3dAssets } from './prefetch';
 import { siteContent } from '@/lib/content/site-content';
 import styles from './home-three-scene.module.css';
+
+// HomeThreeScene is only mounted on the homepage; kick off chunk + GLB fetch in parallel with hydration.
+warmHome3dAssets();
 
 const equipmentFocus: Record<string, SceneFocus> = {
   'may-lanh': 'ac',
@@ -42,15 +43,6 @@ const pins = [
   { focus: 'washer', label: 'Máy giặt', detail: 'Sửa chữa • Vệ sinh', Icon: WashingMachine },
   { focus: 'fridge', label: 'Tủ lạnh', detail: 'Sửa chữa • Nạp gas', Icon: Refrigerator },
 ] as const;
-const otherServices = [
-  { slug: 'sua-dien-nuoc', label: 'Điện nước', Icon: PlumbingIcon },
-  {
-    slug: 'sua-lap-may-nuoc-uong-nong-lanh',
-    label: 'Máy nước uống nóng lạnh',
-    Icon: WaterDispenserIcon,
-  },
-  { slug: 'sua-lap-may-nuoc-nong-lanh-tam', label: 'Máy nước nóng', Icon: WaterHeaterIcon },
-];
 
 const serviceDetails = {
   'sua-may-lanh': { title: 'Sửa chữa máy lạnh', description: 'Không lạnh, chảy nước, máy kêu hoặc báo lỗi.' },
@@ -81,12 +73,10 @@ export function HomeThreeScene({
   const root = useRef<SceneElement>(null);
   const scene = useRef<HomeScene | null>(null);
   const selected = useRef(selection);
-  const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [retry, setRetry] = useState(0);
   const requestedMode = useRef<SceneMode>('overview');
   const [serviceSlug, setServiceSlug] = useState<ServiceSlug>('sua-may-lanh');
-  const [showOtherServices, setShowOtherServices] = useState(false);
   const service = serviceDetails[serviceSlug];
   const handleEquipmentChange = useCallback((id: string) => {
     const defaultServices: Record<string, ServiceSlug> = {
@@ -114,11 +104,15 @@ export function HomeThreeScene({
     const controller = new AbortController();
     const initialSelection = selected.current;
     setState('loading');
-    // Only the homepage loads the renderer and its model. Module loading is deferred until hydration.
-    import('./scene')
+    const modelBufferPromise = prefetchHome3dModel();
+    prefetchHome3dSceneModule()
       .then(({ mountHomeScene }) => {
         if (controller.signal.aborted) return;
-        return mountHomeScene(element, { signal: controller.signal, onEquipmentChange: handleEquipmentChange });
+        return mountHomeScene(element, {
+          signal: controller.signal,
+          onEquipmentChange: handleEquipmentChange,
+          modelBufferPromise,
+        });
       })
       .then((api) => {
         if (!api) return;
@@ -151,7 +145,6 @@ export function HomeThreeScene({
     const slug = modeServices[mode];
     if (slug) setServiceSlug(slug);
     scene.current?.setMode(mode);
-    dialog.current?.close();
   };
 
   const selectOtherService = (slug: ServiceSlug) => {
@@ -161,9 +154,15 @@ export function HomeThreeScene({
   };
 
   return (
-    <div ref={root} className={styles.stage} data-home-three-scene data-state={state}>
+    <div
+      ref={root}
+      className={styles.stage}
+      data-home-three-scene
+      data-state={state}
+      data-scene-resettable="false"
+    >
       {state !== 'ready' && (
-        <Image
+        <Image quality={75}
           src="/images/home-mockup/hero-mockup-v4.jpg"
           alt="Kỹ thuật viên Minh Nhật bảo dưỡng máy lạnh"
           fill
@@ -173,6 +172,18 @@ export function HomeThreeScene({
         />
       )}
       <div id="hero-canvas-wrap" className="heroCanvasWrap" />
+      <button
+        type="button"
+        className="mobileOverviewBtn"
+        aria-pressed={true}
+        aria-label="Về góc nhìn tổng quan ban đầu"
+        style={{ visibility: state === 'ready' ? 'visible' : 'hidden' }}
+        onClick={() => selectMode('overview')}
+      >
+        <Globe size={13} className="mobileOverviewIconDefault" aria-hidden="true" />
+        <RotateCcw size={13} className="mobileOverviewIconReset" aria-hidden="true" />
+        <span>Tổng quan</span>
+      </button>
       {state !== 'ready' && (
         <div className="webglFallback" role="status">
           {state === 'loading' ? (
@@ -240,48 +251,16 @@ export function HomeThreeScene({
         >
           <PlumbingIcon size={13} />Điện nước
         </button>
-        <button
-          type="button"
-          className="stageDockBtn mobileOtherServices"
-          aria-expanded={showOtherServices}
-          aria-controls="mobile-other-services"
-          onClick={() => setShowOtherServices((value) => !value)}
-        >
+        <Link href="/services" className="stageDockBtn mobileOtherServices">
           <Grid2X2 size={13} aria-hidden="true" />Dịch vụ khác
-        </button>
-        <div id="mobile-other-services" className="mobileOtherServiceList" hidden={!showOtherServices}>
-          {otherServices.slice(1).map(({ slug, label, Icon }) => (
-            <button
-              key={slug}
-              type="button"
-              className="stageDockBtn"
-              aria-pressed={serviceSlug === slug}
-              onClick={() => selectOtherService(slug as ServiceSlug)}
-            >
-              <Icon size={13} />{label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="stageDockBtn stageDockReset"
-          disabled={state !== 'ready'}
-          onClick={() => {
-            selectMode('overview');
-            onEquipmentChange('may-lanh');
-          }}
-        >
-          <RotateCcw size={13} aria-hidden="true" />
-          Mặc định
-        </button>
-        <button
-          type="button"
+        </Link>
+        <Link
+          href="/services"
           className="stageDockBtn stageDockBtnAll"
-          onClick={() => dialog.current?.showModal()}
         >
           <Grid2X2 size={13} aria-hidden="true" />
           Xem tất cả
-        </button>
+        </Link>
       </div>
       <div className="mobileServiceSummary" aria-live="polite">
         <p className="mobileServiceEyebrow">Dịch vụ đang chọn</p>
@@ -298,46 +277,6 @@ export function HomeThreeScene({
       <a className="mobileFallbackPhone" href={siteContent.phoneHref} hidden={state !== 'error'}>
         Gọi {siteContent.phoneDisplay}
       </a>
-      <dialog
-        ref={dialog}
-        className="allServicesModal"
-        aria-labelledby="home-scene-services-heading"
-        onClick={(event) => {
-          if (event.target === event.currentTarget) dialog.current?.close();
-        }}
-      >
-        <div className="allServicesHead">
-          <h3 id="home-scene-services-heading">Dịch vụ điện lạnh Minh Nhật</h3>
-          <button
-            className="allServicesClose"
-            type="button"
-            aria-label="Đóng danh sách dịch vụ"
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="allServicesGrid">
-          {modes.slice(1).map(({ mode, label, Icon }) => (
-            <button
-              key={mode}
-              type="button"
-              className="allServiceItem"
-              disabled={state !== 'ready'}
-              onClick={() => selectMode(mode)}
-            >
-              <Icon size={20} aria-hidden="true" />
-              <strong>{label}</strong>
-            </button>
-          ))}
-          {otherServices.map(({ slug, label, Icon }) => (
-            <Link key={slug} href={`/services/${slug}`} className="allServiceItem">
-              <Icon size={20} aria-hidden="true" />
-              <strong>{label}</strong>
-            </Link>
-          ))}
-        </div>
-      </dialog>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
 import Link from 'next/link';
-import { contentImageSizes } from '@/lib/image-sizes';
+import { contentImageSizes, getHeroImagePresentation, thirdContentImageSizes } from '@/lib/image-sizes';
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import {
   AirVent,
@@ -78,9 +79,9 @@ export function Actions({ booking = false }: { booking?: boolean }) {
         rel="noreferrer"
         className="mn-button mn-button-secondary"
       >
-        <Image loading="eager" src="/icons/zalo.svg" width={32} height={32} alt="Zalo" />
+        <Image quality={95} loading="eager" src="/icons/zalo.svg" width={32} height={32} alt="Zalo" />
         <span>
-          Chat Zalo<small>tư vấn nhanh</small>
+          Nhắn Zalo<small>Gửi ảnh tình trạng máy</small>
         </span>
       </a>
     </div>
@@ -140,16 +141,18 @@ export function PageHero({
   showAtmosphere?: boolean;
   imagePreview?: boolean;
 }) {
+  const presentation = getHeroImagePresentation(image);
   return (
-    <section className={`mn-container mn-page-hero ${className}`} data-u216-hero data-inset-image={insetImage || undefined}>
+    <section className={`mn-container mn-page-hero ${className}`} data-u216-hero data-inset-image={insetImage || undefined}
+      style={{ '--mn-hero-photo-width': `${presentation.maxWidth}px`, '--mn-hero-photo-height': `${presentation.maxHeight}px` } as CSSProperties}>
       <Image
         src={image}
         data-u216="backdrop"
         fill
         priority
         loading="eager"
-        quality={92}
-        sizes={contentImageSizes}
+        quality={95}
+        sizes={presentation.sizes}
         alt={imageAlt}
         style={imagePosition ? { objectPosition: imagePosition } : undefined}
       />
@@ -208,8 +211,9 @@ export function ServiceCard({
         <Image
           loading="lazy"
           src={service.imagery.src}
+          quality={95}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (min-width: 1920px) 360px, 25vw"
+          sizes={thirdContentImageSizes}
           alt={service.imagery.alt}
           style={{ objectPosition: service.imagery.cardPosition }}
         />
@@ -300,7 +304,7 @@ export function Reasons() {
 export function SupportBanner() {
   return (
     <section className="mn-support" data-reveal="">
-      <Image loading="lazy"
+      <Image quality={95} loading="lazy"
         src={siteContent.images.support}
         fill
         sizes={contentImageSizes}

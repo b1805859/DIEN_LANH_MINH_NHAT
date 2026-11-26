@@ -9,7 +9,7 @@ export { VerifiedServiceArea as ServiceArea } from './verified-service-area';
 
 export function ContactMap() {
   return (
-    <section className="mn-contact-map" aria-label="Bản đồ Điện Lạnh Minh Nhật">
+    <section className="mn-contact-map" aria-label="Bản đồ Điện Lạnh Minh Nhật" data-scroll-reveal-group>
       <div className="mn-contact-map-art">
         <iframe
           src={integrationSettings.googleMapsEmbedUrl}

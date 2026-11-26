@@ -11,7 +11,7 @@ export const BUSINESS = {
   zaloUrl: 'https://zalo.me/0939370109',
   googleMapsUrl: 'https://maps.app.goo.gl/bxgjSHcq7YArXPxH6',
   googleMapsEmbedUrl:
-    'https://maps.google.com/maps?ll=9.9650142,105.7455554&z=18&hl=vi&output=embed',
+    'https://maps.google.com/maps?cid=17203406110081857866&hl=vi&z=17&output=embed',
 };
 
 export const PRIORITY_DISTRICTS = [

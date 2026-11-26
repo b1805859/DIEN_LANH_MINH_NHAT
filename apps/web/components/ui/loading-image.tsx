@@ -1,7 +1,7 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { useState, type CSSProperties, type SyntheticEvent } from 'react';
+import { useCallback, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { cn } from '@/lib/utils';
 
 type LoadingImageProps = ImageProps & {
@@ -16,6 +16,7 @@ export function LoadingImage({
   onLoad,
   onError,
   priority,
+  quality = 95,
   reveal = 'fade',
   showLoader = true,
   src,
@@ -26,8 +27,16 @@ export function LoadingImage({
   style,
   ...props
 }: LoadingImageProps) {
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [status, setStatus] = useState({ source: src, loaded: false, failed: false });
+  const loaded = status.source === src && status.loaded;
+  const failed = status.source === src && status.failed;
+  // Cached images may complete before hydration attaches the load listener.
+  const imageRef = useCallback((node: HTMLImageElement | null) => {
+    if (node?.complete && node.naturalWidth > 0) {
+      setStatus(current => current.source === src && current.loaded && !current.failed
+        ? current : { source: src, loaded: true, failed: false });
+    }
+  }, [src]);
   const srcValue = typeof src === 'string' ? src : '';
   const isSvg = srcValue.endsWith('.svg');
   const effectiveReveal = isSvg ? 'none' : reveal;
@@ -40,14 +49,14 @@ export function LoadingImage({
   const imageClassName = cn(
     className,
     effectiveReveal !== 'none' && 'transition-opacity duration-200 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-    effectiveReveal === 'fade' && (loaded && !failed ? 'opacity-100 blur-0' : 'opacity-0 blur-sm'),
+    effectiveReveal === 'fade' && (loaded && !failed ? 'opacity-100' : 'opacity-0'),
     effectiveReveal === 'filter' && (loaded || failed ? 'blur-0' : 'blur-sm'),
   );
   const loader = (
     <span
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 z-10 grid place-items-center overflow-hidden bg-slate-100/80 transition-opacity duration-500',
+        'pointer-events-none absolute inset-0 z-10 grid place-items-center overflow-hidden bg-slate-100/80 transition-opacity duration-200',
         loaded || failed || !shouldShowLoader ? 'opacity-0' : 'opacity-100',
       )}
     >
@@ -57,13 +66,12 @@ export function LoadingImage({
   );
 
   const handleLoad = (event: SyntheticEvent<HTMLImageElement>) => {
-    setLoaded(true);
+    setStatus({ source: src, loaded: true, failed: false });
     onLoad?.(event);
   };
 
   const handleError = (event: SyntheticEvent<HTMLImageElement>) => {
-    setFailed(true);
-    setLoaded(true);
+    setStatus({ source: src, loaded: true, failed: true });
     onError?.(event);
   };
 
@@ -86,6 +94,7 @@ export function LoadingImage({
   const image = useNativeImage ? (
     // eslint-disable-next-line @next/next/no-img-element -- CMS/admin URLs can fall outside Next image optimization.
     <img
+      ref={imageRef}
       alt={alt}
       className={cn(imageClassName, fill && 'absolute inset-0 h-full w-full')}
       height={typeof height === 'number' ? height : undefined}
@@ -100,6 +109,7 @@ export function LoadingImage({
   ) : (
     <Image
       {...props}
+      ref={imageRef}
       alt={alt}
       className={imageClassName}
       fill={fill}
@@ -108,6 +118,7 @@ export function LoadingImage({
       onError={handleError}
       onLoad={handleLoad}
       priority={priority}
+      quality={quality}
       sizes={sizes}
       src={src}
       style={style}

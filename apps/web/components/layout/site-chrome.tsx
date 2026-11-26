@@ -3,13 +3,13 @@
 import { ReactNode, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { FloatingActions } from '@/components/conversion/floating-actions';
+import { ConsultationModalProvider } from '@/components/forms/consultation-modal';
 import { HomeFooter } from '@/components/layout/home-footer';
 import { HomePreFooterCta } from '@/components/home-mockup/home-mockup';
 import { ScrollProgressBar } from '@/components/ui/scroll-progress-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import type { WebsiteService } from '@/lib/content/website-content';
 import { useSiteMotion } from './use-site-motion';
-import { useHomeMotion, useInnerPageMotion } from './use-home-motion';
 import { PageViewTracker } from '@/components/seo/page-view-tracker';
 import { isServicePage } from '@/lib/service-pages';
 import homeStyles from '@/components/home-ice-blue/home.module.css';
@@ -20,8 +20,6 @@ export function SiteChrome({ children, services }: { children: ReactNode; servic
   const pathname = usePathname();
   const site = useRef<HTMLDivElement>(null);
   useSiteMotion(site, pathname, !pathname.startsWith('/admin'));
-  useHomeMotion(site, pathname);
-  useInnerPageMotion(site, pathname);
 
   useLayoutEffect(() => {
     const root = site.current;
@@ -47,13 +45,15 @@ export function SiteChrome({ children, services }: { children: ReactNode; servic
       <a className="mn-skip-link" href="#mn-main-content">Bỏ qua menu, đến nội dung</a>
       <ScrollProgressBar />
       <PageViewTracker />
-      <SiteHeader services={services} />
-      <div className={pathname === '/' ? 'flex-1' : 'flex-1 mn-home-reuse'} id="mn-main-content" tabIndex={-1}>{children}</div>
-      {pathname !== '/' && pathname !== '/contact' && pathname !== '/booking' && <HomePreFooterCta mobileAbout={pathname === '/about'} mobileServices={pathname === '/services'} />}
-      <HomeFooter services={services} compactMobile={pathname === '/services'} />
-      <div className="mn-floating">
-        <FloatingActions />
-      </div>
+      <ConsultationModalProvider>
+        <SiteHeader services={services} />
+        <div className={pathname === '/' ? 'flex-1' : 'flex-1 mn-home-reuse'} id="mn-main-content" tabIndex={-1}>{children}</div>
+        {pathname !== '/' && pathname !== '/contact' && pathname !== '/booking' && <HomePreFooterCta mobileAbout={pathname === '/about'} mobileServices={pathname === '/services'} />}
+        <HomeFooter services={services} />
+        <div className="mn-floating">
+          <FloatingActions />
+        </div>
+      </ConsultationModalProvider>
     </div>
   );
 }
