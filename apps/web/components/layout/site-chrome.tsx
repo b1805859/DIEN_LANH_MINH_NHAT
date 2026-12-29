@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { FloatingActions } from '@/components/conversion/floating-actions';
 import { ConsultationModalProvider } from '@/components/forms/consultation-modal';
 import { HomeFooter } from '@/components/layout/home-footer';
-import { HomePreFooterCta } from '@/components/home-mockup/home-mockup';
+import { HomePreFooterCta } from '@/components/home-mockup/home-pre-footer-cta';
 import { ScrollProgressBar } from '@/components/ui/scroll-progress-bar';
 import { SiteHeader } from '@/components/layout/site-header';
 import type { WebsiteService } from '@/lib/content/website-content';
@@ -43,12 +43,12 @@ export function SiteChrome({ children, services }: { children: ReactNode; servic
       ref={site}
     >
       <a className="mn-skip-link" href="#mn-main-content">Bỏ qua menu, đến nội dung</a>
-      <ScrollProgressBar />
+      <ScrollProgressBar key={pathname} />
       <PageViewTracker />
       <ConsultationModalProvider>
         <SiteHeader services={services} />
         <div className={pathname === '/' ? 'flex-1' : 'flex-1 mn-home-reuse'} id="mn-main-content" tabIndex={-1}>{children}</div>
-        {pathname !== '/' && pathname !== '/contact' && pathname !== '/booking' && <HomePreFooterCta mobileAbout={pathname === '/about'} mobileServices={pathname === '/services'} />}
+        {pathname !== '/' && pathname !== '/contact' && <HomePreFooterCta key={pathname} mobileServices={pathname === '/services'} />}
         <HomeFooter services={services} />
         <div className="mn-floating">
           <FloatingActions />

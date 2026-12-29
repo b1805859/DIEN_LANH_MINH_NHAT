@@ -477,12 +477,12 @@ export const STATIC_FAQS: KnowledgeFaq[] = [
   {
     question: 'Minh Nhật phục vụ khu vực nào tại Cần Thơ?',
     answer:
-      'Minh Nhật phục vụ tận nơi tại Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và sắp xếp lịch hẹn theo tuyến cho Thốt Nốt, Phong Điền, Thới Lai, Cờ Đỏ, Vĩnh Thạnh.',
+      'Minh Nhật phục vụ tận nơi tại Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và hỗ trợ tư vấn, sắp xếp tuyến cho Thốt Nốt, Phong Điền, Thới Lai, Cờ Đỏ, Vĩnh Thạnh.',
   },
   {
     question: 'Giờ làm việc và thứ 7, Chủ nhật có làm không?',
     answer:
-      'Điện Lạnh Minh Nhật tiếp nhận từ 7:30 đến 20:00, tất cả các ngày Thứ 2 đến Chủ nhật. Bạn có thể gọi 0939 370 109, nhắn Zalo hoặc để lại thông tin ngay trong khung chat để sắp xếp lịch.',
+      'Điện Lạnh Minh Nhật tiếp nhận từ 7:30 đến 20:00, tất cả các ngày Thứ 2 đến Chủ nhật. Bạn có thể gọi 0939 370 109, nhắn Zalo hoặc để lại thông tin ngay trong khung chat để nhận tư vấn.',
   },
   {
     question: 'Chính sách bảo hành sau sửa chữa như thế nào?',
@@ -689,7 +689,7 @@ export const ERROR_CODE_ENTRIES: ErrorCodeEntry[] = [
     device: 'ac',
     brands: ['Panasonic'],
     meaning: 'Dàn nóng quá nhiệt (thường do dàn nóng quá bẩn, tản nhiệt bí hoặc quạt dàn nóng yếu).',
-    safeCheck: 'Tắt máy cho nguội; kiểm tra xem dàn nóng có bị che kín lối thoát gió không và hẹn kiểm tra/vệ sinh.',
+    safeCheck: 'Tắt máy cho nguội; kiểm tra xem dàn nóng có bị che kín lối thoát gió không và liên hệ tư vấn kiểm tra/vệ sinh.',
   },
   {
     code: 'F97',

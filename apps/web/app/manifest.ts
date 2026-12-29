@@ -2,13 +2,13 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Điện Lạnh Minh Nhật - Quản Trị Hệ Thống',
-    short_name: 'Minh Nhật Admin',
-    description: 'Hệ thống quản trị và điều phối dịch vụ Điện Lạnh Minh Nhật cho iPhone và thiết bị di động.',
-    start_url: '/admin/login',
+    name: 'Điện Lạnh Minh Nhật – Dịch vụ điện lạnh tại Cần Thơ',
+    short_name: 'Minh Nhật',
+    description: 'Sửa chữa, vệ sinh, lắp đặt máy lạnh, máy giặt, tủ lạnh và điện nước tận nơi tại Cần Thơ.',
+    start_url: '/',
     display: 'standalone',
-    background_color: '#0b1727',
-    theme_color: '#0874df',
+    background_color: '#F2F7FF',
+    theme_color: '#F2F7FF',
     orientation: 'portrait',
     icons: [
       {

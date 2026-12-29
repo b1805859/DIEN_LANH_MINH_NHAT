@@ -5,14 +5,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowRight,
   BookOpen,
-  CalendarClock,
-  CheckCircle2,
-  Clock3,
   FolderTree,
+  Headset,
   HelpCircle,
   History,
   RefreshCw,
-  Sparkles,
   TrendingUp,
   Wrench,
 } from 'lucide-react';
@@ -23,12 +20,12 @@ import { Button } from '@/components/ui/button';
 import { AUTH_TOKEN_CHANGE_EVENT, getStoredAccessToken } from '@/lib/auth/tokens';
 import { apiClient } from '@/lib/api/client';
 
-type BookingOverview = {
-  todayActive: number;
-  upcoming7DaysActive: number;
-  pendingActive: number;
-  nextBookingDate: string | null;
-  nextBookingCount: number;
+type ConsultationOverview = {
+  todayCount: number;
+  last7DaysCount: number;
+  pendingCount: number;
+  contactedCount: number;
+  latestCreatedAt: string | null;
 };
 
 type DashboardData = {
@@ -36,9 +33,9 @@ type DashboardData = {
   categories?: number;
   faqs?: number;
   blog?: number;
-  bookings?: number;
-  bookingOverview?: BookingOverview;
-  [key: string]: number | BookingOverview | undefined;
+  consultations?: number;
+  consultationOverview?: ConsultationOverview;
+  [key: string]: number | ConsultationOverview | undefined;
 };
 
 const resources = [
@@ -48,15 +45,15 @@ const resources = [
     label: 'Dịch vụ kỹ thuật',
     desc: 'Quản lý bảng dịch vụ máy lạnh, máy giặt, tủ lạnh & điện nước',
     icon: Wrench,
-    accent: 'from-cyan-400 to-sky-500',
+    accent: 'from-[#00C2FF] to-[#0084FF]',
   },
   {
-    key: 'bookings',
-    mobileLabel: 'Lịch hẹn',
-    label: 'Lịch hẹn khách hàng',
-    desc: 'Điều phối thợ đến tận nhà và cập nhật trạng thái xử lý',
-    icon: CalendarClock,
-    accent: 'from-sky-400 to-blue-600',
+    key: 'consultations',
+    mobileLabel: 'Tư vấn',
+    label: 'Yêu cầu tư vấn',
+    desc: 'Tiếp nhận thông tin khách hàng từ website và đánh dấu đã liên hệ',
+    icon: Headset,
+    accent: 'from-[#0084FF] to-[#16357A]',
   },
   {
     key: 'blog',
@@ -64,7 +61,7 @@ const resources = [
     label: 'Bài viết & Cẩm nang',
     desc: 'Chia sẻ mẹo tiết kiệm điện, vệ sinh máy và nhận biết lỗi',
     icon: BookOpen,
-    accent: 'from-teal-400 to-cyan-600',
+    accent: 'from-[#0084FF] to-[#0084FF]',
   },
   {
     key: 'categories',
@@ -72,7 +69,7 @@ const resources = [
     label: 'Danh mục chuyên môn',
     desc: 'Phân nhóm nội dung bài viết và nhóm thiết bị điện lạnh',
     icon: FolderTree,
-    accent: 'from-indigo-400 to-sky-500',
+    accent: 'from-[#00C2FF] to-[#0084FF]',
   },
   {
     key: 'faqs',
@@ -80,7 +77,7 @@ const resources = [
     label: 'Hỏi đáp (FAQ)',
     desc: 'Giải đáp các câu hỏi thường gặp về bảo hành và báo giá',
     icon: HelpCircle,
-    accent: 'from-cyan-500 to-teal-500',
+    accent: 'from-[#00C2FF] to-[#0084FF]',
   },
   {
     key: 'history',
@@ -88,7 +85,7 @@ const resources = [
     label: 'Nhật ký hệ thống',
     desc: 'Theo dõi lịch sử chỉnh sửa dữ liệu và hoàn tác phiên bản',
     icon: History,
-    accent: 'from-blue-500 to-indigo-600',
+    accent: 'from-[#0084FF] to-[#16357A]',
   },
 ];
 
@@ -98,18 +95,18 @@ function getNumberValue(data: DashboardData | undefined, key: string) {
   return typeof value === 'number' ? value : 0;
 }
 
-function formatDateKey(dateKey: string | null | undefined) {
-  if (!dateKey) {
-    return 'Chưa có lịch sắp tới';
+function formatLatestTime(iso: string | null | undefined) {
+  if (!iso) {
+    return 'Chưa có yêu cầu nào';
   }
 
   return new Intl.DateTimeFormat('vi-VN', {
-    weekday: 'long',
     day: '2-digit',
     month: '2-digit',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${dateKey}T00:00:00.000Z`));
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Ho_Chi_Minh',
+  }).format(new Date(iso));
 }
 
 function AdminDashboardPageContent() {
@@ -138,7 +135,7 @@ function AdminDashboardPageContent() {
     void refetch();
     void queryClient.invalidateQueries({ queryKey: ['admin-trends'] });
   };
-  const bookingOverview = data?.bookingOverview;
+  const consultationOverview = data?.consultationOverview;
 
   return (
     <main className="mn-admin-dashboard w-full px-4 py-6 sm:px-6 lg:px-6 lg:py-6">
@@ -166,45 +163,25 @@ function AdminDashboardPageContent() {
       </div>
       {/* Aurora Command Hero Banner */}
       <section className="mn-admin-hero-banner relative overflow-hidden rounded-3xl p-6 text-white shadow-xl sm:p-8">
-        <div className="mn-admin-hero-aurora" aria-hidden="true" />
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-cyan-300/35 bg-cyan-300/15 px-3.5 py-1 text-xs font-extrabold tracking-wider text-cyan-100 uppercase backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-              Điện Lạnh Minh Nhật • Quản trị
-            </span>
             <h1 className="mt-3 text-2xl font-black tracking-tight text-white sm:text-4xl">
               Tổng quan vận hành
             </h1>
-            <p className="mt-2.5 text-sm font-medium leading-6 text-cyan-50/85 sm:text-base">
-              Quản lý đồng bộ lịch hẹn sửa chữa tận nơi tại Cần Thơ, danh mục dịch vụ kỹ thuật và
-              nội dung cẩm nang khách hàng trong cùng một không gian làm việc.
+            <p className="mt-2.5 text-sm font-medium leading-6 text-[#E0F4FF]/85 sm:text-base">
+              Quản lý đồng bộ yêu cầu tư vấn khách hàng tại Cần Thơ, danh mục dịch vụ kỹ thuật và
+              nội dung cẩm nang trong cùng một không gian làm việc.
             </p>
-            <div className="mt-4 flex flex-wrap gap-2.5 text-xs font-bold text-cyan-100">
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-                <CheckCircle2 className="h-3.5 w-3.5 text-cyan-300" />8 Khu vực Cần Thơ đang mở
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 backdrop-blur-sm">
-                <Clock3 className="h-3.5 w-3.5 text-cyan-300" />
-                Phản hồi kỹ thuật 30 phút
-              </span>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href="/admin/bookings"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-300 to-sky-400 px-5 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/30 transition hover:-translate-y-0.5 hover:brightness-105"
+              href="/admin/consultations"
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-[#FF7A00] px-5 text-sm font-black text-white shadow-lg shadow-[#FF7A00]/30 transition hover:-translate-y-0.5 hover:brightness-105 hover:bg-[#E56D00]"
             >
-              <CalendarClock className="h-4 w-4" />
-              Điều phối lịch hẹn
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/admin/bookings#yeu-cau-tu-van"
-              className="inline-flex min-h-11 items-center rounded-xl border border-white/25 bg-white/10 px-4 text-sm font-black text-white hover:bg-white/20"
-            >
+              <Headset className="h-4 w-4" />
               Yêu cầu tư vấn
+              <ArrowRight className="h-4 w-4" />
             </Link>
             <Button
               type="button"
@@ -238,75 +215,76 @@ function AdminDashboardPageContent() {
 
       {token ? (
         <section className="mn-admin-booking-overview mn-admin-glass-panel mt-6 overflow-hidden rounded-3xl p-5 sm:p-6">
-          <div className="mn-admin-overview-heading flex flex-col gap-3 border-b border-cyan-900/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mn-admin-overview-heading flex flex-col gap-3 border-b border-[#16357A]/10 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3.5">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-sky-600 text-white shadow-lg shadow-cyan-500/25">
-                <CalendarClock className="h-6 w-6" />
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00C2FF] to-[#0084FF] text-white shadow-lg shadow-[#00C2FF]/25">
+                <Headset className="h-6 w-6" />
               </span>
               <div>
-                <p className="text-xs font-black tracking-wider text-sky-600 uppercase">
-                  Trạng thái điều phối thời gian thực
+                <p className="text-xs font-black tracking-wider text-[#0066CC] uppercase">
+                  Trạng thái tiếp nhận thời gian thực
                 </p>
-                <h2 className="text-lg font-black text-slate-900 sm:text-xl">
-                  Tóm tắt lịch hẹn hôm nay & 7 ngày tới
+                <h2 className="text-lg font-black text-[#16357A] sm:text-xl">
+                  Tóm tắt yêu cầu tư vấn khách hàng
                 </h2>
               </div>
             </div>
             <Link
-              href="/admin/bookings"
-              className="inline-flex h-10 items-center gap-2 self-start rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 text-xs font-black text-sky-800 transition hover:bg-cyan-500/20 sm:self-auto"
+              href="/admin/consultations"
+              className="inline-flex h-10 items-center gap-2 self-start rounded-xl border border-[#00C2FF]/30 bg-[#00C2FF]/10 px-4 text-xs font-black text-[#16357A] transition hover:bg-[#00C2FF]/20 sm:self-auto"
             >
-              Mở lịch điều phối chi tiết
+              Xem danh sách tư vấn
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
           <div className="mn-admin-kpi-grid mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <DashboardMetric
-              label="Lịch hẹn hôm nay"
-              mobileLabel="Hôm nay"
-              value={bookingOverview?.todayActive ?? 0}
-              helper="Đang hoạt động trong ngày"
-              tone="cyan"
-            />
-            <DashboardMetric
-              label="7 ngày tiếp theo"
-              mobileLabel="7 ngày tới"
-              value={bookingOverview?.upcoming7DaysActive ?? 0}
-              helper="Lịch hẹn đã lên kế hoạch"
-              tone="sky"
-            />
-            <DashboardMetric
-              label="Đang chờ xác nhận"
-              mobileLabel="Chờ xác nhận"
-              value={bookingOverview?.pendingActive ?? 0}
-              helper="Cần gọi xác nhận với khách"
+              label="Chờ gọi lại"
+              mobileLabel="Chờ gọi"
+              value={consultationOverview?.pendingCount ?? 0}
+              helper="Cần liên hệ tư vấn với khách"
               tone="amber"
             />
             <DashboardMetric
-              label="Ngày gần nhất có lịch"
-              mobileLabel="Lịch gần nhất"
-              mobileValue={
-                bookingOverview?.nextBookingDate ? bookingOverview.nextBookingCount : '—'
+              label="Yêu cầu hôm nay"
+              mobileLabel="Hôm nay"
+              value={consultationOverview?.todayCount ?? 0}
+              helper="Gửi mới trong ngày"
+              tone="cyan"
+            />
+            <DashboardMetric
+              label="7 ngày gần đây"
+              mobileLabel="7 ngày qua"
+              value={consultationOverview?.last7DaysCount ?? 0}
+              helper="Tổng lượt gửi tư vấn"
+              tone="sky"
+            />
+            <DashboardMetric
+              label="Đã liên hệ"
+              mobileLabel="Đã liên hệ"
+              value={consultationOverview?.contactedCount ?? 0}
+              helper={
+                consultationOverview?.latestCreatedAt
+                  ? `Mới nhất: ${formatLatestTime(consultationOverview.latestCreatedAt)}`
+                  : 'Chưa có yêu cầu nào'
               }
-              value={bookingOverview?.nextBookingCount ?? 0}
-              helper={formatDateKey(bookingOverview?.nextBookingDate)}
               tone="emerald"
             />
           </div>
         </section>
       ) : null}
 
-      {bookingOverview && !isError && (
+      {consultationOverview && !isError && (
         <div className="mn-admin-mobile-schedule-summary">
-          <CalendarClock size={22} aria-hidden="true" />
+          <Headset size={22} aria-hidden="true" />
           <span>
-            {bookingOverview.todayActive
-              ? `${bookingOverview.todayActive} lịch hẹn trong ngày`
-              : 'Hôm nay chưa có lịch hẹn'}
+            {consultationOverview.pendingCount
+              ? `${consultationOverview.pendingCount} yêu cầu tư vấn chờ gọi lại`
+              : 'Không có yêu cầu tư vấn đang chờ'}
           </span>
-          <Link href="/admin/bookings">
-            Xem lịch <ArrowRight size={16} aria-hidden="true" />
+          <Link href="/admin/consultations">
+            Xem yêu cầu <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </div>
       )}
@@ -314,10 +292,10 @@ function AdminDashboardPageContent() {
       {/* Bento Grid for Content & Operations */}
       <div className="mn-admin-resources mt-6">
         <div className="mb-3 flex items-center justify-between px-1">
-          <h2 className="text-base font-black tracking-tight text-slate-900 uppercase">
+          <h2 className="text-base font-black tracking-tight text-[#16357A] uppercase">
             Phân hệ quản trị dữ liệu
           </h2>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0066CC]">
             <TrendingUp className="h-3.5 w-3.5" />
             Truy cập nhanh 1 chạm
           </span>
@@ -335,27 +313,27 @@ function AdminDashboardPageContent() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <span
-                    className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${resource.accent} text-white shadow-md shadow-cyan-500/20`}
+                    className={`inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${resource.accent} text-white shadow-md shadow-[#00C2FF]/20`}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200/80 bg-white/80 text-slate-400 transition group-hover:translate-x-0.5 group-hover:border-cyan-400 group-hover:bg-cyan-50 group-hover:text-sky-600">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DCE8F8]/80 bg-white/80 text-[#475569] transition group-hover:translate-x-0.5 group-hover:border-[#00C2FF] group-hover:bg-[#E0F4FF] group-hover:text-[#0084FF]">
                     <ArrowRight className="h-4 w-4" />
                   </span>
                 </div>
 
                 <div className="mt-4">
-                  <span className="block text-xs font-black tracking-wider text-sky-700 uppercase">
+                  <span className="block text-xs font-black tracking-wider text-[#0066CC] uppercase">
                     <span className="mn-admin-desktop-only">{resource.label}</span>
                     <span className="mn-admin-mobile-only">{resource.mobileLabel}</span>
                   </span>
                   <div className="mt-1 flex items-baseline gap-2">
-                    <span className="text-3xl font-black tracking-tight text-slate-950">
+                    <span className="text-3xl font-black tracking-tight text-[#16357A]">
                       {isLoading ? '...' : getNumberValue(data, resource.key)}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">bản ghi</span>
+                    <span className="text-xs font-bold text-[#475569]">bản ghi</span>
                   </div>
-                  <p className="mt-2 text-xs font-semibold leading-5 text-slate-600">
+                  <p className="mt-2 text-xs font-semibold leading-5 text-[#475569]">
                     {resource.desc}
                   </p>
                 </div>
@@ -395,17 +373,17 @@ function DashboardMetric({
   tone: 'cyan' | 'sky' | 'amber' | 'emerald';
 }) {
   const toneClasses = {
-    cyan: 'border-cyan-400/35 bg-gradient-to-br from-cyan-50/90 via-white/95 to-sky-50/80 text-sky-950',
-    sky: 'border-sky-400/35 bg-gradient-to-br from-sky-50/90 via-white/95 to-indigo-50/70 text-sky-950',
+    cyan: 'border-[#00C2FF]/35 bg-gradient-to-br from-[#E0F4FF]/90 via-white/95 to-[#F2F7FF]/80 text-[#16357A]',
+    sky: 'border-[#0084FF]/35 bg-gradient-to-br from-[#F2F7FF]/90 via-white/95 to-[#F2F7FF]/70 text-[#16357A]',
     amber:
       'border-amber-300/50 bg-gradient-to-br from-amber-50/90 via-white/95 to-orange-50/70 text-amber-950',
     emerald:
-      'border-emerald-300/50 bg-gradient-to-br from-emerald-50/90 via-white/95 to-teal-50/70 text-emerald-950',
+      'border-emerald-300/50 bg-gradient-to-br from-emerald-50/90 via-white/95 to-[#F2F7FF]/70 text-emerald-950',
   };
 
   const badgeColors = {
-    cyan: 'bg-cyan-500',
-    sky: 'bg-sky-500',
+    cyan: 'bg-[#00C2FF]',
+    sky: 'bg-[#0084FF]',
     amber: 'bg-amber-500',
     emerald: 'bg-emerald-500',
   };
@@ -415,7 +393,7 @@ function DashboardMetric({
       className={`mn-admin-overview-metric relative overflow-hidden rounded-2xl border p-4 shadow-sm backdrop-blur-md transition hover:-translate-y-0.5 hover:shadow-md ${toneClasses[tone]}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-black tracking-wider text-slate-600 uppercase">
+        <p className="text-xs font-black tracking-wider text-[#475569] uppercase">
           <span className="mn-admin-desktop-only">{label}</span>
           <span className="mn-admin-mobile-only">{mobileLabel ?? label}</span>
         </p>
@@ -425,7 +403,7 @@ function DashboardMetric({
         <span className="mn-admin-desktop-only">{value}</span>
         <span className="mn-admin-mobile-only">{mobileValue ?? value}</span>
       </p>
-      <p className="mt-1 truncate text-xs font-bold text-slate-500">{helper}</p>
+      <p className="mt-1 truncate text-xs font-bold text-[#475569]">{helper}</p>
     </div>
   );
 }

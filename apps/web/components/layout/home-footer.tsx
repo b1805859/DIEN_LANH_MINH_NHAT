@@ -30,11 +30,11 @@ const servicesList = [
 ];
 
 const areasList = [
-  { name: 'Quận Ninh Kiều', href: '/areas/ninh-kieu' },
-  { name: 'Quận Cái Răng', href: '/areas/cai-rang' },
-  { name: 'Quận Bình Thủy', href: '/areas/binh-thuy' },
-  { name: 'Quận Ô Môn', href: '/areas/o-mon' },
-  { name: 'Phong Điền & các quận lân cận', href: '/contact' },
+  { name: 'Quận Ninh Kiều', href: '/contact#tu-van' },
+  { name: 'Quận Cái Răng', href: '/contact#tu-van' },
+  { name: 'Quận Bình Thủy', href: '/contact#tu-van' },
+  { name: 'Quận Ô Môn', href: '/contact#tu-van' },
+  { name: 'Phong Điền & các quận lân cận', href: '/contact#tu-van' },
 ];
 
 export function HomeFooter({ services }: { services: WebsiteService[] }) {
@@ -46,10 +46,7 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
     return [{ ...link, title: service.title === original?.title ? link.title : service.title }];
   });
 
-  // Format address nicely without raw Plus Codes
-  const cleanAddress = siteContent.address
-    ? siteContent.address.replace(/^XP8W\+263,\s*Unnamed,\s*Road,\s*/i, '').trim()
-    : 'Cái Răng, TP. Cần Thơ';
+  const cleanAddress = siteContent.address || 'Cái Răng, TP. Cần Thơ';
   const displayAddress = cleanAddress.startsWith('Cái Răng')
     ? `${cleanAddress} (Phục vụ tận nơi toàn thành phố)`
     : cleanAddress;
@@ -86,7 +83,7 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
                 <span className={styles.workHoursTime}>{siteContent.workHours}</span>
               </div>
               <span className={styles.workHoursSub}>
-                {siteContent.workDays} · Có thể nhắn Zalo đặt lịch ngoài giờ
+                {siteContent.workDays} · Có thể nhắn Zalo nhận tư vấn ngoài giờ
               </span>
             </div>
           </div>
@@ -230,7 +227,7 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
               <CheckCircle2 size={17} />
             </span>
             <span className={styles.trustText}>
-              <strong>Có mặt sau 30 phút</strong> hẹn lịch tại Cần Thơ
+              <strong>Hỗ trợ nhanh chóng</strong> tại khu vực Cần Thơ
             </span>
           </div>
           <div className={styles.trustItem}>

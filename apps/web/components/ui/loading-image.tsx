@@ -37,7 +37,14 @@ export function LoadingImage({
         ? current : { source: src, loaded: true, failed: false });
     }
   }, [src]);
-  const srcValue = typeof src === 'string' ? src : '';
+  const srcValue = typeof src === 'string' ? src.trim() : '';
+  if (!srcValue) {
+    return (
+      <span className="pointer-events-none absolute inset-0 z-10 grid place-items-center bg-[#F2F7FF] px-3 text-center text-xs font-bold text-[#475569] dark:bg-slate-800 dark:text-slate-300">
+        Không có ảnh
+      </span>
+    );
+  }
   const isSvg = srcValue.endsWith('.svg');
   const effectiveReveal = isSvg ? 'none' : reveal;
   const shouldShowLoader = showLoader && !isSvg;
@@ -56,12 +63,12 @@ export function LoadingImage({
     <span
       aria-hidden="true"
       className={cn(
-        'pointer-events-none absolute inset-0 z-10 grid place-items-center overflow-hidden bg-slate-100/80 transition-opacity duration-200',
+        'pointer-events-none absolute inset-0 z-10 grid place-items-center overflow-hidden bg-[#F2F7FF]/80 transition-opacity duration-200',
         loaded || failed || !shouldShowLoader ? 'opacity-0' : 'opacity-100',
       )}
     >
       <span className="absolute inset-0 animate-pulse bg-[linear-gradient(110deg,rgb(226_232_240_/_0.45)_0%,rgb(255_255_255_/_0.7)_42%,rgb(226_232_240_/_0.45)_78%)]" />
-      <span className="relative h-7 w-7 rounded-full border-2 border-slate-300 border-t-primary motion-safe:animate-spin" />
+      <span className="relative h-7 w-7 rounded-full border-2 border-[#DCE8F8] border-t-primary motion-safe:animate-spin" />
     </span>
   );
 
@@ -76,7 +83,7 @@ export function LoadingImage({
   };
 
   const fallback = failed ? (
-    <span className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-slate-100 px-3 text-center text-xs font-bold text-slate-500">
+    <span className="pointer-events-none absolute inset-0 z-20 grid place-items-center bg-[#F2F7FF] px-3 text-center text-xs font-bold text-[#475569]">
       Không tải được ảnh
     </span>
   ) : null;

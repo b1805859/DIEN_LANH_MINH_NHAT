@@ -168,10 +168,10 @@ export function PageHeroAtmosphere({
         const bw = b.botW * width;
 
         const grad = ctx.createLinearGradient(tx, 0, bx, height * 0.95);
-        grad.addColorStop(0, `rgba(205, 248, 255, ${(b.alpha * 1.3 * pulse).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(110, 234, 255, ${(b.alpha * 0.9 * pulse).toFixed(3)})`);
-        grad.addColorStop(0.82, `rgba(56, 204, 248, ${(b.alpha * 0.38 * pulse).toFixed(3)})`);
-        grad.addColorStop(1, 'rgba(56, 204, 248, 0)');
+        grad.addColorStop(0, `rgb(242 247 255 / ${(b.alpha * 1.3 * pulse).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgb(242 247 255 / ${(b.alpha * 0.9 * pulse).toFixed(3)})`);
+        grad.addColorStop(0.82, `rgb(242 247 255 / ${(b.alpha * 0.38 * pulse).toFixed(3)})`);
+        grad.addColorStop(1, 'rgb(242 247 255 / 0)');
 
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -187,16 +187,16 @@ export function PageHeroAtmosphere({
       // Ceiling recessed downlight glow at exact photo position (0.421, 0.044)
       fillRadialOrb(width * 0.421, height * 0.044, width * 0.13, [
         [0, 'rgba(255, 252, 230, 0.65)'],
-        [0.35, 'rgba(165, 242, 255, 0.26)'],
-        [1, 'rgba(165, 242, 255, 0)'],
+        [0.35, 'rgb(242 247 255 / 0.26)'],
+        [1, 'rgb(242 247 255 / 0)'],
       ]);
 
       // Warm kitchen cabinet cove glow at exact photo position (0.675, 0.41)
       const covePulse = 0.86 + 0.14 * Math.sin(elapsed * 1.5);
       fillRadialOrb(width * 0.675, height * 0.41, width * 0.11, [
         [0, `rgba(255, 234, 180, ${(0.42 * covePulse).toFixed(3)})`],
-        [0.5, `rgba(120, 236, 255, ${(0.16 * covePulse).toFixed(3)})`],
-        [1, 'rgba(120, 236, 255, 0)'],
+        [0.5, `rgb(242 247 255 / ${(0.16 * covePulse).toFixed(3)})`],
+        [1, 'rgb(242 247 255 / 0)'],
       ]);
 
       // Floating sunlit bokeh motes inside the window sunbeam corridor (x: 0.28..0.60)
@@ -212,9 +212,9 @@ export function PageHeroAtmosphere({
         const alpha = Math.sin(progress * Math.PI) * (0.28 + 0.16 * Math.sin(elapsed * 2.2 + b.phase));
 
         fillRadialOrb(px, py, r * 2.4, [
-          [0, `rgba(240, 254, 255, ${alpha.toFixed(3)})`],
-          [0.5, `rgba(125, 242, 255, ${(alpha * 0.5).toFixed(3)})`],
-          [1, 'rgba(125, 242, 255, 0)'],
+          [0, `rgb(242 247 255 / ${alpha.toFixed(3)})`],
+          [0.5, `rgb(242 247 255 / ${(alpha * 0.5).toFixed(3)})`],
+          [1, 'rgb(242 247 255 / 0)'],
         ]);
       }
 
@@ -243,10 +243,10 @@ export function PageHeroAtmosphere({
         width * 0.38,
         height * 0.78,
       );
-      mistGrad.addColorStop(0, `rgba(195, 252, 255, ${(0.56 * pulse).toFixed(3)})`);
-      mistGrad.addColorStop(0.32, `rgba(92, 236, 255, ${(0.38 * pulse).toFixed(3)})`);
-      mistGrad.addColorStop(0.68, `rgba(34, 211, 238, ${(0.18 * pulse).toFixed(3)})`);
-      mistGrad.addColorStop(1, 'rgba(14, 165, 233, 0)');
+      mistGrad.addColorStop(0, `rgb(242 247 255 / ${(0.56 * pulse).toFixed(3)})`);
+      mistGrad.addColorStop(0.32, `rgb(242 247 255 / ${(0.38 * pulse).toFixed(3)})`);
+      mistGrad.addColorStop(0.68, `rgb(242 247 255 / ${(0.18 * pulse).toFixed(3)})`);
+      mistGrad.addColorStop(1, 'rgb(242 247 255 / 0)');
 
       ctx.fillStyle = mistGrad;
       ctx.beginPath();
@@ -276,13 +276,13 @@ export function PageHeroAtmosphere({
 
         const streamGrad = ctx.createLinearGradient(startX, startY, endX, endY);
         const flowPhase = (elapsed * 0.55 + s * 0.17) % 1;
-        streamGrad.addColorStop(0, 'rgba(210, 252, 255, 0)');
-        streamGrad.addColorStop(0.12, 'rgba(185, 248, 255, 0.36)');
+        streamGrad.addColorStop(0, 'rgb(242 247 255 / 0)');
+        streamGrad.addColorStop(0.12, 'rgb(242 247 255 / 0.36)');
         streamGrad.addColorStop(
           Math.max(0.18, Math.min(0.82, 0.18 + flowPhase * 0.6)),
-          'rgba(140, 244, 255, 0.48)',
+          'rgb(242 247 255 / 0.48)',
         );
-        streamGrad.addColorStop(1, 'rgba(56, 224, 255, 0)');
+        streamGrad.addColorStop(1, 'rgb(242 247 255 / 0)');
 
         ctx.strokeStyle = streamGrad;
         ctx.lineWidth = 2.0 - frac * 0.5;
@@ -300,9 +300,9 @@ export function PageHeroAtmosphere({
       lights.forEach((l, idx) => {
         const lp = 0.85 + 0.15 * Math.sin(elapsed * 1.6 + idx);
         fillRadialOrb(width * l.x, height * l.y, width * l.r, [
-          [0, `rgba(240, 254, 255, ${(0.55 * lp).toFixed(3)})`],
-          [0.4, `rgba(110, 238, 255, ${(0.24 * lp).toFixed(3)})`],
-          [1, 'rgba(110, 238, 255, 0)'],
+          [0, `rgb(242 247 255 / ${(0.55 * lp).toFixed(3)})`],
+          [0.4, `rgb(242 247 255 / ${(0.24 * lp).toFixed(3)})`],
+          [1, 'rgb(242 247 255 / 0)'],
         ]);
       });
 
@@ -324,9 +324,9 @@ export function PageHeroAtmosphere({
         height * 0.14,
         width * 0.22,
         [
-          [0, 'rgba(92, 236, 255, 0.28)'],
-          [0.55, 'rgba(45, 212, 191, 0.12)'],
-          [1, 'rgba(14, 165, 233, 0)'],
+          [0, 'rgb(242 247 255 / 0.28)'],
+          [0.55, 'rgb(0 194 255 / 0.12)'],
+          [1, 'rgb(242 247 255 / 0)'],
         ],
       );
 
@@ -353,9 +353,9 @@ export function PageHeroAtmosphere({
           ]);
         } else {
           fillRadialOrb(px, py, r, [
-            [0, `rgba(195, 250, 255, ${(alpha * 1.25).toFixed(3)})`],
-            [0.55, `rgba(56, 224, 255, ${(alpha * 0.68).toFixed(3)})`],
-            [1, 'rgba(14, 165, 233, 0)'],
+            [0, `rgb(242 247 255 / ${(alpha * 1.25).toFixed(3)})`],
+            [0.55, `rgb(242 247 255 / ${(alpha * 0.68).toFixed(3)})`],
+            [1, 'rgb(242 247 255 / 0)'],
           ]);
         }
       }
@@ -369,9 +369,9 @@ export function PageHeroAtmosphere({
       spires.forEach((sp, idx) => {
         const bp = 0.5 + 0.5 * Math.sin(elapsed * 3.0 + idx * 1.8);
         fillRadialOrb(width * sp.x, height * sp.y, sp.r, [
-          [0, `rgba(255, 245, 250, ${(0.88 * bp).toFixed(3)})`],
-          [0.4, `rgba(110, 238, 255, ${(0.45 * bp).toFixed(3)})`],
-          [1, 'rgba(110, 238, 255, 0)'],
+          [0, `rgba(242, 247, 255, ${(0.88 * bp).toFixed(3)})`],
+          [0.4, `rgb(242 247 255 / ${(0.45 * bp).toFixed(3)})`],
+          [1, 'rgb(242 247 255 / 0)'],
         ]);
       });
 
@@ -385,14 +385,14 @@ export function PageHeroAtmosphere({
         const alpha = 0.26 + 0.22 * Math.sin(elapsed * 2.6 + b.phase);
 
         const rg = ctx.createLinearGradient(rx + waveShift - len, ry, rx + waveShift + len, ry);
-        rg.addColorStop(0, 'rgba(125, 242, 255, 0)');
+        rg.addColorStop(0, 'rgb(242 247 255 / 0)');
         rg.addColorStop(
           0.5,
           b.warm
             ? `rgba(255, 224, 150, ${alpha.toFixed(3)})`
-            : `rgba(120, 240, 255, ${alpha.toFixed(3)})`,
+            : `rgb(242 247 255 / ${alpha.toFixed(3)})`,
         );
-        rg.addColorStop(1, 'rgba(125, 242, 255, 0)');
+        rg.addColorStop(1, 'rgb(242 247 255 / 0)');
 
         ctx.strokeStyle = rg;
         ctx.lineWidth = 1.8;
@@ -434,9 +434,9 @@ export function PageHeroAtmosphere({
         const ey = wb.y1 * height;
 
         const g = ctx.createLinearGradient(sx, 0, ex, ey);
-        g.addColorStop(0, `rgba(215, 250, 255, ${(wb.alpha * pulse).toFixed(3)})`);
-        g.addColorStop(0.6, `rgba(120, 232, 255, ${(wb.alpha * 0.55 * pulse).toFixed(3)})`);
-        g.addColorStop(1, 'rgba(120, 232, 255, 0)');
+        g.addColorStop(0, `rgb(242 247 255 / ${(wb.alpha * pulse).toFixed(3)})`);
+        g.addColorStop(0.6, `rgb(242 247 255 / ${(wb.alpha * 0.55 * pulse).toFixed(3)})`);
+        g.addColorStop(1, 'rgb(242 247 255 / 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
         ctx.moveTo(sx, 0);
@@ -452,8 +452,8 @@ export function PageHeroAtmosphere({
       const sunPulse = 0.88 + 0.12 * Math.sin(elapsed * 1.1);
       fillRadialOrb(width * 0.92, height * 0.08, width * 0.18, [
         [0, `rgba(255, 252, 220, ${(0.52 * sunPulse).toFixed(3)})`],
-        [0.45, `rgba(175, 246, 255, ${(0.24 * sunPulse).toFixed(3)})`],
-        [1, 'rgba(175, 246, 255, 0)'],
+        [0.45, `rgb(242 247 255 / ${(0.24 * sunPulse).toFixed(3)})`],
+        [1, 'rgb(242 247 255 / 0)'],
       ]);
 
       // 3. Dappled sunlit bokeh on the garden plants (bottom foliage y: 0.68..0.96, x: 0.04..0.52 & central plant x: 0.72..0.77)
@@ -479,8 +479,8 @@ export function PageHeroAtmosphere({
 
         fillRadialOrb(px, py, r * 2.0, [
           [0, `rgba(248, 255, 225, ${alpha.toFixed(3)})`],
-          [0.55, `rgba(135, 244, 255, ${(alpha * 0.52).toFixed(3)})`],
-          [1, 'rgba(135, 244, 255, 0)'],
+          [0.55, `rgb(242 247 255 / ${(alpha * 0.52).toFixed(3)})`],
+          [1, 'rgb(242 247 255 / 0)'],
         ]);
       }
 
@@ -503,8 +503,8 @@ export function PageHeroAtmosphere({
       const spotPulse = 0.9 + 0.1 * Math.sin(elapsed * 1.5);
       fillRadialOrb(width * 0.553, height * 0.046, width * 0.13, [
         [0, `rgba(255, 253, 238, ${(0.68 * spotPulse).toFixed(3)})`],
-        [0.4, `rgba(155, 242, 255, ${(0.28 * spotPulse).toFixed(3)})`],
-        [1, 'rgba(155, 242, 255, 0)'],
+        [0.4, `rgb(242 247 255 / ${(0.28 * spotPulse).toFixed(3)})`],
+        [1, 'rgb(242 247 255 / 0)'],
       ]);
 
       // 2. Warm floor lamp ambient halo & light cone at exact photo position (0.554, 0.565)
@@ -524,9 +524,9 @@ export function PageHeroAtmosphere({
         width * 0.36,
         height * 0.68,
       );
-      windowLightGrad.addColorStop(0, `rgba(185, 248, 255, ${(0.34 * spotPulse).toFixed(3)})`);
-      windowLightGrad.addColorStop(0.5, `rgba(96, 234, 255, ${(0.22 * spotPulse).toFixed(3)})`);
-      windowLightGrad.addColorStop(1, 'rgba(56, 204, 248, 0)');
+      windowLightGrad.addColorStop(0, `rgb(242 247 255 / ${(0.34 * spotPulse).toFixed(3)})`);
+      windowLightGrad.addColorStop(0.5, `rgb(242 247 255 / ${(0.22 * spotPulse).toFixed(3)})`);
+      windowLightGrad.addColorStop(1, 'rgb(242 247 255 / 0)');
       ctx.fillStyle = windowLightGrad;
       ctx.beginPath();
       ctx.moveTo(width * 0.68, height * 0.14);
@@ -549,9 +549,9 @@ export function PageHeroAtmosphere({
         const alpha = Math.sin(prog * Math.PI) * 0.32;
 
         fillRadialOrb(px, py, r * 2.2, [
-          [0, `rgba(235, 254, 255, ${alpha.toFixed(3)})`],
-          [0.5, `rgba(110, 238, 255, ${(alpha * 0.48).toFixed(3)})`],
-          [1, 'rgba(110, 238, 255, 0)'],
+          [0, `rgb(242 247 255 / ${alpha.toFixed(3)})`],
+          [0.5, `rgb(242 247 255 / ${(alpha * 0.48).toFixed(3)})`],
+          [1, 'rgb(242 247 255 / 0)'],
         ]);
       }
 
@@ -581,11 +581,13 @@ export function PageHeroAtmosphere({
     const freezeParam = new URLSearchParams(window.location.search).get('t');
     const isStatic = freezeParam !== null || reducedMotion;
 
+    let cachedRect: DOMRect | null = null;
     const resize = () => {
       const rect = parent.getBoundingClientRect();
+      cachedRect = rect;
       width = Math.max(1, Math.round(rect.width));
       height = Math.max(1, Math.round(rect.height));
-      dpr = isMobileDevice ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+      dpr = isMobileDevice ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       if (isStatic) {
@@ -600,9 +602,13 @@ export function PageHeroAtmosphere({
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(parent);
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+    window.addEventListener('scroll', invalidateRect, { passive: true });
 
     const onPointerMove = (e: PointerEvent) => {
-      const rect = parent.getBoundingClientRect();
+      const rect = cachedRect ?? (cachedRect = parent.getBoundingClientRect());
       if (rect.width <= 0 || rect.height <= 0) return;
       pointer.targetX = (e.clientX - rect.left) / rect.width;
       pointer.targetY = (e.clientY - rect.top) / rect.height;
@@ -615,9 +621,24 @@ export function PageHeroAtmosphere({
     parent.addEventListener('pointermove', onPointerMove, { passive: true });
     parent.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
+    let prev = performance.now();
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    const startLoop = () => {
+      if (isStatic || rafId || !visible || document.hidden) return;
+      prev = performance.now();
+      rafId = requestAnimationFrame(loop);
+    };
+
     const io = new IntersectionObserver(
       (entries) => {
         visible = entries[0]?.isIntersecting ?? true;
+        if (visible) startLoop();
+        else stopLoop();
       },
       { threshold: 0.02 },
     );
@@ -627,28 +648,36 @@ export function PageHeroAtmosphere({
       return () => {
         ro.disconnect();
         io.disconnect();
+        window.removeEventListener('scroll', invalidateRect);
         parent.removeEventListener('pointermove', onPointerMove);
         parent.removeEventListener('pointerleave', onPointerLeave);
       };
     }
 
-    let prev = performance.now();
+    const onVisibilityChange = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
     const loop = (now: number) => {
+      rafId = 0;
+      if (!visible || document.hidden) return;
       const dt = Math.min((now - prev) / 1000, 1 / 30);
       prev = now;
-      if (visible && !document.hidden) {
-        currentElapsed += dt;
-        stepPointer(dt);
-        renderFrame(currentElapsed);
-      }
+      currentElapsed += dt;
+      stepPointer(dt);
+      renderFrame(currentElapsed);
       rafId = requestAnimationFrame(loop);
     };
-    rafId = requestAnimationFrame(loop);
+    startLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      stopLoop();
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('scroll', invalidateRect);
       parent.removeEventListener('pointermove', onPointerMove);
       parent.removeEventListener('pointerleave', onPointerLeave);
     };

@@ -40,13 +40,13 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const variantStyles: Record<ToastVariant, string> = {
   success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
   error: 'border-red-200 bg-red-50 text-red-950',
-  info: 'border-sky-200 bg-sky-50 text-sky-950',
+  info: 'border-[#DCE8F8] bg-[#F2F7FF] text-[#16357A]',
 };
 
 const iconStyles: Record<ToastVariant, string> = {
   success: 'text-emerald-600',
   error: 'text-red-600',
-  info: 'text-sky-600',
+  info: 'text-[#0084FF]',
 };
 
 const toastIcons = {
@@ -124,7 +124,7 @@ function NotificationModal({ toast, onDismiss }: { toast: ToastItem; onDismiss: 
   return (
     <motion.div
       {...backdropMotion}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 pt-[max(1.5rem,calc(var(--mn-safe-top)+0.75rem))] pr-[max(1rem,calc(var(--mn-safe-right)+0.75rem))] pb-[max(1.5rem,calc(var(--mn-safe-bottom)+0.75rem))] pl-[max(1rem,calc(var(--mn-safe-left)+0.75rem))] backdrop-blur-[2px]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#16357A]/60 pt-[max(1.5rem,calc(var(--mn-safe-top)+0.75rem))] pr-[max(1rem,calc(var(--mn-safe-right)+0.75rem))] pb-[max(1.5rem,calc(var(--mn-safe-bottom)+0.75rem))] pl-[max(1rem,calc(var(--mn-safe-left)+0.75rem))] backdrop-blur-[2px]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onDismiss();
       }}
@@ -137,7 +137,7 @@ function NotificationModal({ toast, onDismiss }: { toast: ToastItem; onDismiss: 
         aria-modal="true"
         aria-labelledby={`notification-title-${toast.id}`}
         aria-describedby={toast.description ? `notification-description-${toast.id}` : undefined}
-        className="max-h-full w-full max-w-md overflow-y-auto rounded-xl border border-slate-200 bg-white p-5 text-center shadow-2xl sm:p-6"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-xl border border-[#DCE8F8] bg-white p-5 text-center shadow-2xl sm:p-6"
       >
         <div
           className={cn(
@@ -149,14 +149,14 @@ function NotificationModal({ toast, onDismiss }: { toast: ToastItem; onDismiss: 
         </div>
         <h2
           id={`notification-title-${toast.id}`}
-          className="mt-4 text-xl font-black leading-7 text-slate-950"
+          className="mt-4 text-xl font-black leading-7 text-[#16357A]"
         >
           {toast.title}
         </h2>
         {toast.description ? (
           <p
             id={`notification-description-${toast.id}`}
-            className="mt-2 text-sm font-medium leading-6 text-slate-600"
+            className="mt-2 text-sm font-medium leading-6 text-[#475569]"
           >
             {toast.description}
           </p>

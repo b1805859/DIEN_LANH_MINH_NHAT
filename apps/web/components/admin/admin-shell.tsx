@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { backdropMotion } from '@/components/ui/motion-tokens';
 import {
   BookOpen,
-  CalendarClock,
   ExternalLink,
   FolderTree,
   Globe,
+  Headset,
   HelpCircle,
   History,
   Image as ImageIcon,
@@ -40,10 +42,10 @@ type AdminShellProps = {
 
 const adminNavGroups = [
   {
-    title: 'Điều phối & Tổng quan',
+    title: 'Tiếp nhận & Tổng quan',
     items: [
       { href: '/admin/dashboard', label: 'Tổng quan', icon: LayoutDashboard, badge: 'Live' },
-      { href: '/admin/bookings', label: 'Lịch hẹn khách', icon: CalendarClock, badge: 'Ưu tiên' },
+      { href: '/admin/consultations', label: 'Yêu cầu tư vấn', icon: Headset, badge: 'Ưu tiên' },
     ],
   },
   {
@@ -70,11 +72,11 @@ const adminNavGroups = [
 const routeTitles: Record<string, { title: string; subtitle: string }> = {
   '/admin/dashboard': {
     title: 'Tổng quan vận hành',
-    subtitle: 'Tổng quan dịch vụ, điều phối lịch hẹn và hiệu suất vận hành tại Cần Thơ',
+    subtitle: 'Tổng quan dịch vụ, yêu cầu tư vấn khách hàng và hiệu suất vận hành tại Cần Thơ',
   },
-  '/admin/bookings': {
-    title: 'Điều phối lịch hẹn tận nơi',
-    subtitle: 'Xử lý yêu cầu gọi tư vấn và theo dõi lịch thợ theo tháng',
+  '/admin/consultations': {
+    title: 'Quản lý yêu cầu tư vấn',
+    subtitle: 'Tiếp nhận yêu cầu tư vấn từ website và cập nhật trạng thái liên hệ',
   },
   '/admin/services': {
     title: 'Danh mục dịch vụ kỹ thuật',
@@ -117,6 +119,7 @@ const routeTitles: Record<string, { title: string; subtitle: string }> = {
 export function AdminShell({ children }: AdminShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const isLoginPage = pathname === '/admin/login';
   const [menuOpen, setMenuOpen] = useState(false);
   const [drawerMode, setDrawerMode] = useState(true);
@@ -199,7 +202,7 @@ export function AdminShell({ children }: AdminShellProps) {
 
   const mobileTitles: Record<string, string> = {
     '/admin/dashboard': 'Quản trị Minh Nhật',
-    '/admin/bookings': 'Lịch hẹn',
+    '/admin/consultations': 'Tư vấn',
     '/admin/services': 'Dịch vụ',
     '/admin/blog': 'Bài viết',
   };
@@ -217,21 +220,18 @@ export function AdminShell({ children }: AdminShellProps) {
   };
 
   return (
-    <div className="mn-admin-aurora-shell mn-admin-glass-theme min-h-dvh text-slate-900 lg:grid lg:h-dvh lg:grid-cols-[296px_minmax(0,1fr)] lg:overflow-hidden">
-      {/* Ambient Aurora Mesh Plumes */}
-      <div className="mn-admin-aurora-bg" aria-hidden="true">
-        <span className="mn-aurora-orb mn-aurora-orb-1" />
-        <span className="mn-aurora-orb mn-aurora-orb-2" />
-        <span className="mn-aurora-orb mn-aurora-orb-3" />
-      </div>
-
-      {drawerMode && menuOpen && (
-        <button
-          className="mn-admin-drawer-backdrop"
-          aria-label="Đóng menu quản trị"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
+    <div className="mn-admin-aurora-shell mn-admin-glass-theme min-h-dvh text-[#16357A] lg:grid lg:h-dvh lg:grid-cols-[296px_minmax(0,1fr)] lg:overflow-hidden">
+      <AnimatePresence>
+        {drawerMode && menuOpen && (
+          <motion.button
+            key="admin-drawer-backdrop"
+            {...backdropMotion}
+            className="mn-admin-drawer-backdrop"
+            aria-label="Đóng menu quản trị"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+      </AnimatePresence>
       <div
         ref={sidebarRef}
         id="admin-sidebar"
@@ -265,11 +265,11 @@ export function AdminShell({ children }: AdminShellProps) {
                 <MinhNhatLogoMark className="h-10 w-10 shrink-0" idPrefix="admin-logo" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-black tracking-wide text-white uppercase">
+                <span className="block truncate text-sm font-black tracking-wide text-[#16357A] uppercase">
                   {APP_NAME}
                 </span>
-                <span className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-cyan-200/90">
-                  <Sparkles className="h-3 w-3 text-cyan-300" />
+                <span className="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0066CC]">
+                  <Sparkles className="h-3 w-3 text-[#0066CC]" />
                   Không gian quản trị
                 </span>
               </span>
@@ -312,7 +312,7 @@ export function AdminShell({ children }: AdminShellProps) {
           <div className="mn-admin-grouped-nav hidden lg:block lg:px-3.5 lg:pb-4">
             {adminNavGroups.map((group) => (
               <div key={group.title} className="mt-4 first:mt-1">
-                <p className="px-3 text-[10px] font-black tracking-[0.14em] text-cyan-200/60 uppercase">
+                <p className="px-3 text-[10px] font-black tracking-[0.14em] text-[#475569] uppercase">
                   {group.title}
                 </p>
                 <nav className="mt-1.5 grid gap-1" aria-label={group.title}>
@@ -353,12 +353,12 @@ export function AdminShell({ children }: AdminShellProps) {
         <div className="mn-admin-sidebar-bottom hidden lg:block lg:p-3.5">
           <div className="mn-admin-sidebar-card">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-400/20 text-cyan-200">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#E0F4FF] text-[#0066CC]">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div className="min-w-0">
-                <p className="truncate text-xs font-black text-white">Điều phối Cần Thơ</p>
-                <p className="truncate text-[11px] font-semibold text-cyan-100/75">
+                <p className="truncate text-xs font-black text-[#16357A]">Điều phối Cần Thơ</p>
+                <p className="truncate text-[11px] font-semibold text-[#475569]">
                   Đồng bộ thời gian thực
                 </p>
               </div>
@@ -403,11 +403,11 @@ export function AdminShell({ children }: AdminShellProps) {
                 <span className="mn-admin-live-dot" />
                 Minh Nhật Workspace
               </span>
-              <span className="hidden text-xs font-bold text-slate-500 sm:inline">
+              <span className="hidden text-xs font-bold text-[#475569] sm:inline">
                 • Điện Lạnh Minh Nhật
               </span>
             </div>
-            <p className="mt-0.5 truncate text-sm font-extrabold text-slate-900">
+            <p className="mt-0.5 truncate text-sm font-extrabold text-[#16357A]">
               <span className="mn-admin-desktop-only">{currentMeta.title}</span>
               <span className="mn-admin-mobile-only">
                 {mobileTitles[pathname] ?? currentMeta.title}
@@ -426,30 +426,29 @@ export function AdminShell({ children }: AdminShellProps) {
             >
               MN
             </button>
-            <Link href="/admin/bookings" className="mn-admin-quick-btn hidden sm:inline-flex">
-              <CalendarClock className="h-4 w-4" />
-              <span>Lịch hẹn hôm nay</span>
+            <Link href="/admin/consultations" className="mn-admin-quick-btn hidden sm:inline-flex">
+              <Headset className="h-4 w-4" />
+              <span>Yêu cầu tư vấn</span>
             </Link>
             <div className="mn-admin-user-pill hidden md:flex">
               <span className="mn-admin-avatar">MN</span>
               <div className="text-left leading-tight">
-                <p className="text-xs font-black text-slate-900">Admin Minh Nhật</p>
-                <p className="text-[10px] font-bold text-cyan-700">Quản trị viên</p>
+                <p className="text-xs font-black text-[#16357A]">Admin Minh Nhật</p>
+                <p className="text-[10px] font-bold text-[#0066CC]">Quản trị viên</p>
               </div>
             </div>
-            <button
-              type="button"
-              className="mn-admin-mobile-logout lg:hidden"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only">Đăng xuất</span>
-            </button>
           </div>
         </header>
 
         <div className="mn-admin-main-scroll min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-          {children}
+          <motion.div
+            key={pathname}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {children}
+          </motion.div>
         </div>
         <nav className="mn-admin-mobile-nav" aria-label="Điều hướng quản trị">
           <Link
@@ -460,11 +459,11 @@ export function AdminShell({ children }: AdminShellProps) {
             <span>Tổng quan</span>
           </Link>
           <Link
-            href="/admin/bookings"
-            aria-current={pathname === '/admin/bookings' ? 'page' : undefined}
+            href="/admin/consultations"
+            aria-current={pathname === '/admin/consultations' ? 'page' : undefined}
           >
-            <CalendarClock size={21} />
-            <span>Lịch hẹn</span>
+            <Headset size={21} />
+            <span>Tư vấn</span>
           </Link>
           <Link href="/admin/services" aria-current={contentActive ? 'page' : undefined}>
             <BookOpen size={21} />

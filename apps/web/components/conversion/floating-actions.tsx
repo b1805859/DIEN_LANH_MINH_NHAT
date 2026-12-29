@@ -557,12 +557,6 @@ export function FloatingActions() {
           target="_blank"
           rel="noreferrer"
         >
-          <span className={styles.pillLabel}>
-            <span className={styles.onlineDot} aria-hidden="true" />
-            <span>
-              Chat <strong className={styles.pillAccent}>Zalo</strong> ngay
-            </span>
-          </span>
           <span className={styles.zaloCircle} aria-hidden="true">
             <LoadingImage
               src="/icons/zalo.svg"
@@ -589,11 +583,6 @@ export function FloatingActions() {
             className={styles.launcher}
             onClick={openChat}
           >
-            <span className={styles.pillLabel}>
-              <span>
-                Hỏi <strong className={styles.pillAccent}>Trợ lý AI</strong> 24/7
-              </span>
-            </span>
             <span ref={launcherCircle} className={styles.aiCircle} aria-hidden="true">
               <span className={styles.aiOrb}>
                 <MechanicAvatar className={styles.launcherMascot} launcher />

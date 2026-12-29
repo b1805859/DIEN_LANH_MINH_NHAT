@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { HeroWords } from '@/components/home-ice-blue/hero-words';
 import { getWebsiteContent } from '@/lib/content/website-content';
 import { NewsCatalog } from '@/components/blog/news-catalog';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -13,24 +14,25 @@ export default async function BlogPage() {
   const { posts, categories } = await getWebsiteContent();
   return (
     <main className={styles.page}>
-      <section className={styles.hero} aria-labelledby="news-heading">
+      <section className={styles.hero} aria-labelledby="news-heading" data-u216-hero>
         <Image
           src="/images/redesign/blog-home-appliances.webp"
           alt=""
+          data-u216="backdrop"
           quality={95}
           fill
           priority
-          sizes="(max-width: 680px) 900px, (max-width: 1023px) 1000px, 1086px"
+          sizes="(max-width: 680px) 100vw, (max-width: 1023px) 100vw, (min-width: 1920px) 1440px, 1280px"
         />
         <div className={styles.shade} />
         <div className={styles.copy}>
-          <h1 id="news-heading">
-            Kiến thức
+          <h1 id="news-heading" aria-label="Kiến thức điện lạnh">
+            <HeroWords text="Kiến thức" />
             <br />
-            <em>điện lạnh</em>
+            <em><HeroWords text="điện lạnh" start={2} /></em>
           </h1>
-          <p>Cách dùng, vệ sinh và nhận biết lỗi máy lạnh, máy giặt, tủ lạnh.</p>
-          <span className={styles.underline} />
+          <p data-u216="description">Cách dùng, vệ sinh và nhận biết lỗi máy lạnh, máy giặt, tủ lạnh.</p>
+          <span className={styles.underline} data-u216="actions" />
         </div>
         <svg
           className={styles.wave}
@@ -40,12 +42,12 @@ export default async function BlogPage() {
         >
           <defs>
             <linearGradient id="news-wave" x1="0" y1="0" x2="1" y2="0">
-              <stop stopColor="#ff8a00" />
-              <stop offset="1" stopColor="#d00088" />
+              <stop offset="0%" stopColor="#00C2FF" />
+              <stop offset="100%" stopColor="#005CB8" />
             </linearGradient>
           </defs>
-          <path d="M0 110 Q370 110 700 0 V110Z" fill="url(#news-wave)" />
-          <path d="M120 110 Q450 102 700 25 V110Z" fill="#d00088" opacity=".22" />
+          <path d="M0 110 Q370 110 700 0 V110Z" fill="url(#news-wave)" opacity=".9" />
+          <path d="M120 110 Q450 102 700 25 V110Z" fill="#00C2FF" opacity=".24" />
         </svg>
       </section>
       <NewsCatalog posts={posts} categories={categories} />

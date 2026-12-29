@@ -23,9 +23,9 @@ describe('AnalyticsService', () => {
     expect(result.from).toBe('2026-10-27');
     expect(result.to).toBe('2026-11-02');
     expect(result.points).toHaveLength(7);
-    expect(result.points[0]).toEqual({ date: '2026-10-27', bookings: 0, pageViews: null });
-    expect(result.points[5]).toEqual({ date: '2026-11-01', bookings: 3, pageViews: 18 });
-    expect(result.points[6]).toEqual({ date: '2026-11-02', bookings: 0, pageViews: 0 });
+    expect(result.points[0]).toEqual({ date: '2026-10-27', consultations: 0, bookings: 0, pageViews: null });
+    expect(result.points[5]).toEqual({ date: '2026-11-01', consultations: 3, bookings: 3, pageViews: 18 });
+    expect(result.points[6]).toEqual({ date: '2026-11-02', consultations: 0, bookings: 0, pageViews: 0 });
     expect(prisma.$queryRaw.mock.calls[0][1]).toEqual(new Date('2026-10-26T17:00:00Z'));
     expect(prisma.$queryRaw.mock.calls[0][2]).toEqual(new Date('2026-11-02T17:00:00Z'));
     expect(() => JSON.stringify(result)).not.toThrow(); // PostgreSQL count bigint is serialized as number

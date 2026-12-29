@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { getWebsiteContent } from '@/lib/content/website-content';
-import { Be_Vietnam_Pro } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import Script from 'next/script';
 import { SiteChrome } from '@/components/layout/site-chrome';
 import { JsonLdScript } from '@/components/seo/json-ld-script';
@@ -20,7 +20,6 @@ import './home-approved.css';
 import './shared-home-components.css';
 import './mobile.css';
 import './palette-preview.css';
-import './service-static.css';
 import './elevation.css';
 import './mobile-density.css';
 import './desktop-wide.css';
@@ -30,16 +29,20 @@ import './home-harmony-approved.css';
 import './home-mockup.css';
 import './warm-palette.css';
 import './public-polish.css';
+import './unslop.css';
+import './dark-mode.css';
 
-const beVietnamPro = Be_Vietnam_Pro({
+const inter = Inter({
   subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-be-vietnam-pro',
+  variable: '--font-inter',
   display: 'swap',
 });
 
 export const viewport: Viewport = {
-  themeColor: '#fcfbff',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F2F7FF' },
+    { media: '(prefers-color-scheme: dark)', color: '#141923' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -57,7 +60,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Minh Nhật Admin',
+    title: 'Điện Lạnh Minh Nhật',
   },
   icons: {
     icon: { url: '/favicon.ico?v=mn-mark', type: 'image/svg+xml', sizes: 'any' },
@@ -81,11 +84,12 @@ export default async function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: "document.documentElement.classList.add('js');",
+            __html:
+              "document.documentElement.classList.add('js');try{var t=localStorage.getItem('mn-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}else{document.documentElement.dataset.theme='light';}}catch(e){}",
           }}
         />
       </head>
-      <body className={`${beVietnamPro.variable} flex min-h-dvh flex-col`}>
+      <body className={`${inter.variable} flex min-h-dvh flex-col`}>
         <RevealRoot />
         <MotionProvider>
           <ToastProvider>

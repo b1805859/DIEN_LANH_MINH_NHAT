@@ -19,28 +19,24 @@ export const PRIORITY_DISTRICTS = [
     name: 'Phường Ninh Kiều',
     shortName: 'Ninh Kiều',
     slug: 'ninh-kieu',
-    image: '/images/wards/ninh-kieu-dai-lo-hoa-binh.jpg',
     highlight: 'Trung tâm Ninh Kiều',
   },
   {
     name: 'Phường Cái Răng',
     shortName: 'Cái Răng',
     slug: 'cai-rang',
-    image: '/images/wards/cai-rang-cong-chao.jpg',
     highlight: 'Cổng chào và khu dân cư Cái Răng',
   },
   {
     name: 'Phường Bình Thủy',
     shortName: 'Bình Thủy',
     slug: 'binh-thuy',
-    image: '/images/wards/binh-thuy-stella-mega-city.jpg',
     highlight: 'Khu đô thị Bình Thủy',
   },
   {
     name: 'Phường Ô Môn',
     shortName: 'Ô Môn',
     slug: 'o-mon',
-    image: '/images/wards/o-mon-do-thi.jpg',
     highlight: 'Trung tâm Ô Môn',
   },
 ] as const;
@@ -79,7 +75,7 @@ export const BLOG_POSTS = [
     title: 'Dấu hiệu máy lạnh cần nạp gas',
     slug: 'dau-hieu-may-lanh-can-nap-gas',
     category: 'may-lanh',
-    image: '/images/diverse/ac-condenser-gauges-macro.webp',
+    image: '/images/diverse/ac-gas-manifold-macro.webp',
     excerpt: 'Máy lạnh yếu có phải do thiếu gas? Những dấu hiệu cần để thợ kiểm tra trước khi nạp.',
   },
   {
@@ -118,6 +114,27 @@ export const BLOG_POSTS = [
     image: '/images/diverse/blog-ac-energy-curtain.webp',
     excerpt: 'Cách cài đặt nhiệt độ, vệ sinh định kỳ và dùng máy lạnh hợp lý để giảm hao điện.',
   },
+  {
+    title: 'Cách nhận biết rò rỉ ống nước âm tường sớm',
+    slug: 'cach-nhan-biet-ro-ri-ong-nuoc-am-tuong',
+    category: 'dien-nuoc',
+    image: '/images/service-cards/sua-dien-nuoc-v11.webp',
+    excerpt: 'Dấu hiệu đồng hồ nước quay bất thường, tường ẩm mốc và cách kiểm tra ban đầu trước khi gọi thợ.',
+  },
+  {
+    title: 'Nhảy CB (aptomat) liên tục: nguyên nhân và cách kiểm tra an toàn',
+    slug: 'nhay-cb-aptomat-lien-tuc-nguyen-nhan-va-cach-kiem-tra',
+    category: 'dien-nuoc',
+    image: '/images/diverse/undersink-plumbing-macro.webp',
+    excerpt: 'Phân biệt quá tải, rò điện thiết bị và các bước ngắt kiểm tra an toàn trong gia đình.',
+  },
+  {
+    title: 'Khi nào nên kiểm tra hệ thống điện nước trong nhà?',
+    slug: 'bao-duong-thiet-bi-dien-nuoc-gia-dinh-dinh-ky',
+    category: 'dien-nuoc',
+    image: '/images/diverse/bath-heater-plumbing-macro.webp',
+    excerpt: 'Những dấu hiệu ở vòi khóa, van nước, ổ cắm và máy bơm cần kiểm tra sớm để tránh sự cố.',
+  },
 ] as const;
 
 export const FAQS = [
@@ -132,7 +149,7 @@ export const FAQS = [
   {
     question: 'Minh Nhật nhận sửa ở đâu?',
     answer:
-      'Minh Nhật nhận sửa tại Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và các khu vực lân cận ở Cần Thơ. Bạn gửi địa chỉ để xác nhận lịch đến.',
+      'Minh Nhật nhận sửa tại Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và các khu vực lân cận ở Cần Thơ. Bạn gửi thông tin để được tư vấn và hỗ trợ tận nơi.',
   },
 ] as const;
 

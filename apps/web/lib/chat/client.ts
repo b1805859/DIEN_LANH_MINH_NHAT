@@ -28,14 +28,14 @@ export const DEFAULT_QUICK_PROMPTS: [string, string] = [
 
 const SERVICE_PAGE_PROMPTS: Record<string, [string, string]> = {
   'sua-may-lanh': ['Máy lạnh không lạnh', 'Máy lạnh chảy nước'],
-  've-sinh-may-lanh': ['Bao lâu nên vệ sinh máy?', 'Đặt lịch vệ sinh máy lạnh'],
+  've-sinh-may-lanh': ['Bao lâu nên vệ sinh máy?', 'Gửi yêu cầu tư vấn vệ sinh'],
   'thao-di-doi-may-lanh': ['Chỉ tháo máy cất giữ', 'Tháo, di dời và lắp lại'],
   'lap-dat-may-lanh': ['Phòng 18m2 lắp mấy ngựa?', 'Có dùng lại ống đồng cũ?'],
   'sua-may-giat': ['Máy giặt không vắt', 'Máy giặt báo mã lỗi'],
-  've-sinh-may-giat': ['Máy giặt có mùi hôi', 'Đặt lịch vệ sinh máy giặt'],
+  've-sinh-may-giat': ['Máy giặt có mùi hôi', 'Gửi yêu cầu tư vấn vệ sinh'],
   'sua-tu-lanh': ['Tủ lạnh ngăn mát yếu', 'Tủ lạnh không đông đá'],
-  'sua-dien-nuoc': ['Ống nước bị rò rỉ', 'Đặt lịch sửa điện nước'],
-  'sua-lap-may-nuoc-uong-nong-lanh': ['Máy nước uống không lạnh', 'Đặt lịch kiểm tra cây nước'],
+  'sua-dien-nuoc': ['Ống nước bị rò rỉ', 'Nhận tư vấn sửa điện nước'],
+  'sua-lap-may-nuoc-uong-nong-lanh': ['Máy nước uống không lạnh', 'Nhận tư vấn sửa cây nước'],
   'sua-lap-may-nuoc-nong-lanh-tam': ['Máy nước nóng không nóng', 'Nhảy chống giật ELCB'],
 };
 
@@ -264,8 +264,8 @@ export async function requestAssistantReply(params: {
     } catch {
       fallback.consultationSaved = false;
       fallback.reply =
-        `Mình đã nhận thông tin của ${fallback.session.customerName} (${fallback.session.customerPhone}), nhưng kết nối hệ thống đặt lịch tạm thời đang gián đoạn.\n` +
-        `Để được xếp lịch nhanh không phải chờ, bạn vui lòng gọi trực tiếp hotline ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên (Zalo) bên dưới nhé.`;
+        `Mình đã nhận thông tin của ${fallback.session.customerName} (${fallback.session.customerPhone}), nhưng kết nối hệ thống tiếp nhận tư vấn tạm thời đang gián đoạn.\n` +
+        `Để được tư vấn nhanh không phải chờ, bạn vui lòng gọi trực tiếp hotline ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên (Zalo) bên dưới nhé.`;
     }
   }
 

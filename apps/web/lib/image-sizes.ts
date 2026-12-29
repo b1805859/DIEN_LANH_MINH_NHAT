@@ -13,10 +13,12 @@ export function getHeroImagePresentation(src: string) {
   const [width, height] = (publicImageDimensions as Record<string, number[]>)[src.split('?')[0]] ?? [2172, 724];
   const maxWidth = Math.floor(width / 2);
   const maxHeight = Math.floor(height / 2);
+  // Reserve full native width on desktop so 1x large screens never downscale below source sharpness.
+  const desktopSize = Math.min(width, Math.max(maxWidth, 1200));
   return {
     maxWidth,
     maxHeight,
     // Cover crops need pixels for their painted width, not only the visible box.
-    sizes: `${maxWidth}px`,
+    sizes: `(max-width: 720px) 100vw, ${desktopSize}px`,
   };
 }

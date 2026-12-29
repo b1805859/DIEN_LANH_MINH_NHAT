@@ -4,18 +4,6 @@
   --u228-opacity: 0;
 }
 
-:global(:root[data-theme='dark']) .u228 {
-  --ux-accent: #845ef7;
-  --ux-accent-2: #4dabf7;
-}
-
-@media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme='light'])) .u228 {
-    --ux-accent: #845ef7;
-    --ux-accent-2: #4dabf7;
-  }
-}
-
 @media (any-hover: hover) and (any-pointer: fine) {
   .u228 > [data-u228-card]::before,
   .u228 > [data-u228-card]::after {

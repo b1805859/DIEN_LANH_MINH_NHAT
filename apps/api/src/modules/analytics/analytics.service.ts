@@ -35,11 +35,11 @@ export class AnalyticsService {
     // Prisma timestamps are stored as UTC without a PostgreSQL time-zone suffix.
     const start = new Date(`${from}T00:00:00+07:00`);
     const end = new Date(`${addDays(today, 1)}T00:00:00+07:00`);
-    const [bookings, views, firstMetric] = await Promise.all([
+    const [consultations, views, firstMetric] = await Promise.all([
       this.prisma.$queryRaw<Array<{ date: string; count: bigint }>>`
         SELECT (("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Ho_Chi_Minh')::date::text AS date,
                COUNT(*) AS count
-        FROM "bookings"
+        FROM "consultation_requests"
         WHERE "createdAt" >= (${start}::timestamptz AT TIME ZONE 'UTC')
           AND "createdAt" < (${end}::timestamptz AT TIME ZONE 'UTC')
         GROUP BY 1 ORDER BY 1
@@ -50,16 +50,18 @@ export class AnalyticsService {
       }),
       this.prisma.websiteDailyMetric.findFirst({ orderBy: { date: 'asc' } }),
     ]);
-    const bookingCounts = new Map(bookings.map((item) => [item.date, Number(item.count)]));
+    const consultationCounts = new Map(consultations.map((item) => [item.date, Number(item.count)]));
     const viewCounts = new Map(
       views.map((item) => [item.date.toISOString().slice(0, 10), item.pageViews]),
     );
     const trackingStartedAt = firstMetric?.date.toISOString().slice(0, 10) ?? null;
     const points = Array.from({ length: days }, (_, index) => {
       const date = addDays(from, index);
+      const count = consultationCounts.get(date) ?? 0;
       return {
         date,
-        bookings: bookingCounts.get(date) ?? 0,
+        consultations: count,
+        bookings: count,
         // Unknown history must not be displayed as zero measured visits.
         pageViews:
           trackingStartedAt && date >= trackingStartedAt ? (viewCounts.get(date) ?? 0) : null,

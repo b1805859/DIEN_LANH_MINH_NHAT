@@ -59,9 +59,53 @@ const bundled = {
   faqs: FAQS as ReadonlyArray<z.infer<typeof faqSchema>>,
 };
 
+const CANONICAL_SERVICE_PHOTOS: Readonly<Record<string, string>> = {
+  '/images/diverse/ac-pcb-overhead.webp': '/images/service-cards/sua-may-lanh-v11.webp',
+  '/images/diverse/ac-wash-upward.webp': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
+  '/images/diverse/washer-pump-repair.webp': '/images/service-cards/sua-may-giat-v11.webp',
+  '/images/diverse/undersink-plumbing-macro.webp': '/images/service-cards/sua-dien-nuoc-v11.webp',
+  '/images/diverse/proj-fridge-compressor-screwdriver.webp': '/images/service-cards/sua-tu-lanh-v11.webp',
+  '/images/diverse/washer-drum-clean.webp': '/images/service-cards/ve-sinh-may-giat-v11.webp',
+  '/images/diverse/water-dispenser-filters-macro.webp': '/images/service-cards/sua-lap-may-nuoc-uong-nong-lanh-v11.webp',
+  '/images/diverse/bath-heater-plumbing-macro.webp': '/images/service-cards/sua-lap-may-nuoc-nong-lanh-tam-v11.webp',
+  '/images/diverse/ac-gas-manifold-macro.webp': '/images/diverse/ac-gas-manifold-macro.webp',
+  '/images/redesign/nap-gas-may-lanh-uniform-v1.webp': '/images/diverse/ac-gas-manifold-macro.webp',
+  '/images/service-cards/ac-relocation-equipment-detail-v1.webp': '/images/service-cards/thao-di-doi-may-lanh-v11.webp',
+  '/images/service-cards/ac-install-bracket-detail-v1.webp': '/images/service-cards/lap-dat-may-lanh-v11.webp',
+  '/images/redesign/sua-may-lanh-kiem-tra-bo-mach-uniform-v1.webp': '/images/service-cards/sua-may-lanh-v11.webp',
+  '/images/redesign/ve-sinh-may-lanh-hold-bag-v3-uniform-v1.webp': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
+  '/images/redesign/sua-may-giat-motor-repair-uniform-v1.webp': '/images/service-cards/sua-may-giat-v11.webp',
+  '/images/redesign/sua-dien-nuoc-uniform-v1.webp': '/images/service-cards/sua-dien-nuoc-v11.webp',
+  '/images/redesign/thao-may-lanh-khoi-gia-uniform-v1.webp': '/images/service-cards/thao-di-doi-may-lanh-v11.webp',
+  '/images/redesign/lap-may-lanh-len-gia-uniform-v2.webp': '/images/service-cards/lap-dat-may-lanh-v11.webp',
+  '/images/redesign/ve-sinh-may-giat-uniform-v1.webp': '/images/service-cards/ve-sinh-may-giat-v11.webp',
+  '/images/redesign/sua-tu-lanh-rear-repair-v2-uniform-v1.webp': '/images/service-cards/sua-tu-lanh-v11.webp',
+  '/images/service-cards/sua-may-lanh-chuan-v9.webp': '/images/service-cards/sua-may-lanh-v11.webp',
+  '/images/service-cards/ve-sinh-may-lanh-chuan-v7.webp': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
+  '/images/service-cards/lap-dat-may-lanh-chuan-v7.webp': '/images/service-cards/lap-dat-may-lanh-v11.webp',
+  '/images/service-cards/thao-di-doi-may-lanh-chuan-v7.webp': '/images/service-cards/thao-di-doi-may-lanh-v11.webp',
+  '/images/service-cards/ve-sinh-may-giat-chuan-v7.webp': '/images/service-cards/ve-sinh-may-giat-v11.webp',
+  '/images/service-cards/sua-dien-nuoc-chuan-v7.webp': '/images/service-cards/sua-dien-nuoc-v11.webp',
+  '/images/service-cards/sua-may-giat-chuan-v7.webp': '/images/service-cards/sua-may-giat-v11.webp',
+  '/images/redesign/sua-lap-may-nuoc-uong-nong-lanh-uniform-v1.webp': '/images/service-cards/sua-lap-may-nuoc-uong-nong-lanh-v11.webp',
+  '/images/redesign/sua-lap-may-nuoc-nong-lanh-tam-uniform-v1.webp': '/images/service-cards/sua-lap-may-nuoc-nong-lanh-tam-v11.webp',
+  '/images/service-cards/thao-di-doi-may-lanh-v10.webp': '/images/service-cards/thao-di-doi-may-lanh-v11.webp',
+  '/images/service-cards/lap-dat-may-lanh-v10.webp': '/images/service-cards/lap-dat-may-lanh-v11.webp',
+  '/images/service-cards/sua-may-lanh-v10.webp': '/images/service-cards/sua-may-lanh-v11.webp',
+  '/images/service-cards/ve-sinh-may-lanh-v10.webp': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
+  '/images/service-cards/sua-may-giat-v10.webp': '/images/service-cards/sua-may-giat-v11.webp',
+  '/images/service-cards/ve-sinh-may-giat-v10.webp': '/images/service-cards/ve-sinh-may-giat-v11.webp',
+  '/images/service-cards/sua-tu-lanh-v10.webp': '/images/service-cards/sua-tu-lanh-v11.webp',
+  '/images/service-cards/sua-dien-nuoc-v10.webp': '/images/service-cards/sua-dien-nuoc-v11.webp',
+  '/images/service-cards/sua-lap-may-nuoc-uong-nong-lanh-v10.webp': '/images/service-cards/sua-lap-may-nuoc-uong-nong-lanh-v11.webp',
+  '/images/service-cards/sua-lap-may-nuoc-nong-lanh-tam-v10.webp': '/images/service-cards/sua-lap-may-nuoc-nong-lanh-tam-v11.webp',
+};
+
 function publicImage(value: string | null, fallback: string) {
-  if (value && (/^\/(?!\/)/.test(value) || /^https:\/\//i.test(value) || /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value))) return value;
-  return fallback;
+  if (value && (/^\/(?!\/)/.test(value) || /^https:\/\//i.test(value) || /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value))) {
+    return CANONICAL_SERVICE_PHOTOS[value] ?? value;
+  }
+  return CANONICAL_SERVICE_PHOTOS[fallback] ?? fallback;
 }
 
 export const getWebsiteContent = cache(async (): Promise<typeof bundled> => {
@@ -82,6 +126,9 @@ export const getWebsiteContent = cache(async (): Promise<typeof bundled> => {
       services: snapshot.services.map((row) => {
         const base = serviceCards.find((service) => service.slug === row.slug);
         const src = publicImage(row.imageUrl, base?.imagery.src ?? siteContent.images.services);
+        const alt = (!row.imageUrl || CANONICAL_SERVICE_PHOTOS[row.imageUrl])
+          ? base?.imagery.alt ?? row.imageAlt ?? row.name
+          : row.imageAlt || base?.imagery.alt || row.name;
         return {
           slug: row.slug,
           name: row.name,
@@ -94,7 +141,7 @@ export const getWebsiteContent = cache(async (): Promise<typeof bundled> => {
             cardPosition: 'center',
             ...base?.imagery,
             src,
-            alt: row.imageAlt || row.name,
+            alt,
           },
           faqs: row.faqs,
         };

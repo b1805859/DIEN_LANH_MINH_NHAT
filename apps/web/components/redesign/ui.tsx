@@ -1,11 +1,10 @@
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
 import Link from 'next/link';
-import { contentImageSizes, getHeroImagePresentation, thirdContentImageSizes } from '@/lib/image-sizes';
+import { getHeroImagePresentation } from '@/lib/image-sizes';
 import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import {
   AirVent,
-  Headset,
   ArrowRight,
   ClipboardList,
   Clock3,
@@ -15,7 +14,6 @@ import {
   Phone,
   Plug,
   Refrigerator,
-  Settings,
   ShieldCheck,
   Snowflake,
   Users,
@@ -25,9 +23,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { processSteps, serviceCards, siteContent } from '@/lib/content/site-content';
-import { ProcessTimeline } from './process-timeline';
-import { ImagePreview } from './image-preview';
+import { siteContent } from '@/lib/content/site-content';
 import { PageHeroAtmosphere } from './page-hero-atmosphere';
 const icons: Record<string, LucideIcon> = {
   snowflake: Snowflake,
@@ -50,7 +46,7 @@ export function Icon({ name, className = '' }: { name: string; className?: strin
   const Component = icons[name] || Snowflake;
   return <Component className={className} strokeWidth={1.65} aria-hidden="true" />;
 }
-export function Eyebrow({ children, entrance }: { children: React.ReactNode; entrance?: boolean }) {
+function Eyebrow({ children, entrance }: { children: React.ReactNode; entrance?: boolean }) {
   return (
     <span className="mn-eyebrow" data-u216={entrance ? 'badge' : undefined}>
       <Snowflake size={17} />
@@ -59,10 +55,10 @@ export function Eyebrow({ children, entrance }: { children: React.ReactNode; ent
     </span>
   );
 }
-export function Actions({ booking = false }: { booking?: boolean }) {
+export function Actions({ consultation = false }: { consultation?: boolean }) {
   return (
     <div className="mn-actions">
-      {booking ? (
+      {consultation ? (
         <Link className="mn-button" href="/contact#tu-van">
           Nhận tư vấn <ArrowRight size={18} />
         </Link>
@@ -126,7 +122,6 @@ export function PageHero({
   className = '',
   showEyebrow = true,
   showAtmosphere = true,
-  imagePreview = false,
 }: {
   title: string;
   accent?: string;
@@ -139,12 +134,18 @@ export function PageHero({
   className?: string;
   showEyebrow?: boolean;
   showAtmosphere?: boolean;
-  imagePreview?: boolean;
 }) {
   const presentation = getHeroImagePresentation(image);
+  const isWideBanner = presentation.maxWidth / Math.max(1, presentation.maxHeight) > 2.2;
+  const resolvedPosition =
+    imagePosition ?? (image === siteContent.images.services ? '80% center' : undefined);
   return (
     <section className={`mn-container mn-page-hero ${className}`} data-u216-hero data-inset-image={insetImage || undefined}
-      style={{ '--mn-hero-photo-width': `${presentation.maxWidth}px`, '--mn-hero-photo-height': `${presentation.maxHeight}px` } as CSSProperties}>
+      style={{
+        '--mn-hero-photo-width': `${presentation.maxWidth}px`,
+        '--mn-hero-photo-height': `${presentation.maxHeight}px`,
+        ...(isWideBanner ? { '--mn-mobile-hero-pos': '92% 20%' } : {}),
+      } as CSSProperties}>
       <Image
         src={image}
         data-u216="backdrop"
@@ -154,7 +155,7 @@ export function PageHero({
         quality={95}
         sizes={presentation.sizes}
         alt={imageAlt}
-        style={imagePosition ? { objectPosition: imagePosition } : undefined}
+        style={resolvedPosition ? { objectPosition: resolvedPosition } : undefined}
       />
       {showAtmosphere && <PageHeroAtmosphere image={image} heroClassName={className} />}
       <div className="mn-page-hero-shade" />
@@ -185,101 +186,12 @@ export function PageHero({
         </h1>
         {description && <p data-u216="description">{description}</p>}
       </div>
-      {imagePreview && <ImagePreview src={image} title={title} />}
-    </section>
-  );
-}
-type ServiceCardContent = Pick<(typeof serviceCards)[number], 'title' | 'description' | 'icon' | 'imagery'>;
-
-export function ServiceCard({
-  service,
-  href,
-  index = 0,
-}: {
-  service: ServiceCardContent;
-  href: string;
-  index?: number;
-}) {
-  return (
-    <Link
-      href={href}
-      className="mn-service-card"
-      data-reveal=""
-      style={{ '--d': `${(index % 4) * 80}ms` } as React.CSSProperties}
-    >
-      <div className="mn-card-photo">
-        <Image
-          loading="lazy"
-          src={service.imagery.src}
-          quality={95}
-          fill
-          sizes={thirdContentImageSizes}
-          alt={service.imagery.alt}
-          style={{ objectPosition: service.imagery.cardPosition }}
-        />
-        <span className="mn-card-icon-badge" aria-hidden="true">
-          {service.icon === 'maintenance' ? (
-            <Settings size={18} strokeWidth={1.8} />
-          ) : (
-            <Icon name={service.icon} />
-          )}
-        </span>
-      </div>
-      <div className="mn-card-copy">
-        <div className="mn-card-body">
-          <h3>{service.title}</h3>
-          <p>{service.description}</p>
-        </div>
-        <div className="mn-card-action">
-          <span>Xem chi tiết</span>
-          <ArrowRight className="mn-card-arrow" aria-hidden="true" size={14} />
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-export function ServiceGrid({
-  services = serviceCards,
-  limit,
-  areaSlug,
-  category = 'all',
-}: {
-  services?: Array<ServiceCardContent & { slug: string }>;
-  limit?: number;
-  areaSlug?: string;
-  category?: string;
-}) {
-  const filteredServices = services.filter((service) => {
-    if (category === 'all') return true;
-    if (category === 'dien-nuoc')
-      return !['may-lanh', 'may-giat', 'tu-lanh'].some((group) => service.slug.includes(group));
-    return service.slug.includes(category);
-  });
-  return (
-    <div className={`mn-service-grid ${limit === 6 ? 'mn-service-grid-preview' : ''}`}>
-      {filteredServices.slice(0, limit).map((service, idx) => (
-        <ServiceCard key={service.slug} service={service} index={idx}
-          href={areaSlug ? `/areas/${areaSlug}/${service.slug}` : `/services/${service.slug}`} />
-      ))}
-    </div>
-  );
-}
-export function Process({ home = false }: { home?: boolean }) {
-  return (
-    <section className={home ? 'mn-process mn-home-process-journey' : 'mn-process mn-home-process-journey mn-tone-section mn-tone-content'}
-      data-custom-motion="true">
-      <SectionHeading title="Các bước" accent="đặt lịch và sửa chữa" />
-      <ProcessTimeline steps={processSteps} />
-      <Link className="mn-button mn-process-booking" href="/contact#tu-van">
-        <Headset size={20} aria-hidden="true" /> Nhận tư vấn
-      </Link>
     </section>
   );
 }
 export const workingReasons = [
-  ['users', 'Hỏi rõ tình trạng máy', 'Bạn mô tả lỗi đang gặp trước khi hẹn thợ'],
-  ['clock', 'Hẹn giờ trước', 'Xác nhận địa chỉ và giờ đến với bạn'],
+  ['users', 'Hỏi rõ tình trạng máy', 'Bạn mô tả lỗi đang gặp để Minh Nhật tư vấn trước'],
+  ['clock', 'Thống nhất thời gian', 'Xác nhận địa chỉ và thời gian thuận tiện với bạn'],
   ['shield', 'Báo giá trước khi sửa', 'Bạn đồng ý chi phí rồi thợ mới làm'],
   ['wrench', 'Hỗ trợ sau khi sửa', 'Liên hệ lại nếu máy còn gặp lỗi'],
 ] as const;
@@ -299,28 +211,5 @@ export function Reasons() {
         </article>
       ))}
     </div>
-  );
-}
-export function SupportBanner() {
-  return (
-    <section className="mn-support" data-reveal="">
-      <Image quality={95} loading="lazy"
-        src={siteContent.images.support}
-        fill
-        sizes={contentImageSizes}
-        alt="Kỹ thuật viên điện lạnh – ảnh minh họa"
-      />
-      <PageHeroAtmosphere mode="dispatch-radar" />
-      <div>
-        <p>Cần hỗ trợ ngay?</p>
-        <h2>
-          Gọi <a href={siteContent.phoneHref}>{siteContent.phoneDisplay}</a>
-        </h2>
-        <p>Cho Minh Nhật biết máy bị lỗi gì và địa chỉ cần đến.</p>
-        <Link className="mn-button" href="/contact#tu-van">
-          Nhận tư vấn <ArrowRight size={17} />
-        </Link>
-      </div>
-    </section>
   );
 }

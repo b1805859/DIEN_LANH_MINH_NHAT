@@ -1,29 +1,31 @@
 /* Approved home mockup: shared service navigation and aligned content. */
-html .mn-site[data-home] { font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif; }
+html .mn-site[data-home] { font-family: var(--font-inter), Arial, Helvetica, sans-serif; }
 
 
 
 html .mn-site[data-home] > header.mn-header { width:calc(100% - 32px); max-width:1200px; padding-top:16px; }
 html .mn-site[data-home] > header.mn-header .mn-nav-shell { background:#fff!important; }
-html .mn-site[data-home] > header.mn-header .mn-brand, html .mn-site[data-home] > header.mn-header .mn-hotline strong { color:#18364c!important; }
-html .mn-site[data-home] > header.mn-header .mn-nav-book { background:var(--mn-palette-accent)!important; }
+html .mn-site[data-home] > header.mn-header .mn-brand, html .mn-site[data-home] > header.mn-header .mn-hotline strong { color:#16357A!important; }
+html .mn-site[data-home] > header.mn-header .mn-nav-book { background:var(--mn-action-primary)!important; border-color:var(--mn-action-primary)!important; color:#FFFFFF!important; }
 .approved-home-frame { max-width:1200px!important; margin-inline:auto!important; }
-.approved-home-frame > .approved-home-hero { margin:16px 16px 0; padding:28px 22px 0; border:1px solid #d8edf8; border-radius:24px; background:linear-gradient(120deg,#f2fbff,#e8f8ff); overflow:hidden; }
-.approved-home-hero [class*="eyebrow"] { font-size:11px!important; font-weight:700; letter-spacing:.09em; color:#0977a7!important; margin-bottom:18px!important; }
+.approved-home-frame > .approved-home-hero { margin:16px 16px 0; padding:28px 22px 0; border:1px solid #0084FF; border-radius:24px; background:linear-gradient(120deg,#F2F7FF,#F2F7FF); overflow:hidden; }
+.approved-home-hero [class*="eyebrow"] { font-size:11px!important; font-weight:700; letter-spacing:.09em; color:#16357A!important; margin-bottom:18px!important; }
 .approved-home-hero [class*="eyebrow"]:after { display:none; }
 .approved-home-hero h1 { font-size:32px!important; line-height:1.17!important; letter-spacing:-.045em!important; }
-.approved-home-hero h1 span { color:#007eb8!important; }
+.approved-home-hero h1 span { color:#0084FF!important; }
 .approved-home-hero [class*="subtitle"] { font-size:16px!important; margin-top:18px!important; }
 .approved-home-hero [class*="promises"] { gap:12px 16px!important; margin:22px 0!important; }
 .approved-home-hero [class*="promises"] li { font-size:12px!important; }
 .approved-home-hero [class*="book"],.approved-home-hero [class*="call"] { min-height:48px!important; font-size:15px!important; padding:12px 18px!important; border-radius:12px!important; }
-.approved-home-hero [class*="book"] { background:#0c5bd3!important; }
-.approved-home-hero [class*="call"] { border:1px solid #c8dfef; box-shadow:none!important; }
+.approved-home-hero [class*="book"] { background:#FF7A00!important; border-color:#FF7A00!important; color:#FFFFFF!important; }
+.approved-home-hero [class*="call"] { background:#FFFFFF!important; border-color:#FF7A00!important; color:#FF7A00!important; box-shadow:none!important; }
+.approved-home-hero [class*="call"]:hover { background:#FFF5EB!important; }
 .approved-home-hero [class*="heroArt"] { margin-top:8px; }
-.approved-home-chooser { margin:20px 16px 0!important; padding:20px!important; border-color:#dceaf3!important; border-radius:20px!important; background:#fff!important; box-shadow:0 8px 28px #123d6710; }
+.approved-home-chooser { margin:20px 16px 0!important; padding:20px!important; border-color:#0084FF!important; border-radius:20px!important; background:#fff!important; box-shadow:0 8px 28px #16357A10; }
 .approved-home-chooser [class*="chooserIntro"] h2 { font-size:25px!important; }
 .approved-home-chooser [class*="chooserIntro"] p { font-size:14px!important; }
-.approved-home-chooser [class*="equipment"] { background:#f6fbff!important; }
+.approved-home-chooser [class*="equipment"] { background:#F2F7FF!important; border-color:#DCE8F8!important; }
+.approved-home-chooser [class*="equipment"][aria-pressed="true"] { background:#EBF8FF!important; border-color:#00C2FF!important; }
 .approved-home-frame > [class*="services"] { padding:32px 16px 0!important; }
 .approved-home-frame [class*="sectionHeading"] h2 { font-size:30px!important; }
 .approved-home-frame [class*="sectionHeading"] p { letter-spacing:0!important; font-size:15px!important; }

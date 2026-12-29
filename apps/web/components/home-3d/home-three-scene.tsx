@@ -161,43 +161,47 @@ export function HomeThreeScene({
       data-state={state}
       data-scene-resettable="false"
     >
-      {state !== 'ready' && (
-        <Image quality={75}
-          src="/images/home-mockup/hero-mockup-v4.jpg"
-          alt="Kỹ thuật viên Minh Nhật bảo dưỡng máy lạnh"
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: 'right top' }}
-        />
-      )}
-      <div id="hero-canvas-wrap" className="heroCanvasWrap" />
-      <button
-        type="button"
-        className="mobileOverviewBtn"
-        aria-pressed={true}
-        aria-label="Về góc nhìn tổng quan ban đầu"
-        style={{ visibility: state === 'ready' ? 'visible' : 'hidden' }}
-        onClick={() => selectMode('overview')}
-      >
-        <Globe size={13} className="mobileOverviewIconDefault" aria-hidden="true" />
-        <RotateCcw size={13} className="mobileOverviewIconReset" aria-hidden="true" />
-        <span>Tổng quan</span>
-      </button>
-      {state !== 'ready' && (
-        <div className="webglFallback" role="status">
-          {state === 'loading' ? (
-            'Đang tải không gian dịch vụ 3D…'
-          ) : (
-            <>
-              <span>Chưa tải được không gian 3D.</span>
-              <button type="button" onClick={() => setRetry((value) => value + 1)}>
-                Thử lại
-              </button>
-            </>
-          )}
-        </div>
-      )}
+      <div className="heroCanvasSlot">
+        {state !== 'ready' && (
+          <Image
+            quality={92}
+            src="/images/home-mockup/hero-mockup-v4.jpg"
+            alt="Kỹ thuật viên Minh Nhật bảo dưỡng máy lạnh"
+            fill
+            priority
+            sizes="(max-width: 1023px) 100vw, 860px"
+            className="heroFallbackImg"
+            style={{ objectFit: 'cover', objectPosition: 'center' }}
+          />
+        )}
+        <div id="hero-canvas-wrap" className="heroCanvasWrap" />
+        <button
+          type="button"
+          className="mobileOverviewBtn"
+          aria-pressed={true}
+          aria-label="Về góc nhìn tổng quan ban đầu"
+          style={{ visibility: state === 'ready' ? 'visible' : 'hidden' }}
+          onClick={() => selectMode('overview')}
+        >
+          <Globe size={13} className="mobileOverviewIconDefault" aria-hidden="true" />
+          <RotateCcw size={13} className="mobileOverviewIconReset" aria-hidden="true" />
+          <span>Tổng quan</span>
+        </button>
+        {state !== 'ready' && (
+          <div className="webglFallback" role="status">
+            {state === 'loading' ? (
+              'Đang tải không gian dịch vụ 3D…'
+            ) : (
+              <>
+                <span>Chưa tải được không gian 3D.</span>
+                <button type="button" onClick={() => setRetry((value) => value + 1)}>
+                  Thử lại
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
       <div
         className="calloutLayer"
         style={{ visibility: state === 'ready' ? 'visible' : 'hidden' }}
@@ -263,12 +267,18 @@ export function HomeThreeScene({
         </Link>
       </div>
       <div className="mobileServiceSummary" aria-live="polite">
-        <p className="mobileServiceEyebrow">Dịch vụ đang chọn</p>
-        <h2>{service.title}</h2>
+        <div className="mobileServiceHeader">
+          <div>
+            <p className="mobileServiceEyebrow">Dịch vụ đang chọn</p>
+            <h2>{service.title}</h2>
+          </div>
+          <Link href={`/services/${serviceSlug}`} className="mobileServiceDetailLink">
+            Chi tiết →
+          </Link>
+        </div>
         <p className="mobileServiceDescription">{service.description}</p>
         <div className="mobileServiceActions">
           <Link href={`/contact?service=${serviceSlug}#tu-van`}>Tư vấn dịch vụ này →</Link>
-          <Link href={`/services/${serviceSlug}`}>Chi tiết</Link>
         </div>
       </div>
       <div className="mobileServicePromises">

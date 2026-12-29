@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PRIORITY_DISTRICTS } from '@minhnhat/shared';
 import { JsonLdScript } from '@/components/seo/json-ld-script';
-import { Actions, PageHero, Process, Reasons, SectionHeading } from '@/components/redesign/ui';
+import { Actions, PageHero, Reasons, SectionHeading } from '@/components/redesign/ui';
 import { serviceDetails } from '@/lib/content/service-details';
 import { getWebsiteContent } from '@/lib/content/website-content';
 import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo/json-ld';
@@ -19,9 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { services } = await getWebsiteContent();
   const card = services.find((item) => item.slug === slug);
   if (!card) return {};
+  const rawDesc = `${card.title} tận nơi tại Cần Thơ. ${card.description} Kiểm tra rõ nguyên nhân, báo giá trước khi làm.`;
+  const description = rawDesc.length > 158 ? `${rawDesc.slice(0, 155).replace(/\s+\S*$/, '')}...` : rawDesc;
   return buildMetadata({
     title: localTitle(card.title),
-    description: `${card.title} tại Cần Thơ. ${card.description} Liên hệ Minh Nhật để xác nhận lịch và báo giá.`,
+    description,
     path: `/services/${slug}`,
     image: card.imagery.src,
     imageAlt: card.imagery.alt,
@@ -78,11 +80,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <h2 className="mn-faq-heading">Chi phí {service.title.toLocaleLowerCase('vi')} được xác định thế nào?</h2>
               <p className="mn-detail-description">{searchContent.costFactors}</p>
             </MobileDisclosure>}
-            {searchContent && <MobileDisclosure title="Chuẩn bị trước khi hẹn">
-              <h2 className="mn-faq-heading">Chuẩn bị trước khi hẹn thợ</h2>
+            {searchContent && <MobileDisclosure title="Chuẩn bị trước khi nhận tư vấn">
+              <h2 className="mn-faq-heading">Chuẩn bị trước khi kỹ thuật viên kiểm tra</h2>
               <p className="mn-detail-description">{searchContent.preparation}</p>
             </MobileDisclosure>}
-            <MobileDisclosure title="Thông tin trước khi đặt lịch">
+            <MobileDisclosure title="Thông tin trước khi nhận tư vấn">
               <Reasons />
               <ServiceExpectations />
             </MobileDisclosure>
@@ -94,14 +96,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
             </MobileDisclosure>}
             <Actions />
             <nav aria-label="Khu vực nhận yêu cầu" className="mt-8">
-              <h2 className="mn-faq-heading">Hẹn dịch vụ tại khu vực của bạn</h2>
-              <p className="mn-detail-description">Chọn khu vực hoặc gửi địa chỉ để Minh Nhật xác nhận lịch đến.</p>
+              <h2 className="mn-faq-heading">Nhận tư vấn tại khu vực của bạn</h2>
+              <p className="mn-detail-description">Chọn khu vực hoặc gửi thông tin để Minh Nhật gọi lại tư vấn chi tiết.</p>
               <ul className="mt-3 flex flex-wrap gap-3">
                 {PRIORITY_DISTRICTS.map(area => (
                   <li key={area.slug}>
                     <Link
-                      className="inline-flex min-h-[44px] min-w-[60px] items-center justify-center rounded-full border border-[#c6e2f7] bg-white px-4 py-2 text-sm font-bold text-[#05447c] transition-colors hover:border-[#0284c7] hover:bg-[#edf7ff]"
-                      href={`/areas/${area.slug}`}
+                      className="inline-flex min-h-[44px] min-w-[60px] items-center justify-center rounded-full border border-[#DCE8F8] bg-white px-4 py-2 text-sm font-bold text-[#16357A] transition-[transform,border-color,background-color] duration-200 hover:-translate-y-0.5 hover:border-[#0084FF] hover:bg-[#F2F7FF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-sky-400 dark:hover:bg-slate-700"
+                      href="/contact#tu-van"
                     >
                       {area.shortName}
                     </Link>
@@ -121,10 +123,9 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
           <aside className="mn-detail-booking mn-panel" data-reveal="" style={{ '--d': '0.12s' } as React.CSSProperties}>
             <h2>Cần tư vấn?</h2>
             <p>Để lại số điện thoại hoặc nhắn Zalo để Minh Nhật hỗ trợ.</p>
-            <Actions booking />
+            <Actions consultation />
           </aside>
         </div>
-        <Process />
       </div>
       <JsonLdScript data={serviceJsonLd(service.title, `/services/${slug}`, service.imagery.src)} />
       {service.faqs.length > 0 && <JsonLdScript data={faqJsonLd(service.faqs)} />}

@@ -135,36 +135,19 @@ function hasAnyPhrase(haystack: string, phrases: string[]): boolean {
 export function parsePageContext(pagePath?: string): {
   serviceSlug?: string;
   device?: ChatDevice;
-  districtName?: string;
 } {
   if (!pagePath) return {};
   const cleanPath = pagePath.split('?')[0].replace(/\/+$/, '');
 
   let serviceSlug: string | undefined;
-  let districtSlug: string | undefined;
 
   const serviceMatch = /^\/services\/([a-z0-9-]+)$/i.exec(cleanPath);
   if (serviceMatch) {
     serviceSlug = serviceMatch[1].toLowerCase();
   }
 
-  const areaServiceMatch = /^\/areas\/([a-z0-9-]+)\/([a-z0-9-]+)$/i.exec(cleanPath);
-  if (areaServiceMatch) {
-    districtSlug = areaServiceMatch[1].toLowerCase();
-    serviceSlug = areaServiceMatch[2].toLowerCase();
-  } else {
-    const areaMatch = /^\/areas\/([a-z0-9-]+)$/i.exec(cleanPath);
-    if (areaMatch) {
-      districtSlug = areaMatch[1].toLowerCase();
-    }
-  }
-
-  const districtName = districtSlug
-    ? CAN_THO_DISTRICTS.find((d) => d.slug === districtSlug)?.name
-    : undefined;
-
   const device = serviceSlug ? serviceSlugToDevice(serviceSlug) : undefined;
-  return { serviceSlug, device, districtName };
+  return { serviceSlug, device };
 }
 
 export function serviceSlugToDevice(slug?: string): ChatDevice | undefined {
@@ -668,6 +651,10 @@ export function extractTurnSignals(
     'sua tai nha',
     'muon dat',
     'dang ky sua',
+    'gui yeu cau tu van',
+    'yeu cau tu van',
+    'nhan tu van',
+    'can tu van',
   ]);
   const warranty = hasAnyPhrase(expanded, ['bao hanh', 'ho tro sau sua', 'tem bao hanh']);
   const hours = hasAnyPhrase(expanded, [
@@ -866,8 +853,6 @@ export function mergeSessionState(
   }
   if (signals.detectedDistrict) {
     base.district = signals.detectedDistrict.name;
-  } else if (!base.district && pageCtx.districtName) {
-    base.district = pageCtx.districtName;
   }
 
   if (signals.roomAreaM2) base.roomAreaM2 = signals.roomAreaM2;
@@ -986,7 +971,7 @@ function appendSupplementalNotes(
     extras.push(
       signals.detectedDistrict.tier === 'priority'
         ? `Minh Nhật có hỗ trợ tận nơi tại ${signals.detectedDistrict.name}, Cần Thơ.`
-        : `Tại ${signals.detectedDistrict.name}, Cần Thơ, Minh Nhật sắp xếp lịch hẹn theo tuyến — bạn gửi địa chỉ cụ thể để xác nhận khung giờ sớm nhé.`,
+        : `Tại ${signals.detectedDistrict.name}, Cần Thơ, Minh Nhật hỗ trợ theo tuyến — bạn gửi thông tin liên hệ và địa chỉ cụ thể để được tư vấn sớm nhé.`,
     );
   }
 
@@ -1042,7 +1027,7 @@ export function generateDeterministicReply(params: {
     (!session.consultationSubmitted || session.submittedPhone !== session.customerPhone);
 
   let reply = '';
-  let quickReplies: [string, string] = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá & bảo hành'];
+  let quickReplies: [string, string] = ['Gửi yêu cầu tư vấn', 'Cách báo giá & bảo hành'];
   let nextStep: ChatDiagnosticStep = session.diagnosticStep ?? 'idle';
   let safetyAlert = false;
 
@@ -1056,30 +1041,30 @@ export function generateDeterministicReply(params: {
         '1. Dừng sử dụng ngay và chỉ ngắt CB/cầu dao tại vị trí khô ráo, an toàn.\n' +
         '2. Không chạm tay ướt vào vỏ máy, không tự mở nắp và không cố bật lại để thử.\n' +
         `Bạn nên gọi ngay hotline ${snapshot.phoneDisplay} hoặc nhắn Zalo (Kết nối kỹ thuật viên bên dưới) để được hỗ trợ kiểm tra sớm.`;
-      quickReplies = ['Đặt lịch kiểm tra gấp', 'Khu vực hỗ trợ Cần Thơ'];
+      quickReplies = ['Nhận tư vấn kiểm tra gấp', 'Khu vực hỗ trợ Cần Thơ'];
     } else if (signals.safetyHazard === 'elcb-shock') {
       reply =
         'Lưu ý an toàn quan trọng: Khi máy bị tê/rò điện hoặc nhảy CB/bộ chống giật ELCB, tuyệt đối KHÔNG bấm reset hay bật lại nhiều lần để dùng tiếp.\n' +
         'Hãy ngắt nguồn điện tại vị trí khô ráo và giữ khoảng cách với vùng ẩm ướt. Kỹ thuật viên cần đo kiểm cách điện, dây tiếp địa và mạch bảo vệ trước khi sử dụng lại.\n' +
         `Bạn có thể để lại tên + SĐT + khu vực Cần Thơ ngay tại đây hoặc gọi ${snapshot.phoneDisplay} để Minh Nhật ưu tiên kiểm tra.`;
-      quickReplies = ['Đặt lịch kiểm tra ngay', 'Giờ làm việc Minh Nhật'];
+      quickReplies = ['Gửi yêu cầu tư vấn ngay', 'Giờ làm việc Minh Nhật'];
     } else if (signals.safetyHazard === 'water-electric') {
       reply =
         'An toàn trước tiên: Nếu nước đang chảy gần ổ cắm, công tắc hoặc phần điện, hãy tắt thiết bị và chỉ ngắt nguồn tại cầu dao ở chỗ khô ráo (không chạm tay ướt), đồng thời di chuyển đồ điện khỏi vùng rò.\n' +
         'Không tự tháo vỏ hay chọc vật cứng vào ống. Bạn cho mình biết thiết bị và khu vực tại Cần Thơ để sắp xếp thợ kiểm tra sớm nhé.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Kết nối kỹ thuật viên'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Kết nối kỹ thuật viên'];
     } else if (signals.safetyHazard === 'gas-leak') {
       reply =
         'Lưu ý an toàn: Nếu nghi xì gas mạnh ở máy lạnh, hãy tắt máy lạnh, mở thoáng cửa phòng và không tự mở van hay kiểm tra bằng lửa.\n' +
         'Kỹ thuật viên cần kiểm tra mối nối, thử kín và xử lý điểm rò bằng thiết bị chuyên dụng. Bạn nhắn tên, SĐT và khu vực Cần Thơ hoặc gọi ' +
         `${snapshot.phoneDisplay} để được hỗ trợ sớm nhé.`;
-      quickReplies = ['Đặt lịch kiểm tra ngay', 'Quy trình kiểm tra gas'];
+      quickReplies = ['Gửi yêu cầu tư vấn ngay', 'Quy trình kiểm tra gas'];
     } else {
       // water-burst
       reply =
         'Để tránh ngập và hư hại đồ đạc, bạn hãy khóa ngay van nước tổng của khu vực bị rò và ngắt nguồn điện nếu nước chảy gần ổ cắm/thiết bị điện.\n' +
         'Bạn cho mình biết vị trí rò (đường ống nổi hay âm tường) và khu vực tại Cần Thơ để kỹ thuật viên chuẩn bị dụng cụ kiểm tra nhé.';
-      quickReplies = ['Đặt lịch sửa điện nước', 'Đường ống nổi hay âm tường'];
+      quickReplies = ['Nhận tư vấn sửa điện nước', 'Đường ống nổi hay âm tường'];
     }
 
     session.diagnosticStep = nextStep;
@@ -1104,7 +1089,7 @@ export function generateDeterministicReply(params: {
     reply =
       `Mình đã ghi nhận yêu cầu hỗ trợ của ${session.customerName} (${session.customerPhone}) thành công!\n` +
       (summary ? `Thông tin đính kèm cho kỹ thuật viên: ${summary}` + (session.preferredTime ? ` · khung giờ ${session.preferredTime}` : '') + '.\n' : '') +
-      `Nhân viên Điện Lạnh Minh Nhật sẽ gọi lại xác nhận lịch trong thời gian sớm nhất. Nếu cần gấp, bạn có thể gọi trực tiếp ${snapshot.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới.`;
+      `Nhân viên Điện Lạnh Minh Nhật sẽ gọi lại tư vấn trong thời gian sớm nhất. Nếu cần gấp, bạn có thể gọi trực tiếp ${snapshot.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới.`;
     quickReplies = ['Cách chuẩn bị trước khi thợ đến', 'Chính sách bảo hành'];
     return {
       reply,
@@ -1121,8 +1106,8 @@ export function generateDeterministicReply(params: {
   if (params.consultationSaveError && session.customerPhone && session.customerName) {
     session.diagnosticStep = 'idle';
     reply =
-      `Mình đã ghi nhận thông tin của ${session.customerName} (${session.customerPhone}), nhưng hệ thống đặt lịch tạm thời chưa đồng bộ được.\n` +
-      `Để được xếp lịch nhanh không bị gián đoạn, bạn vui lòng gọi trực tiếp hotline ${snapshot.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên (Zalo) bên dưới nhé.`;
+      `Mình đã ghi nhận thông tin của ${session.customerName} (${session.customerPhone}), nhưng hệ thống tiếp nhận tư vấn tạm thời chưa đồng bộ được.\n` +
+      `Để được tư vấn nhanh không bị gián đoạn, bạn vui lòng gọi trực tiếp hotline ${snapshot.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên (Zalo) bên dưới nhé.`;
     quickReplies = ['Giờ làm việc Minh Nhật', 'Khu vực phục vụ Cần Thơ'];
     return {
       reply,
@@ -1145,7 +1130,7 @@ export function generateDeterministicReply(params: {
       (summary ? ` (${summary})` : '') +
       '.\nBạn cho mình xin tên để xưng hô' +
       (session.district ? '' : ' và khu vực/phường tại Cần Thơ') +
-      ' để mình chuyển ngay cho kỹ thuật viên Minh Nhật gọi lại xác nhận lịch nhé!';
+      ' để mình chuyển ngay cho nhân viên Minh Nhật gọi lại tư vấn nhé!';
     quickReplies = ['Cần hỗ trợ hôm nay', 'Cách báo giá & bảo hành'];
     return {
       reply,
@@ -1164,10 +1149,10 @@ export function generateDeterministicReply(params: {
     session.diagnosticStep = 'idle';
     const summary = buildContextSummaryLine(session);
     reply =
-      `Mình đã nhận thông tin đặt lịch của ${session.customerName} (${session.customerPhone})` +
+      `Mình đã nhận yêu cầu tư vấn của ${session.customerName} (${session.customerPhone})` +
       (summary ? ` — ${summary}` : '') +
-      (session.preferredTime ? ` · khung giờ ${session.preferredTime}` : '') +
-      `.\nNhân viên Điện Lạnh Minh Nhật sẽ gọi lại xác nhận lịch sớm nhất. Nếu cần gấp, bạn có thể gọi ${snapshot.phoneDisplay} hoặc nhắn Zalo bên dưới nhé.`;
+      (session.preferredTime ? ` · thời gian thuận tiện ${session.preferredTime}` : '') +
+      `.\nNhân viên Điện Lạnh Minh Nhật sẽ gọi lại tư vấn sớm nhất. Nếu cần gấp, bạn có thể gọi ${snapshot.phoneDisplay} hoặc nhắn Zalo bên dưới nhé.`;
     quickReplies = ['Cách chuẩn bị trước khi thợ đến', 'Chính sách bảo hành'];
     return {
       reply,
@@ -1184,7 +1169,7 @@ export function generateDeterministicReply(params: {
   // 3. OUT-OF-AREA CLARIFICATION
   if (signals.outOfAreaCity) {
     reply =
-      `Hiện Điện Lạnh Minh Nhật tập trung phục vụ tận nơi tại TP. Cần Thơ (trọng tâm ${snapshot.priorityDistricts.join(', ')} và sắp xếp lịch theo tuyến tại ${snapshot.scheduledDistricts.join(', ')}).\n` +
+      `Hiện Điện Lạnh Minh Nhật tập trung phục vụ tận nơi tại TP. Cần Thơ (trọng tâm ${snapshot.priorityDistricts.join(', ')} và hỗ trợ theo tuyến tại ${snapshot.scheduledDistricts.join(', ')}).\n` +
       `Với khu vực ${signals.outOfAreaCity}, bạn vui lòng gọi ${snapshot.phoneDisplay} hoặc nhắn Zalo để kiểm tra xem tuyến kỹ thuật có hỗ trợ được hay không. Mình vẫn sẵn sàng tư vấn cách kiểm tra lỗi thiết bị giúp bạn nhé!`;
     quickReplies = ['Tư vấn lỗi thiết bị', 'Khu vực phục vụ Cần Thơ'];
     return {
@@ -1217,7 +1202,7 @@ export function generateDeterministicReply(params: {
         `Trên ${deviceLabel} ${brandText}, mã lỗi ${entry.code} thường liên quan đến: ${entry.meaning}\n` +
         `Bước kiểm tra an toàn: ${entry.safeCheck}\n` +
         'Lưu ý: Mã lỗi giúp khoanh vùng nhóm nguyên nhân, kỹ thuật viên vẫn cần đo kiểm thực tế để xác định chính xác trước khi báo phương án xử lý.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'];
     }
     session.diagnosticStep = 'idle';
     return {
@@ -1245,11 +1230,10 @@ export function generateDeterministicReply(params: {
     const summary = buildContextSummaryLine(session);
     reply =
       (summary ? `Mình đã ghi nhận thông tin: ${summary}.\n` : '') +
-      'Để đặt lịch kiểm tra tận nơi tại Cần Thơ, bạn chỉ cần nhắn tại đây:\n' +
+      'Để gửi yêu cầu tư vấn tại Cần Thơ, bạn chỉ cần nhắn tại đây:\n' +
       '• Họ tên & số điện thoại\n' +
       (session.district ? '' : '• Phường/quận tại Cần Thơ\n') +
       (session.device ? '' : '• Thiết bị & tình trạng đang gặp\n') +
-      '• Khung giờ thuận tiện (Minh Nhật làm việc 7:30 – 20:00, T2 – CN)\n' +
       `Hoặc gọi nhanh ${snapshot.phoneDisplay} / bấm Kết nối kỹ thuật viên bên dưới nhé.`;
     quickReplies = ['Cách báo giá & bảo hành', 'Khu vực phục vụ Cần Thơ'];
     return {
@@ -1289,7 +1273,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Nếu máy không thổi gió hoặc gió rất yếu, bạn thử kiểm tra tốc độ quạt (Fan) trên remote và xem lưới lọc dàn lạnh có bám bụi dày không nhé.\n' +
         'Nếu lưới lọc sạch mà quạt vẫn không quay hoặc quay rất chậm, hãy tắt máy để tránh nóng mô-tơ/bo mạch và hẹn kỹ thuật viên kiểm tra quạt, tụ và nguồn điện.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1328,7 +1312,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Dàn nóng không chạy thường liên quan đến nguồn cấp ra dàn nóng, tụ khởi động (máy thường), cảm biến hoặc bo mạch điều khiển (máy Inverter).\n' +
         'Bạn nên tắt máy, không bật tắt liên tục và để kỹ thuật viên đo điện áp, kiểm tra dàn nóng rồi báo rõ phương án trước khi sửa nhé.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1344,7 +1328,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Dàn nóng vẫn chạy nhưng phòng không mát (hoặc có bám tuyết) thường do dàn lạnh/dàn nóng quá bẩn giải nhiệt kém, thiếu gas/rò rỉ mạch lạnh, hoặc block chạy yếu.\n' +
         'Trường hợp này cần kỹ thuật viên đo áp suất, kiểm tra dàn nóng/dàn lạnh thực tế để phân biệt rõ giữa vệ sinh hay xử lý rò rỉ/sửa chữa trước khi báo giá.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Bao lâu nên vệ sinh máy?'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Bao lâu nên vệ sinh máy?'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1364,7 +1348,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Nước nhỏ trực tiếp từ mặt trước dàn lạnh thường do máng nước hoặc ống thoát bị nghẹt bụi bẩn, lưới lọc bám dày gây đóng tuyết tan ra, hoặc máy bị nghiêng.\n' +
         'Dịch vụ phù hợp trước tiên là vệ sinh máy lạnh kết hợp thông kiểm tra đường thoát nước; nếu nghiêng máy hoặc hỏng linh kiện, thợ sẽ báo rõ sau khi kiểm tra.';
-      quickReplies = ['Đặt lịch vệ sinh & kiểm tra', 'Cách báo giá trước khi làm'];
+      quickReplies = ['Nhận tư vấn vệ sinh & kiểm tra', 'Cách báo giá trước khi làm'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1380,7 +1364,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Nước rò dọc đường ống hoặc trên tường thường liên quan đến lớp bảo ôn (gen cách nhiệt) bị hở/rách gây đọng sương, độ dốc ống thoát nước chưa đạt, hoặc mối nối ống bị lỏng.\n' +
         'Bạn nên chụp lại vị trí nước rò để kỹ thuật viên khảo sát đường ống và thống nhất cách xử lý triệt để trước khi làm nhé.';
-      quickReplies = ['Đặt lịch kiểm tra đường ống', 'Cách báo giá trước khi làm'];
+      quickReplies = ['Nhận tư vấn kiểm tra đường ống', 'Cách báo giá trước khi làm'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1400,7 +1384,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Khi nước vẫn đọng trong lồng, máy giặt sẽ tự động không chuyển sang chu trình vắt để bảo vệ động cơ.\n' +
         'Bạn có thể kiểm tra ống xả phía sau xem có bị gập/nghẹt không. Nếu ống thông thoáng mà nước vẫn không thoát, khả năng cao liên quan lọc cặn, bơm xả/van xả hoặc cảm biến mực nước — cần thợ kiểm tra trực tiếp nhé.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1416,7 +1400,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Nếu máy đã xả hết nước nhưng vẫn không vắt, bạn thử kiểm tra xem quần áo có bị dồn lệch về một phía không và cửa/nắp máy đã đóng sát chưa.\n' +
         'Nếu dàn đều đồ mà máy vẫn đứng hoặc báo lỗi, nguyên nhân có thể nằm ở công tắc cửa, dây curoa (máy truyền động gián tiếp), cảm biến cân bằng hoặc bo điều khiển. Minh Nhật có thể đến kiểm tra và báo giá trước khi sửa.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Máy có hiển thị mã lỗi?'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Máy có hiển thị mã lỗi?'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1441,7 +1425,7 @@ export function generateDeterministicReply(params: {
         '• Dàn lạnh bị đóng tuyết dày làm nghẹt đường gió (do lỗi bộ xả đá/cảm biến).\n' +
         '• Quạt gió ngăn đông hoặc cửa gió (damper) hoạt động bất thường.\n' +
         'Bạn kiểm tra lại cửa tủ đã đóng kín và thử sắp thoáng khe gió; không dùng vật nhọn cạy đá. Nếu sau vài giờ vẫn không mát hơn, nên hẹn thợ kiểm tra xả đá và quạt nhé.';
-      quickReplies = ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1457,7 +1441,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Khi cả ngăn đông và ngăn mát đều không lạnh, nguyên nhân thường liên quan đến nguồn cấp, cảm biến nhiệt, bo mạch điều khiển, mạch làm lạnh (thiếu/nghẹt gas) hoặc block (máy nén).\n' +
         'Bạn hạn chế mở cửa tủ để giữ thực phẩm và kiểm tra phích cắm/đèn trong tủ có sáng không. Không cần rút cắm liên tục — hãy hẹn kỹ thuật viên đo kiểm thực tế để xác định đúng lỗi trước khi báo giá nhé.';
-      quickReplies = ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1477,7 +1461,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Minh Nhật có nhận tháo máy lạnh mà chưa lắp lại ngay. Kỹ thuật viên sẽ kiểm tra tình trạng máy, thu hồi/khóa môi chất theo tình trạng thực tế, ngắt nguồn an toàn, tháo máy và bọc bảo vệ đầu ống, dây điện để bạn cất giữ hoặc vận chuyển.\n' +
         'Bạn cho mình biết số lượng máy, tầng lắp đặt và khu vực Cần Thơ để sắp lịch nhé.';
-      quickReplies = ['Đặt lịch tháo máy lạnh', 'Cách báo giá tháo máy'];
+      quickReplies = ['Nhận tư vấn tháo máy lạnh', 'Cách báo giá tháo máy'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1493,7 +1477,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Với nhu cầu tháo, di dời và lắp lại tại vị trí mới, Minh Nhật sẽ tách rõ các hạng mục tháo máy, vận chuyển (nếu cần), công lắp lại và vật tư tại nơi mới (những phần ống đồng/giá đỡ dùng lại được sẽ được kiểm tra và trao đổi rõ trước khi làm).\n' +
         'Bạn cho mình biết địa chỉ tháo, địa chỉ lắp mới tại Cần Thơ và tầng lắp đặt để thợ khảo sát chuẩn xác nhé.';
-      quickReplies = ['Đặt lịch di dời máy lạnh', 'Có dùng lại ống đồng cũ?'];
+      quickReplies = ['Nhận tư vấn di dời máy lạnh', 'Có dùng lại ống đồng cũ?'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1515,12 +1499,12 @@ export function generateDeterministicReply(params: {
       reply =
         `Điện Lạnh Minh Nhật không áp dụng một mức giá cố định khi chưa xem thực tế. Với dịch vụ ${activeService.name.toLowerCase()}, kỹ thuật viên sẽ kiểm tra trực tiếp, giải thích nguyên nhân và báo rõ phương án + chi phí trước — bạn đồng ý mới tiến hành.\n` +
         `${activeService.costFactors}`;
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Chính sách bảo hành'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Chính sách bảo hành'];
     } else {
       reply =
         'Điện Lạnh Minh Nhật kiểm tra tình trạng thiết bị thực tế tại nhà, giải thích rõ nguyên nhân và báo phương án + chi phí minh bạch trước khi làm — bạn đồng ý mới thực hiện.\n' +
         'Bạn cho mình biết thiết bị cần hỗ trợ (máy lạnh, máy giặt, tủ lạnh, điện nước...), tình trạng đang gặp và phường/quận tại Cần Thơ để mình tư vấn sát hơn nhé.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'];
     }
     session.diagnosticStep = 'idle';
     return {
@@ -1544,18 +1528,18 @@ export function generateDeterministicReply(params: {
         `Với phòng khoảng ${signals.roomAreaM2}m², công suất máy lạnh tham khảo thường là ${recommendAcHorsepower(signals.roomAreaM2)}.\n` +
         'Thực tế còn phụ thuộc độ cao trần, hướng nắng chiếu trực tiếp, cửa kính, số người và thiết bị tỏa nhiệt trong phòng.\n' +
         'Khi lắp đặt tại Cần Thơ, Minh Nhật khảo sát vị trí dàn lạnh/dàn nóng, đường ống, hút chân không theo yêu cầu máy và báo rõ công lắp tách riêng vật tư trước khi làm.';
-      quickReplies = ['Đặt lịch khảo sát lắp đặt', 'Có dùng lại ống đồng cũ?'];
+      quickReplies = ['Nhận tư vấn lắp đặt', 'Có dùng lại ống đồng cũ?'];
     } else if (hasAnyPhrase(signals.expanded, ['ong dong cu', 'dung lai ong', 'tan dung ong'])) {
       reply =
         'Đường ống đồng cũ có dùng lại được hay không cần kiểm tra độ dày, độ kín, kích thước ống và sự tương thích với loại gas/công suất máy mới.\n' +
         'Kỹ thuật viên Minh Nhật sẽ khảo sát thực tế và trao đổi rõ vật tư nào tận dụng được, phần nào cần thay mới trước khi thi công.';
-      quickReplies = ['Đặt lịch khảo sát lắp đặt', 'Quy trình lắp đặt máy lạnh'];
+      quickReplies = ['Nhận tư vấn lắp đặt', 'Quy trình lắp đặt máy lạnh'];
     } else {
       reply =
         'Minh Nhật nhận lắp đặt máy lạnh mới và lắp lại máy đã qua sử dụng cho nhà ở, phòng trọ, cửa hàng tại Cần Thơ.\n' +
         'Quy trình gồm: khảo sát vị trí dàn lạnh/dàn nóng, giá đỡ, tuyến ống và nguồn điện -> thống nhất công lắp & vật tư -> lắp đặt, kiểm tra kín, hút chân không theo yêu cầu máy và chạy thử bàn giao.\n' +
         'Bạn cho mình biết diện tích phòng hoặc model máy, tầng lắp đặt và khu vực Cần Thơ để tư vấn kỹ hơn nhé.';
-      quickReplies = ['Đặt lịch khảo sát lắp đặt', 'Phòng 18m2 lắp mấy ngựa?'];
+      quickReplies = ['Nhận tư vấn lắp đặt', 'Phòng 18m2 lắp mấy ngựa?'];
     }
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
@@ -1596,7 +1580,7 @@ export function generateDeterministicReply(params: {
     reply =
       'Không phải máy lạnh yếu là cần nạp gas ngay đâu bạn. Hệ thống gas là mạch kín nên cần kiểm tra lọc gió, dàn nóng và đo áp suất thực tế trước.\n' +
       'Nếu thật sự thiếu môi chất (R32, R410A hoặc R22 theo nhãn máy), kỹ thuật viên sẽ tìm và xử lý điểm rò rỉ trước khi nạp bổ sung để tránh bị xì lại, đồng thời báo rõ từng hạng mục trước khi làm.';
-    quickReplies = ['Đặt lịch đo gas & kiểm tra', 'Máy lạnh mình đang không mát'];
+    quickReplies = ['Nhận tư vấn đo gas & kiểm tra', 'Máy lạnh mình đang không mát'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -1619,7 +1603,7 @@ export function generateDeterministicReply(params: {
         '• Đóng kín cửa, kéo rèm hạn chế nắng chiếu trực tiếp và không đặt đồ che cửa gió.\n' +
         '• Vệ sinh lưới lọc và bảo dưỡng định kỳ để dàn trao đổi nhiệt hoạt động tốt.\n' +
         'Nếu máy chạy rất lâu mà phòng vẫn không mát, nên kiểm tra kỹ thuật sớm nhé.';
-      quickReplies = ['Bao lâu nên vệ sinh máy?', 'Đặt lịch vệ sinh máy lạnh'];
+      quickReplies = ['Bao lâu nên vệ sinh máy?', 'Nhận tư vấn vệ sinh máy lạnh'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1676,8 +1660,8 @@ export function generateDeterministicReply(params: {
       session.diagnosticStep = 'idle';
       reply =
         'Máy lạnh tự ngắt hoặc nháy đèn (ví dụ đèn Timer) thường là tín hiệu bảo vệ khi cảm biến, quạt, dàn nóng quá nhiệt, nguồn điện chập chờn hoặc bo mạch gặp sự cố.\n' +
-        'Bạn thử ghi lại hãng máy và mã lỗi (nếu có) — không nên bật tắt liên tục nhiều lần. Nhắn hãng/mã lỗi tại đây để mình tra cứu giúp hoặc đặt lịch kỹ thuật viên đo kiểm nhé.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'];
+        'Bạn thử ghi lại hãng máy và mã lỗi (nếu có) — không nên bật tắt liên tục nhiều lần. Nhắn hãng/mã lỗi tại đây để mình tra cứu giúp hoặc gửi yêu cầu tư vấn để kỹ thuật viên hỗ trợ nhé.';
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1696,7 +1680,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Máy lạnh kêu lớn hoặc rung bất thường có thể do cánh quạt dàn lạnh bám bụi lệch tâm, vỏ máy/ốc giá đỡ dàn nóng lỏng, bạc đạn quạt mòn hoặc máy nén rung.\n' +
         'Bạn cho biết tiếng kêu phát ra từ dàn lạnh trong phòng hay dàn nóng bên ngoài, và khu vực Cần Thơ để kỹ thuật viên kiểm tra chính xác nhé.';
-      quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Vệ sinh máy lạnh định kỳ'];
+      quickReplies = ['Gửi yêu cầu tư vấn', 'Vệ sinh máy lạnh định kỳ'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1716,7 +1700,7 @@ export function generateDeterministicReply(params: {
         'Gia đình nên vệ sinh máy lạnh khoảng 3–6 tháng/lần; phòng nhiều bụi, có trẻ nhỏ hoặc quán/văn phòng chạy nhiều giờ nên làm khoảng 2–3 tháng/lần.\n' +
         'Khi vệ sinh, kỹ thuật viên Minh Nhật che chắn bạt hứng sạch sẽ, xịt rửa dàn lạnh, làm sạch lưới lọc, quạt, thông đường thoát nước, kiểm tra dàn nóng và chạy thử bàn giao.\n' +
         'Nhà bạn có mấy máy và ở khu vực nào tại Cần Thơ để mình hỗ trợ sắp lịch nhé?';
-      quickReplies = ['Đặt lịch vệ sinh máy lạnh', 'Cách báo giá vệ sinh'];
+      quickReplies = ['Nhận tư vấn vệ sinh máy lạnh', 'Cách báo giá vệ sinh'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1755,7 +1739,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Máy giặt không xả nước thường liên quan đến ống xả bị gập/tắc, lọc rác bơm xả bị kẹt dị vật (cúc áo, đồng xu, cặn vải), hỏng bơm xả/van xả hoặc bo mạch.\n' +
         'Bạn kiểm tra ống xả phía sau không bị gập; nếu mở lọc rác phía trước nhớ rút điện và đặt khay hứng nước. Nếu nước vẫn không thoát, hẹn thợ Minh Nhật kiểm tra tại nhà nhé.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1773,7 +1757,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Máy giặt không cấp nước hoặc nước vào yếu thường do vòi khóa chưa mở hết, áp lực nước nhà yếu, lưới lọc ở đầu dây cấp bám cặn, hỏng van cấp nước hoặc cảm biến mực nước.\n' +
         'Bạn kiểm tra nguồn nước và lưới lọc đầu van cấp trước; nếu nước nguồn mạnh mà máy vẫn không cấp, kỹ thuật viên cần đo van cấp và bo mạch nhé.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1791,7 +1775,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Máy giặt cửa trước không mở được cửa thường do lồng vẫn còn nước, chốt an toàn chưa nhả (chờ khoảng 2–5 phút sau khi kết thúc chương trình), hoặc lỗi công tắc khóa cửa.\n' +
         'Bạn tuyệt đối không giật mạnh tay nắm vì dễ gãy lẫy cửa. Nếu rút điện 5 phút và lồng không còn nước mà cửa vẫn kẹt, hẹn thợ hỗ trợ mở và kiểm tra khóa cửa an toàn nhé.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1809,7 +1793,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Máy giặt rung mạnh hoặc kêu to khi vắt có thể do chân máy đặt chưa cân bằng, quần áo xoắn dồn một bên, hoặc mòn ty treo/giảm xóc, bạc đạn lồng.\n' +
         'Bạn thử kiểm tra độ cân bằng 4 chân máy và dàn đều đồ trước; nếu chạy ít đồ vẫn kêu cọc cọc/rền lớn, kỹ thuật viên cần kiểm tra trực tiếp trước khi đề xuất thay linh kiện nhé.';
-      quickReplies = ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1828,7 +1812,7 @@ export function generateDeterministicReply(params: {
         'Máy giặt có mùi hôi hoặc quần áo dính cặn bẩn thường do lồng giặt lâu ngày đóng cặn bột giặt, gioăng cao su cửa, khay nước giặt và lọc xơ vải bị bẩn.\n' +
         'Chế độ tự vệ sinh của máy chỉ hỗ trợ một phần; Minh Nhật nhận vệ sinh cả máy cửa trên và cửa trước, kiểm tra tình trạng máy và thống nhất phạm vi tháo lắp + báo giá trước khi làm.\n' +
         'Máy nhà bạn là cửa trên hay cửa trước và ở khu vực nào tại Cần Thơ vậy?';
-      quickReplies = ['Đặt lịch vệ sinh máy giặt', 'Cách báo giá vệ sinh'];
+      quickReplies = ['Nhận tư vấn vệ sinh máy giặt', 'Cách báo giá vệ sinh'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1904,7 +1888,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Tủ lạnh đóng tuyết dày bất thường (nhất là dòng tủ chống đóng tuyết) thường liên quan đến cửa tủ hở gioăng hút ẩm vào, hoặc lỗi hệ thống xả đá (cảm biến, cầu chì nhiệt, điện trở xả đá, timer/bo).\n' +
         'Lưu ý: Tuyệt đối KHÔNG dùng dao hoặc vật nhọn cạy đá vì rất dễ thủng dàn lạnh gây xì gas. Hãy hẹn thợ kiểm tra hệ thống xả đá và độ kín gioăng nhé.';
-      quickReplies = ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1921,7 +1905,7 @@ export function generateDeterministicReply(params: {
       reply =
         'Tủ lạnh rò nước trong ngăn hoặc dưới sàn thường do nghẹt lỗ thoát nước xả đá phía sau, khay hứng nước thải bị đầy/nứt, hoặc gioăng cửa hở gây đọng sương nhiều.\n' +
         'Bạn cho mình biết nước chảy từ trong ngăn mát hay dưới gầm tủ và khu vực Cần Thơ để kỹ thuật viên kiểm tra xử lý gọn nhé.';
-      quickReplies = ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
+      quickReplies = ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'];
       return {
         reply: appendSupplementalNotes(reply, signals, session, snapshot),
         quickReplies: normalizeQuickReplies(quickReplies),
@@ -1959,7 +1943,7 @@ export function generateDeterministicReply(params: {
       'Với máy nước nóng lạnh tắm (trực tiếp hoặc gián tiếp), yếu tố an toàn điện luôn là ưu tiên hàng đầu.\n' +
       'Nếu nước không nóng, nóng chập chờn hoặc rò nước, bạn không nên tự mở vỏ máy. Kỹ thuật viên Minh Nhật sẽ kiểm tra nguồn cấp, dây tiếp địa, áp lực nước, bộ chống giật ELCB và linh kiện rồi báo phương án trước khi làm.\n' +
       'Máy nhà bạn là loại trực tiếp hay gián tiếp, và đang cần sửa hay lắp mới?';
-    quickReplies = ['Đặt lịch kiểm tra máy tắm', 'Cách báo giá trước khi làm'];
+    quickReplies = ['Nhận tư vấn kiểm tra máy tắm', 'Cách báo giá trước khi làm'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -1978,7 +1962,7 @@ export function generateDeterministicReply(params: {
     reply =
       'Với máy nước uống nóng lạnh, bạn kiểm tra giúp 2 công tắc nóng/lạnh riêng ở mặt sau máy đã bật chưa và khe tản nhiệt phía sau có bị sát tường quá không.\n' +
       'Nếu bên nóng/bên lạnh vẫn không hoạt động hoặc bị rò nước ở vòi/bình chứa, Minh Nhật có thể kiểm tra rơ-le nhiệt, thanh đốt, cụm làm lạnh (chip hoặc block) và báo giá trước khi sửa.';
-    quickReplies = ['Đặt lịch sửa cây nước', 'Cách báo giá trước khi làm'];
+    quickReplies = ['Nhận tư vấn sửa cây nước', 'Cách báo giá trước khi làm'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -1997,7 +1981,7 @@ export function generateDeterministicReply(params: {
     reply =
       'Minh Nhật nhận kiểm tra và sửa chữa điện nước dân dụng tại Cần Thơ: xử lý rò rỉ ống nước, thay vòi/van/bồn rửa, kiểm tra ổ cắm, công tắc và lắp đặt thiết bị.\n' +
       'Nếu nước đang rò nhiều, bạn khóa tạm van khóa khu vực đó lại nhé. Kỹ thuật viên sẽ khảo sát thực tế (đường nổi hay âm tường), thống nhất vật tư và báo giá trước khi thi công.';
-    quickReplies = ['Đặt lịch sửa điện nước', 'Cách báo giá & vật tư'];
+    quickReplies = ['Nhận tư vấn sửa điện nước', 'Cách báo giá & vật tư'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2015,7 +1999,7 @@ export function generateDeterministicReply(params: {
     reply =
       'Điện Lạnh Minh Nhật có bảo hành rõ ràng theo từng hạng mục công việc. Trước khi sửa chữa hoặc thay linh kiện, kỹ thuật viên sẽ trao đổi cụ thể phạm vi bảo hành, thời hạn và điều kiện áp dụng để bạn nắm rõ trước khi quyết định.\n' +
       'Thông tin công việc được ghi nhận để hỗ trợ kịp thời khi bạn cần.';
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Quy trình làm việc Minh Nhật'];
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Quy trình làm việc Minh Nhật'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2031,8 +2015,8 @@ export function generateDeterministicReply(params: {
     session.diagnosticStep = 'idle';
     reply =
       `Điện Lạnh Minh Nhật tiếp nhận và hỗ trợ từ ${snapshot.workHours}, tất cả các ngày ${snapshot.workDays} (bao gồm Thứ 7 và Chủ nhật).\n` +
-      `Bạn có thể để lại tên, SĐT và khung giờ mong muốn ngay trong khung chat này, hoặc gọi ${snapshot.phoneDisplay} để xếp lịch thuận tiện nhé.`;
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'];
+      `Bạn có thể để lại tên và SĐT ngay trong khung chat này, hoặc gọi ${snapshot.phoneDisplay} để được tư vấn thuận tiện nhé.`;
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot, { hours: true }),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2052,7 +2036,7 @@ export function generateDeterministicReply(params: {
       `• Giờ tiếp nhận: ${snapshot.workHours} (${snapshot.workDays})\n` +
       `• Địa chỉ cơ sở: ${snapshot.address}\n` +
       'Bạn cũng có thể bấm nút Kết nối kỹ thuật viên bên dưới để nhắn Zalo trực tiếp hoặc để lại SĐT ngay tại đây nhé.';
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'];
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot, { hours: true }),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2072,17 +2056,17 @@ export function generateDeterministicReply(params: {
         d.tier === 'priority'
           ? `Có bạn nhé! ${d.name} thuộc khu vực phục vụ tận nơi trọng tâm của Điện Lạnh Minh Nhật tại Cần Thơ` +
             (d.slug === 'cai-rang' ? ' (cơ sở Minh Nhật cũng đặt tại Cái Răng).' : '.') +
-            '\nBạn đang cần hỗ trợ thiết bị nào và khung giờ nào thuận tiện để kỹ thuật viên qua kiểm tra?'
-          : `Minh Nhật có hỗ trợ khu vực ${d.name}, Cần Thơ và sắp xếp lịch hẹn theo tuyến.\n` +
-            'Bạn cho mình biết thiết bị cần kiểm tra, địa chỉ cụ thể và khung giờ mong muốn (hoặc để lại tên + SĐT) để Minh Nhật xác nhận lịch sớm nhé.';
+            '\nBạn đang cần hỗ trợ thiết bị nào? Cứ để lại tên và SĐT để Minh Nhật gọi lại tư vấn nhé!'
+          : `Minh Nhật có hỗ trợ khu vực ${d.name}, Cần Thơ theo tuyến.\n` +
+            'Bạn cho mình biết thiết bị cần kiểm tra và để lại tên + SĐT để Minh Nhật gọi lại tư vấn sớm nhé.';
     } else {
       reply =
         `Điện Lạnh Minh Nhật phục vụ tận nơi tại TP. Cần Thơ:\n` +
         `• Khu vực trọng tâm: ${snapshot.priorityDistricts.join(', ')}.\n` +
-        `• Khu vực sắp xếp lịch theo tuyến: ${snapshot.scheduledDistricts.join(', ')}.\n` +
+        `• Khu vực hỗ trợ theo tuyến: ${snapshot.scheduledDistricts.join(', ')}.\n` +
         'Bạn ở phường/quận nào và cần kiểm tra thiết bị nào để mình hỗ trợ nhé?';
     }
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Giờ làm việc Minh Nhật'];
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Giờ làm việc Minh Nhật'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot, { area: true }),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2111,7 +2095,7 @@ export function generateDeterministicReply(params: {
         '4. Thực hiện phần việc đã thống nhất và chạy thử ổn định.\n' +
         '5. Bàn giao và hướng dẫn sử dụng, hỗ trợ sau sửa.';
     }
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Chính sách bảo hành'];
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Chính sách bảo hành'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2151,7 +2135,7 @@ export function generateDeterministicReply(params: {
       ? `Chào bạn! Mình là trợ lý AI của Điện Lạnh Minh Nhật. Bạn đang quan tâm dịch vụ ${activeService.name.toLowerCase()} phải không? Bạn mô tả tình trạng thiết bị hoặc câu hỏi để mình tư vấn nhanh nhé.`
       : 'Chào bạn! Mình là trợ lý AI của Điện Lạnh Minh Nhật tại Cần Thơ. Bạn đang cần kiểm tra, sửa chữa, vệ sinh hay lắp đặt máy lạnh, máy giặt, tủ lạnh hay điện nước?';
     quickReplies = activeService
-      ? [`Tư vấn ${activeService.name.toLowerCase()}`.slice(0, 36), 'Đặt lịch kiểm tra tại nhà']
+      ? [`Tư vấn ${activeService.name.toLowerCase()}`.slice(0, 36), 'Gửi yêu cầu tư vấn']
       : ['Máy lạnh không lạnh', 'Máy giặt có mùi hôi'];
     return {
       reply,
@@ -2168,7 +2152,7 @@ export function generateDeterministicReply(params: {
     session.diagnosticStep = 'idle';
     reply =
       `Cảm ơn bạn đã liên hệ Điện Lạnh Minh Nhật! Khi nào cần hỗ trợ kiểm tra thiết bị tại Cần Thơ, bạn cứ nhắn tại đây hoặc gọi ${snapshot.phoneDisplay} nhé.`;
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'];
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'];
     return {
       reply,
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2184,7 +2168,7 @@ export function generateDeterministicReply(params: {
     session.diagnosticStep = 'idle';
     reply =
       'Mình là trợ lý kỹ thuật chuyên hỗ trợ về máy lạnh, máy giặt, tủ lạnh, điện nước và máy nước nóng tại Cần Thơ của Điện Lạnh Minh Nhật nên chưa hỗ trợ tốt chủ đề ngoài lĩnh vực này.\n' +
-      'Nếu thiết bị trong nhà bạn đang gặp lỗi, cần vệ sinh hay đặt lịch thợ kiểm tra, cứ nhắn mình nhé!';
+      'Nếu thiết bị trong nhà bạn đang gặp lỗi, cần vệ sinh hay cần tư vấn kiểm tra, cứ nhắn mình nhé!';
     quickReplies = ['Máy lạnh không lạnh', 'Xem các dịch vụ Minh Nhật'];
     return {
       reply,
@@ -2201,7 +2185,7 @@ export function generateDeterministicReply(params: {
     reply =
       'Mình đã nhận ảnh thiết bị bạn gửi. Bạn mô tả thêm ngắn gọn tình trạng đang gặp (ví dụ: không lạnh, chảy nước, báo mã lỗi gì) và khu vực tại Cần Thơ để mình tư vấn sát hơn nhé.\n' +
       'Để kỹ thuật viên xem trực tiếp ảnh gốc độ phân giải cao, bạn cũng có thể gửi qua mục Kết nối kỹ thuật viên bên dưới.';
-    quickReplies = ['Máy lạnh không lạnh', 'Đặt lịch kiểm tra tại nhà'];
+    quickReplies = ['Máy lạnh không lạnh', 'Gửi yêu cầu tư vấn'];
     return {
       reply,
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2233,8 +2217,8 @@ export function generateDeterministicReply(params: {
   if (retrieved.length > 0 && retrieved[0].score >= 4) {
     const top = retrieved[0];
     session.diagnosticStep = 'idle';
-    reply = `${top.body}\n\nNếu bạn cần tư vấn sát hơn theo tình trạng máy thực tế hoặc đặt lịch kỹ thuật viên tại Cần Thơ, cứ nhắn thêm thông tin nhé.`;
-    quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá & bảo hành'];
+    reply = `${top.body}\n\nNếu bạn cần tư vấn sát hơn theo tình trạng máy thực tế tại Cần Thơ, cứ nhắn thêm thông tin nhé.`;
+    quickReplies = ['Gửi yêu cầu tư vấn', 'Cách báo giá & bảo hành'];
     return {
       reply: appendSupplementalNotes(reply, signals, session, snapshot),
       quickReplies: normalizeQuickReplies(quickReplies),
@@ -2251,7 +2235,7 @@ export function generateDeterministicReply(params: {
   reply = contextLine
     ? `Mình đã ghi nhận (${contextLine}). Để tư vấn chính xác hơn, bạn cho mình biết thêm hiện tượng cụ thể của thiết bị (không lạnh, chảy nước, báo mã lỗi, kêu to...) hoặc để lại tên + SĐT nếu muốn kỹ thuật viên Minh Nhật gọi lại hỗ trợ tại Cần Thơ nhé.`
     : `Mình đã nhận thông tin của bạn. Để tư vấn sát nhất, bạn cho mình biết thiết bị đang gặp vấn đề gì (máy lạnh, máy giặt, tủ lạnh, điện nước...), hiện tượng cụ thể và phường/quận tại Cần Thơ nhé. Nếu cần gấp, bạn có thể gọi ${snapshot.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới.`;
-  quickReplies = ['Đặt lịch kiểm tra tại nhà', 'Xem các dịch vụ Minh Nhật'];
+  quickReplies = ['Gửi yêu cầu tư vấn', 'Xem các dịch vụ Minh Nhật'];
 
   return {
     reply: appendSupplementalNotes(reply, signals, session, snapshot),

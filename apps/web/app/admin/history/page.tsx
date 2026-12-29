@@ -61,7 +61,6 @@ const resourceOptions = [
   { value: 'media', label: 'Media' },
   { value: 'seo', label: 'SEO' },
   { value: 'blog', label: 'Blog' },
-  { value: 'bookings', label: 'Lịch hẹn' },
   { value: 'users', label: 'Người dùng' },
   { value: 'roles', label: 'Vai trò' },
 ];
@@ -219,7 +218,7 @@ function ChangedFieldsTable({ item }: { item: AdminHistoryItem }) {
 
   if (visibleChanges.length === 0) {
     return (
-      <div className="rounded-md border bg-white p-4 text-sm font-semibold text-slate-600">
+      <div className="rounded-md border bg-white p-4 text-sm font-semibold text-[#475569]">
         Không có nội dung hiển thị trên form bị thay đổi.
       </div>
     );
@@ -227,14 +226,14 @@ function ChangedFieldsTable({ item }: { item: AdminHistoryItem }) {
 
   return (
     <div className="overflow-hidden rounded-md border bg-white">
-      <div className="border-b bg-slate-50 px-4 py-3">
-        <p className="text-sm font-black uppercase text-slate-600">
+      <div className="border-b bg-[#F2F7FF] px-4 py-3">
+        <p className="text-sm font-black uppercase text-[#475569]">
           Nội dung đã thay đổi ({contentChanges.length})
         </p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-black uppercase text-slate-500">
+          <thead className="bg-[#F2F7FF] text-xs font-black uppercase text-[#475569]">
             <tr>
               <th className="w-48 px-4 py-3">Field</th>
               <th className="px-4 py-3">Trước</th>
@@ -245,8 +244,8 @@ function ChangedFieldsTable({ item }: { item: AdminHistoryItem }) {
             {visibleChanges.map((change) => (
               <tr key={change.field} className="align-top">
                 <td className="px-4 py-3">
-                  <p className="font-black text-slate-900">{change.label}</p>
-                  <p className="mt-1 font-mono text-xs font-semibold text-slate-500">{change.field}</p>
+                  <p className="font-black text-[#16357A]">{change.label}</p>
+                  <p className="mt-1 font-mono text-xs font-semibold text-[#475569]">{change.field}</p>
                 </td>
                 <td className="px-4 py-3">
                   <ValueBlock value={change.beforeValue} tone="before" />
@@ -261,12 +260,12 @@ function ChangedFieldsTable({ item }: { item: AdminHistoryItem }) {
       </div>
       {contentChanges.length > 0 && systemChanges.length > 0 ? (
         <details className="border-t px-4 py-3">
-          <summary className="cursor-pointer text-sm font-bold text-slate-600">
+          <summary className="cursor-pointer text-sm font-bold text-[#475569]">
             Xem {systemChanges.length} thay đổi hệ thống
           </summary>
           <div className="mt-3 grid gap-2">
             {systemChanges.map((change) => (
-              <div key={change.field} className="rounded-md bg-slate-50 p-3 text-xs font-semibold text-slate-600">
+              <div key={change.field} className="rounded-md bg-[#F2F7FF] p-3 text-xs font-semibold text-[#475569]">
                 {change.label}: {formatValue(change.beforeValue)} {'->'} {formatValue(change.afterValue)}
               </div>
             ))}
@@ -351,13 +350,13 @@ function AdminHistoryPageContent() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold">Lịch sử quản trị</h1>
-          <p className="mt-2 text-sm font-semibold text-slate-500">Tổng số: {data?.total ?? 0}</p>
+          <p className="mt-2 text-sm font-semibold text-[#475569]">Tổng số: {data?.total ?? 0}</p>
         </div>
       </div>
 
       <div className="mt-6 flex flex-col gap-3 rounded-md border bg-white p-4 lg:flex-row lg:items-end">
         <div className="grid flex-1 gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm font-bold text-slate-700">
+          <label className="grid gap-1 text-sm font-bold text-[#334155]">
             Loại thao tác
             <select
               value={actionFilter}
@@ -365,7 +364,7 @@ function AdminHistoryPageContent() {
                 setActionFilter(event.target.value);
                 setExpandedId(null);
               }}
-              className="h-10 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 rounded-md border border-[#DCE8F8] bg-white px-3 text-sm font-semibold text-[#16357A] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
               {actionOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -375,7 +374,7 @@ function AdminHistoryPageContent() {
             </select>
           </label>
 
-          <label className="grid gap-1 text-sm font-bold text-slate-700">
+          <label className="grid gap-1 text-sm font-bold text-[#334155]">
             Phân hệ
             <select
               value={resourceFilter}
@@ -383,7 +382,7 @@ function AdminHistoryPageContent() {
                 setResourceFilter(event.target.value);
                 setExpandedId(null);
               }}
-              className="h-10 rounded-md border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-10 rounded-md border border-[#DCE8F8] bg-white px-3 text-sm font-semibold text-[#16357A] outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             >
               {resourceOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -401,17 +400,17 @@ function AdminHistoryPageContent() {
       </div>
 
       <div className="mt-6 overflow-hidden rounded-md border bg-white">
-        {!token ? <p className="p-4 text-sm text-slate-600">Vui lòng đăng nhập.</p> : null}
-        {isLoading ? <p className="p-4 text-sm text-slate-600">Đang tải...</p> : null}
+        {!token ? <p className="p-4 text-sm text-[#475569]">Vui lòng đăng nhập.</p> : null}
+        {isLoading ? <p className="p-4 text-sm text-[#475569]">Đang tải...</p> : null}
 
         {!isLoading && token && data?.items.length === 0 ? (
-          <p className="p-4 text-sm text-slate-600">Không có lịch sử phù hợp.</p>
+          <p className="p-4 text-sm text-[#475569]">Không có lịch sử phù hợp.</p>
         ) : null}
 
         {data?.items.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] border-collapse text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-black uppercase text-slate-500">
+              <thead className="bg-[#F2F7FF] text-xs font-black uppercase text-[#475569]">
                 <tr>
                   <th className="px-4 py-3">Thời gian</th>
                   <th className="px-4 py-3">Thao tác</th>
@@ -430,26 +429,26 @@ function AdminHistoryPageContent() {
                   return (
                     <Fragment key={item.id}>
                       <tr className="align-top">
-                        <td className="px-4 py-3 font-semibold text-slate-900">{formatDate(item.createdAt)}</td>
+                        <td className="px-4 py-3 font-semibold text-[#16357A]">{formatDate(item.createdAt)}</td>
                         <td className="px-4 py-3">
-                          <span className="rounded bg-slate-900 px-2 py-1 text-xs font-black uppercase text-white">
+                          <span className="rounded bg-[#16357A] px-2 py-1 text-xs font-black uppercase text-white">
                             {actionLabels[item.action]}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-bold text-slate-700">
+                        <td className="px-4 py-3 font-bold text-[#334155]">
                           {resourceLabels[item.resource] ?? item.resource}
                         </td>
                         <td className="px-4 py-3">
-                          <p className="max-w-[260px] truncate font-bold text-slate-900">{getRecordLabel(item)}</p>
+                          <p className="max-w-[260px] truncate font-bold text-[#16357A]">{getRecordLabel(item)}</p>
                         </td>
-                        <td className="px-4 py-3 text-slate-700">{item.actorEmail ?? 'Không rõ'}</td>
+                        <td className="px-4 py-3 text-[#334155]">{item.actorEmail ?? 'Không rõ'}</td>
                         <td className="px-4 py-3">
                           {isReverted ? (
                             <span className="rounded bg-emerald-50 px-2 py-1 text-xs font-black uppercase text-emerald-700">
                               Đã hoàn tác
                             </span>
                           ) : (
-                            <span className="rounded bg-slate-100 px-2 py-1 text-xs font-black uppercase text-slate-600">
+                            <span className="rounded bg-[#F2F7FF] px-2 py-1 text-xs font-black uppercase text-[#475569]">
                               Chưa hoàn tác
                             </span>
                           )}
@@ -478,10 +477,10 @@ function AdminHistoryPageContent() {
                       </tr>
 
                       {isExpanded ? (
-                        <tr className="bg-slate-50">
+                        <tr className="bg-[#F2F7FF]">
                           <td colSpan={7} className="px-4 py-4">
                             {isReverted ? (
-                              <p className="mb-3 text-sm font-semibold text-slate-600">
+                              <p className="mb-3 text-sm font-semibold text-[#475569]">
                                 Hoàn tác lúc {formatDate(item.revertedAt)} bởi{' '}
                                 {item.revertedByEmail ?? 'Không rõ'}
                               </p>

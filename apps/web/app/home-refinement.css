@@ -2,8 +2,8 @@
 .mn-site[data-home='true'] {
   --mn-nav-height: 62px;
   background:
-    radial-gradient(ellipse at 82% 42%, #ff493866, transparent 55%),
-    linear-gradient(145deg, #001428, #00233b 65%, #00192c);
+    radial-gradient(ellipse at 82% 42%, #00C2FF66, transparent 55%),
+    linear-gradient(145deg, #16357A, #16357A 65%, #16357A);
 }
 .mn-home {
   --mn-home-muted: var(--mn-palette-border);
@@ -43,7 +43,7 @@
 .mn-home .mn-service-card {
   border-radius: 7px;
   border-color: var(--mn-palette-accent);
-  background: #00233c;
+  background: #16357A;
 }
 .mn-home .mn-service-card .mn-card-photo {
   aspect-ratio: 3;
@@ -70,7 +70,7 @@
   height: 28px;
   border-radius: 50%;
   border: 1px solid var(--mn-palette-accent);
-  background: #003852;
+  background: #16357A;
 }
 .mn-home .mn-card-copy .mn-icon-box svg {
   width: 19px;
@@ -95,7 +95,7 @@
   height: 25px;
   padding: 6px;
   border-radius: 50%;
-  color: #00243c;
+  color: #16357A;
   background: linear-gradient(var(--mn-palette-border), var(--mn-palette-accent));
 }
 .mn-home :is(.mn-service-card, .mn-project-card) {
@@ -197,7 +197,7 @@
   padding: 10px 14px;
   border: 1px solid var(--mn-palette-coral);
   border-radius: 7px;
-  background: #003655dc;
+  background: #16357Adc;
   color: var(--mn-palette-soft);
   font-size: clamp(9px, 1.02vw, 13px);
   line-height: 1.5;
@@ -222,14 +222,14 @@
   padding: 4px 12px;
   border: 1px solid var(--mn-palette-accent);
   border-radius: 9px;
-  background: #001d35;
+  background: #16357A;
   color: var(--mn-palette-surface);
   font-size: clamp(10px, 1.12vw, 14px);
   line-height: 1.4;
 }
 .mn-home .mn-tabs > button[aria-selected='true'] {
   background: linear-gradient(var(--mn-palette-border), var(--mn-palette-accent));
-  color: #00223a;
+  color: #16357A;
   border-color: var(--mn-palette-peach);
   box-shadow: none;
   font-weight: 700;
@@ -283,7 +283,7 @@
   margin-top: -11px;
   padding: 5px;
   background: linear-gradient(var(--mn-palette-border), var(--mn-palette-accent));
-  color: #00324b;
+  color: #16357A;
 }
 .mn-home .mn-demo-tag {
   left: 7px;
@@ -308,7 +308,7 @@
   object-position: center;
 }
 .mn-home .mn-verified-area .mn-area-shade {
-  background: linear-gradient(90deg, #00152d66, transparent 60%, #001a32bb);
+  background: linear-gradient(90deg, #16357A66, transparent 60%, #16357Abb);
 }
 .mn-home .mn-verified-area .mn-area-copy {
   width: auto;
@@ -349,9 +349,9 @@
   white-space: nowrap;
   border: 1px solid var(--mn-palette-accent);
   border-radius: 30px;
-  background: #00263fe8;
+  background: #16357Ae8;
   color: var(--mn-palette-soft);
-  box-shadow: inset 0 0 0 2px #001b32;
+  box-shadow: inset 0 0 0 2px #16357A;
 }
 .mn-home .mn-verified-area .mn-area-chips svg {
   width: 14px;
@@ -395,7 +395,7 @@
   overflow: visible;
 }
 .mn-map-boundaries path {
-  fill: #002b48e8;
+  fill: #16357Ae8;
   stroke: var(--mn-palette-accent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
@@ -434,7 +434,7 @@
   font-size: 18px;
   font-weight: 500;
   paint-order: stroke;
-  stroke: #002943;
+  stroke: #16357A;
   stroke-width: 2px;
   stroke-linejoin: round;
   pointer-events: none;
@@ -484,7 +484,7 @@
   z-index: auto;
   padding: 10px 7px 9px 30px;
   border-radius: 7px;
-  background: #00233c;
+  background: #16357A;
 }
 .mn-home .mn-process-grid article > span {
   position: absolute;
@@ -496,7 +496,7 @@
   margin: 0;
   border: 1px solid var(--mn-palette-accent);
   border-radius: 50%;
-  background: #00243e;
+  background: #16357A;
   color: var(--mn-palette-soft);
   font-size: 14px;
 }
@@ -520,12 +520,12 @@
   height: 1px;
 }
 .mn-home .mn-process-grid [data-step-state='current'] {
-  background: #05334d;
+  background: #16357A;
   border-color: var(--mn-palette-coral);
 }
 .mn-home .mn-process-grid [data-step-state='current'] > span {
   background: linear-gradient(var(--mn-palette-surface), var(--mn-palette-accent));
-  color: #002b43;
+  color: #16357A;
 }
 .mn-site[data-home='true'] .mn-footer {
   margin-top: 0;
@@ -609,7 +609,7 @@
   .mn-site .mn-home :is(.mn-service-card, .mn-project-card):is(:hover:where(:not([data-mn-hover-blocked], [data-mn-hover-blocked] *)), :focus-visible) {
     transform: translateY(-2px);
     border-color: var(--mn-palette-peach);
-    box-shadow: 0 6px 18px #00132255;
+    box-shadow: 0 6px 18px #16357A55;
   }
   .mn-home .mn-service-card:is(:hover:where(:not([data-mn-hover-blocked], [data-mn-hover-blocked] *)), :focus-visible) .mn-icon-box {
     transform: translateY(-1px);
@@ -1022,7 +1022,7 @@
   .mn-site .mn-home .mn-home-services .mn-service-card:is(:hover:where(:not([data-mn-hover-blocked], [data-mn-hover-blocked] *)), :focus-visible) {
     transform: translateY(-4px);
     border-color: var(--mn-palette-peach);
-    box-shadow: 0 12px 30px rgba(0, 14, 36, 0.48), 0 0 24px rgba(218, 41, 112, 0.18);
+    box-shadow: 0 12px 30px rgb(22 53 122 / 0.48), 0 0 24px rgba(0, 132, 255, 0.18);
   }
 
   .mn-site .mn-home .mn-home-services .mn-service-card:is(:hover:where(:not([data-mn-hover-blocked], [data-mn-hover-blocked] *)), :focus-visible) .mn-card-photo img {
@@ -1036,7 +1036,7 @@
   .mn-site .mn-home .mn-home-services .mn-service-card:is(:hover:where(:not([data-mn-hover-blocked], [data-mn-hover-blocked] *)), :focus-visible) .mn-icon-box {
     transform: translateY(-1px) scale(1.03);
     border-color: var(--mn-palette-coral);
-    box-shadow: 0 0 16px rgba(218, 41, 112, 0.28);
+    box-shadow: 0 0 16px rgba(0, 132, 255, 0.28);
   }
 }
 

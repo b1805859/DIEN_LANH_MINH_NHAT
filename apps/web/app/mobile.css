@@ -54,13 +54,20 @@
   .mn-site .mn-floating-support [data-dragging='true'] { cursor: grabbing; }
   .mn-site .mn-floating:has(.mn-chat-panel) .mn-floating-support { display: none; }
 }
+@media (max-width: 900px) {
+  .mn-site:has(main input[name='customerName']:focus, main input[name='customerPhone']:focus)
+    [class*='floatingSupport'] [class*='launcher'] {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 @media (max-width: 600px) {
   .mn-site[data-inner-page='true'] main .mn-page-hero { min-height: 280px; }
   .mn-site[data-inner-page='true'] main :is(.mn-page-hero, .mn-services-catalog-hero) h1 { font-size: clamp(28px, 7.7vw, 36px); line-height: 1.22; letter-spacing: -.8px; }
   .mn-site[data-inner-page='true'] main .mn-page-hero p { font-size: 15px; max-width: 100%; }
   .mn-site[data-inner-page='true'] main .mn-about-hero .mn-container > p { max-width: 100%; }
   .mn-site[data-inner-page='true'] main .mn-page-hero .mn-container { padding-block: 32px; }
-  .mn-site[data-inner-page='true'] main .mn-page-hero-shade { background: linear-gradient(90deg, #00243bf5, #00243bbd 70%, #00243b66); }
+  .mn-site[data-inner-page='true'] main .mn-page-hero-shade { background: linear-gradient(90deg, #16357Af5, #16357Abd 70%, #16357A66); }
   .mn-site[data-inner-page='true'] main .mn-about-facts { padding: 20px 10px; }
   .mn-site[data-inner-page='true'] main .mn-about-facts strong { font-size: clamp(17px, 5vw, 22px); }
   .mn-site[data-inner-page='true'] main .mn-about-facts span { font-size: 12px; }
@@ -102,7 +109,7 @@
     margin: 0;
     padding: 24px 0 54px;
     scroll-margin-top: 66px;
-    color: #071e42;
+    color: #16357A;
     background: var(--mn-palette-canvas);
   }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey > .mn-section-heading {
@@ -115,7 +122,7 @@
     font-size: clamp(23px, 6.4vw, 30px);
     line-height: 1.16;
     letter-spacing: -.65px;
-    color: #071e42;
+    color: #16357A;
   }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey h2 em { display: block; color: var(--mn-palette-link); }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey .mn-process-grid {
@@ -174,7 +181,7 @@
     border: 0;
     border-radius: 50%;
     background: var(--mn-palette-accent);
-    color: #002b46;
+    color: #16357A;
   }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey .mn-journey-step-number strong { font-size: 15px; line-height: 1; }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey :is(.mn-journey-step-number small, .mn-home-process-icon, .mn-journey-highlight, .mn-journey-milestone, .mn-journey-connector) { display: none !important; }
@@ -183,10 +190,10 @@
     grid-row: 1;
     align-self: end;
     margin: 0;
-    font-size: 15px;
-    line-height: 1.25;
-    font-weight: 800;
-    color: #071e42;
+    font-size: 14.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: #16357A;
   }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey .mn-process-grid p {
     grid-column: 2;
@@ -215,6 +222,16 @@
     transform: none !important;
     width: 100% !important;
     height: 100% !important;
+  }
+  .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey .mn-process-tool-stage__badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    box-shadow: 0 5px 14px rgba(22, 53, 122, 0.1);
+  }
+  .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey .mn-process-tool-stage__icon {
+    width: 27px;
+    height: 27px;
   }
   /* These details must remain readable together, including before scroll reveals finish. */
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey :is(h2 *, article > *:not([data-reveal]), .mn-process-illustration img) {

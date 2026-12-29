@@ -80,17 +80,17 @@ function ChangePasswordPageContent() {
     <main className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="max-w-lg">
         <p className="text-xs font-black uppercase tracking-wide text-primary">Bảo mật tài khoản</p>
-        <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950">Đổi mật khẩu</h1>
+        <h1 className="mt-1 text-3xl font-black tracking-tight text-[#16357A]">Đổi mật khẩu</h1>
         <form
-          className="mt-6 rounded-md border border-slate-200 bg-white p-5 shadow-sm"
+          className="mt-6 rounded-md border border-[#DCE8F8] bg-white p-5 shadow-sm"
           onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
         >
-          <label className="block text-sm font-bold text-slate-700" htmlFor="currentPassword">
+          <label className="block text-sm font-bold text-[#334155]" htmlFor="currentPassword">
             Mật khẩu hiện tại
           </label>
           <input
             id="currentPassword"
-            className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-slate-50 px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+            className="mt-2 h-11 w-full rounded-md border border-[#DCE8F8] bg-[#F2F7FF] px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
             type="password"
             autoComplete="current-password"
             {...form.register('currentPassword')}
@@ -101,12 +101,12 @@ function ChangePasswordPageContent() {
             </p>
           ) : null}
 
-          <label className="mt-4 block text-sm font-bold text-slate-700" htmlFor="newPassword">
+          <label className="mt-4 block text-sm font-bold text-[#334155]" htmlFor="newPassword">
             Mật khẩu mới
           </label>
           <input
             id="newPassword"
-            className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-slate-50 px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+            className="mt-2 h-11 w-full rounded-md border border-[#DCE8F8] bg-[#F2F7FF] px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
             type="password"
             autoComplete="new-password"
             {...form.register('newPassword')}
@@ -115,12 +115,12 @@ function ChangePasswordPageContent() {
             <p className="mt-2 text-sm text-red-600">{form.formState.errors.newPassword.message}</p>
           ) : null}
 
-          <label className="mt-4 block text-sm font-bold text-slate-700" htmlFor="confirmPassword">
+          <label className="mt-4 block text-sm font-bold text-[#334155]" htmlFor="confirmPassword">
             Nhập lại mật khẩu mới
           </label>
           <input
             id="confirmPassword"
-            className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-slate-50 px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+            className="mt-2 h-11 w-full rounded-md border border-[#DCE8F8] bg-[#F2F7FF] px-3 outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
             type="password"
             autoComplete="new-password"
             {...form.register('confirmPassword')}

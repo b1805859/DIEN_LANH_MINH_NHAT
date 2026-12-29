@@ -9,10 +9,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { categories, posts } = await getWebsiteContent();
   const category = categories.find((c) => c.slug === slug);
   if (!category) return {};
+  const defaultDesc = `Tổng hợp bài viết hướng dẫn sử dụng, nhận biết lỗi và bảo trì ${category.name.toLowerCase()} tại nhà ở Cần Thơ từ Điện Lạnh Minh Nhật.`;
   return {
     ...buildMetadata({
       title: `Bài viết ${category.name}`,
-      description: category.description || `Kiến thức sử dụng và bảo trì ${category.name.toLowerCase()}.`,
+      description: category.description || defaultDesc,
       path: `/blog/category/${slug}`,
     }),
     ...(!posts.some((p) => p.category === slug)
@@ -34,7 +35,7 @@ export default async function BlogCategoryPage({ params }: { params: Promise<{ s
         image={siteContent.images.editorial}
       />
       <div className="mn-container mn-projects-content mn-tone-section mn-tone-light">
-        <Showcase posts={posts} categories={categories} key={slug} initialTab="news" initialCategory={slug} showTabs={false} />
+        <Showcase posts={posts} categories={categories} key={slug} initialCategory={slug} />
       </div>
     </main>
   );

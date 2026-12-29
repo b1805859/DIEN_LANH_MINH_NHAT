@@ -1,10 +1,11 @@
-.checker { border: 1px solid #e7dcea; background: linear-gradient(135deg,#fff,#fff7fb); box-shadow: none; color: #102a43; }
-.checker > div:first-child > div > span { background: #b61065; box-shadow: none; }
-:global(html .mn-site[data-inner-page]) main .checker h2 { font-size: 20px; line-height: 1.4; font-weight: 700; }
-.checker button[aria-pressed='false'] { border-color: #e2dce8; background: #fff; color: #102a43; box-shadow: none; }
-.checker button[aria-pressed='true'] { border-color: #b61065; background: #b61065; color: #fff; box-shadow: none; }
-.checker button[aria-pressed='false'] > span:first-child { border-color: #d3c8d7; background: #faf7fb; }
-.checker button[aria-pressed='false']:hover { border-color: #c489a6; background: #fff7fb; }
-.checker > div:last-child { border-color: #ece3ee; }
-.checker > div:last-child > a { border-color: #e4c8d7; background: #fff; color: #a00858; box-shadow: none; }
-.checker > div:last-child > a:first-child { border: 1px solid transparent; background: var(--mn-palette-gradient); background-origin: border-box; color: #fff; }
+.checker { border: 1px solid #DCE8F8; background: linear-gradient(135deg,#fff,#F2F7FF); box-shadow: none; color: #475569; }
+.checker > div:first-child > div > span { background: #0084FF; box-shadow: none; }
+:global(html .mn-site[data-inner-page]) main .checker h2 { font-size: 20px; line-height: 1.4; font-weight: 700; color: #16357A; }
+.checker button[aria-pressed='false'] { border-color: #DCE8F8; background: #fff; color: #16357A; box-shadow: none; }
+.checker button[aria-pressed='true'] { border-color: #00C2FF; background: #EBF8FF; color: #16357A; box-shadow: none; }
+.checker button[aria-pressed='false'] > span:first-child { border-color: #DCE8F8; background: #F2F7FF; }
+.checker button[aria-pressed='false']:hover { border-color: #00C2FF; background: #E0F4FF; }
+.checker > div:last-child { border-color: #DCE8F8; }
+.checker > div:last-child > a { border-color: #DCE8F8; background: #fff; color: #0084FF; box-shadow: none; }
+.checker > div:last-child > a:first-child { border: 1.5px solid var(--mn-action-glow-border); border-radius: 999px; background: var(--mn-action-gradient); background-origin: border-box; color: #fff; box-shadow: var(--mn-shadow-action); }
+.checker > div:last-child > a:first-child:hover { background: var(--mn-action-gradient-hover); border-color: var(--mn-action-glow-border); box-shadow: var(--mn-shadow-action-hover); }

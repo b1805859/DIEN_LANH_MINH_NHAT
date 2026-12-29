@@ -48,7 +48,7 @@ export function CountUp({ value }: { value: string }) {
       if ('IntersectionObserver' in window) {
         observer = new IntersectionObserver((entries) => {
           if (entries.some((entry) => entry.isIntersecting)) start();
-        }, { threshold: 0.5 });
+        }, { rootMargin: '0px 0px -10% 0px', threshold: 0.35 });
         observer.observe(element);
       } else {
         start();

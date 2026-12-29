@@ -6,14 +6,14 @@ html .mn-site:is([data-home], [data-inner-page]) {
   --mn-type-small: .875rem;
   --mn-type-section: clamp(1.5rem, 2.4vw, 2.125rem);
   --mn-ease-ui: cubic-bezier(.22, 1, .36, 1);
-  font-family: var(--font-be-vietnam-pro), Helvetica, sans-serif;
+  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   font-synthesis: none;
 }
 html .mn-site :is(button, input, textarea, select) { font-family: inherit; }
 html .mn-site main :is(h1, h2, h3) { text-wrap: pretty; }
 html .mn-site main p { text-wrap: pretty; }
 html .mn-site main :is(a, button, input, textarea, select):focus-visible {
-  outline: 2px solid #bd086e;
+  outline: 2px solid #0084FF;
   outline-offset: 4px;
 }
 @media (min-width: 1024px) {
@@ -35,17 +35,17 @@ html .mn-site main :is(a, button, input, textarea, select):focus-visible {
 /* Reading pages use an article scale, rather than the marketing section scale. */
 html .mn-site[data-inner-page] main .mn-reading-content { padding-block: 32px 40px; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article { padding: clamp(20px, 3vw, 36px); }
-html .mn-site[data-inner-page] main .mn-reading-content .mn-article h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.4; font-weight: 700; letter-spacing: -.02em; }
+html .mn-site[data-inner-page] main .mn-reading-content .mn-article h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.4; font-weight: 700; letter-spacing: -.015em; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article p { font-size: 15px; line-height: 1.75; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article > p { max-width: 74ch; }
 html .mn-site[data-inner-page] main .mn-editorial-layout { padding-block: 36px; }
-html .mn-site[data-inner-page] main .mn-editorial-layout > article { font-size: 16px; line-height: 1.8; }
-html .mn-site[data-inner-page] main .mn-editorial-layout > article h2 { font-size: clamp(22px, 1.9vw, 28px); line-height: 1.35; font-weight: 700; letter-spacing: -.025em; }
-html .mn-site[data-inner-page] main .mn-editorial-hero h1 { font-weight: 800; font-size: clamp(30px, 3.1vw, 44px); line-height: 1.2; letter-spacing: -.035em; }
+html .mn-site[data-inner-page] main .mn-editorial-layout > article { font-size: 15.5px; line-height: 1.75; }
+html .mn-site[data-inner-page] main .mn-editorial-layout > article h2 { font-size: clamp(20px, 1.75vw, 25px); line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
+html .mn-site[data-inner-page] main .mn-editorial-hero h1 { font-weight: 700; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.2; letter-spacing: -.025em; }
 html .mn-site[data-inner-page] main .mn-detail-layout { gap: clamp(24px, 3vw, 40px); }
-html .mn-site[data-inner-page] main .mn-detail-description { font-size: 16px; line-height: 1.8; max-width: 74ch; }
-html .mn-site[data-inner-page] main .mn-faq-heading { font-size: clamp(21px, 1.9vw, 27px); line-height: 1.35; font-weight: 700; }
-html .mn-site[data-inner-page] main .mn-detail-booking h2 { font-size: 24px; line-height: 1.3; }
+html .mn-site[data-inner-page] main .mn-detail-description { font-size: 15.5px; line-height: 1.75; max-width: 74ch; }
+html .mn-site[data-inner-page] main .mn-faq-heading { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; font-weight: 700; }
+html .mn-site[data-inner-page] main .mn-detail-booking h2 { font-size: 21px; line-height: 1.3; font-weight: 700; }
 html .mn-site[data-inner-page] main .mn-detail-booking p { font-size: 14px; line-height: 1.65; }
 html .mn-site[data-inner-page] main .mn-card-copy p { font-size: 14px; line-height: 1.65; }
 html .mn-site .mn-text-link { text-underline-offset: 4px; }
@@ -54,22 +54,19 @@ html .mn-site .mn-text-link { text-underline-offset: 4px; }
   html .mn-site[data-inner-page] main .mn-editorial-layout { padding-block: 24px; }
   html .mn-site[data-inner-page] main .mn-editorial-layout > article { padding: 20px 16px; }
 }
-/* Keep text crisp: use a short reveal instead of a blur/zoom effect. */
+/* Button sheen timing; scroll reveal transitions are unified below. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-reveal] { transition-duration: 360ms; transition-timing-function: var(--mn-ease-ui); transition-delay: min(var(--d, 0ms), 160ms); }
-  html.js [data-reveal='left'] { transform: translate3d(-12px, 0, 0); }
-  html.js [data-reveal='right'] { transform: translate3d(12px, 0, 0); }
-  html.js [data-reveal='in'] { transform: none; }
   html .mn-site .mn-button:not(:disabled):is(:hover, :focus-visible)::before { animation-duration: 550ms; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html .mn-site :is(.mn-button, .mn-service-card, .mn-project-card, .mn-tactile-card) { transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; }
+  html .mn-site :is(.mn-button, .mn-service-card, .mn-project-card) { transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease; }
 }
-html .mn-site[data-inner-page] main.mn-policy-page .mn-article section { border-color: #e5dfec; background: #faf8fc; }
-html .mn-site[data-inner-page] main.mn-policy-page .mn-article > div:last-child a { border-color: #e1d6e5; color: #a00858; background: #fff; }
-html .mn-site[data-inner-page] main.mn-policy-page .mn-article > div:last-child a:first-child { border-color: transparent; color: #fff; background: var(--mn-palette-gradient); background-origin: border-box; }
+html .mn-site[data-inner-page] main.mn-policy-page .mn-article section { border-color: #DCE8F8; background: #F2F7FF; }
+html .mn-site[data-inner-page] main.mn-policy-page .mn-article > div:last-child a { border-color: var(--mn-palette-border); color: var(--mn-palette-link); background: #fff; }
+html .mn-site[data-inner-page] main.mn-policy-page .mn-article > div:last-child a:first-child { border-color: transparent; color: #fff; background: var(--mn-action-primary); }
 @media(min-width:1024px) {
-  html .mn-site[data-inner-page] main .mn-detail-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  html .mn-site[data-inner-page] main .mn-detail-layout { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+  html .mn-site[data-inner-page] main .mn-detail-booking { position: sticky; top: 92px; align-self: start; }
 }
 
 /* Shared service, area, project and informational banners respect native 2x limits. */
@@ -81,9 +78,18 @@ html .mn-site[data-inner-page] main .mn-page-hero > img {
   bottom: 0 !important;
   right: 0 !important;
 }
-@media (min-width: 681px) {
+@media (min-width: 721px) {
   html .mn-site[data-inner-page] main .mn-page-hero > img { width: min(85%, var(--mn-hero-photo-width, 1086px)) !important; }
   html .mn-site[data-inner-page] main .mn-page-hero[data-inset-image] > img { width: min(60%, var(--mn-hero-photo-width, 1086px)) !important; }
+}
+@media (max-width: 720px) {
+  html .mn-site[data-inner-page] main .mn-page-hero > img {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: calc(var(--mn-mobile-hero-photo-h, 210px) + 18px) !important;
+    object-position: var(--mn-mobile-hero-pos, center 22%) !important;
+  }
 }
 /* Keep the small-source panorama out of a tall phone-sized cover crop. */
 @media (max-width: 680px) {
@@ -93,22 +99,28 @@ html .mn-site[data-inner-page] main .mn-page-hero > img {
   }
 }
 
-/* Shared scroll entrances: bounded cascade, no permanent compositing layers. */
+/* Shared scroll entrances: calm, unhurried deceleration paced by ScrollRevealScheduler. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js .mn-site [data-scroll-reveal='registered'][data-reveal] {
-    transition-property: opacity, transform, background-color, border-color, box-shadow;
-    transition-duration: 380ms, 380ms, 180ms, 180ms, 180ms;
-    transition-timing-function: cubic-bezier(.2,.7,.2,1);
-    transition-delay: var(--mn-reveal-delay, 0ms), var(--mn-reveal-delay, 0ms), 0ms, 0ms, 0ms;
-    will-change: auto;
-  }
-  html.js .mn-site [data-scroll-reveal='registered'][data-reveal]:not([data-reveal='in']) {
+  html.js .mn-site [data-reveal]:not([data-reveal='in']) {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
+    transform: translate3d(var(--mn-reveal-x, 0px), var(--mn-reveal-y, 26px), 0)
+      scale3d(var(--mn-reveal-scale, 1), var(--mn-reveal-scale, 1), 1);
     transition-duration: 0s;
     transition-delay: 0ms;
   }
-  html.js .mn-site [data-scroll-reveal='registered'][data-reveal]:focus-within {
+  html.js .mn-site [data-scroll-reveal='registered'][data-reveal='in'][data-reveal-phase='entering'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transition-property: opacity, transform;
+    transition-duration: 740ms, 820ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: 0ms, 0ms;
+    will-change: opacity, transform;
+  }
+  html.js .mn-site [data-scroll-reveal='registered'][data-reveal='in'][data-reveal-phase='settled'] {
+    will-change: auto;
+  }
+  html.js .mn-site [data-scroll-reveal='registered'][data-reveal]:not([data-reveal='in']):focus-within {
     opacity: 1;
     transform: none;
     transition-duration: 0s;

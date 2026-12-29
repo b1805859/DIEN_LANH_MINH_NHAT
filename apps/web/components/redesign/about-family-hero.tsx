@@ -22,11 +22,17 @@ const heroStats = [
   { Icon: CalendarCheck, value: '10+ năm', label: 'Kinh nghiệm' },
 ];
 
-export function AboutFamilyHero() {
+export function AboutFamilyHero({ embedded = false }: { embedded?: boolean } = {}) {
   const motionBudget = useMotionBudget();
+  const TitleTag = embedded ? 'h2' : 'h1';
 
   return (
-    <section className={styles.hero} aria-labelledby="about-page-title" data-u216-hero>
+    <section
+      className={`${styles.hero} ${embedded ? styles.embedded : ''}`}
+      aria-labelledby="about-page-title"
+      data-u216-hero={embedded ? undefined : true}
+      data-reveal={embedded ? 'up' : undefined}
+    >
       <div className={styles.visual}>
         <div className={styles.photo} data-u216="backdrop">
           <Image
@@ -52,10 +58,10 @@ export function AboutFamilyHero() {
         <span className={styles.eyebrow} data-u216="badge">
           <Snowflake aria-hidden="true" /> Điện lạnh tận nơi tại Cần Thơ
         </span>
-        <h1 id="about-page-title" className={styles.title} aria-label="Thợ điện lạnh tại nhà ở Cần Thơ">
+        <TitleTag id="about-page-title" className={styles.title} aria-label="Thợ điện lạnh tại nhà ở Cần Thơ">
           <HeroWords text="Thợ điện lạnh tại nhà" /><br />
           <em><HeroWords text="ở Cần Thơ" start={5} /></em>
-        </h1>
+        </TitleTag>
         <span className={styles.titleRule} aria-hidden="true" />
         <p className={styles.mobileSubtitle}>Sửa chữa · Vệ sinh · Lắp đặt</p>
         <p className={styles.description} data-u216="description">

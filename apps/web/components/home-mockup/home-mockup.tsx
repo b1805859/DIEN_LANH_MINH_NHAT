@@ -6,38 +6,35 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   AirVent,
   ArrowRight,
-  Droplet,
-  Refrigerator,
-  WashingMachine,
-  Wrench,
+  Check,
   CheckCircle2,
   ChevronRight,
-  MessageCircleMore,
+  Droplet,
+  Headphones,
+  Refrigerator,
+  ShieldCheck,
   Snowflake,
   Sparkles,
+  Tag,
+  Users,
+  WashingMachine,
+  Wrench,
 } from 'lucide-react';
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ComponentType,
 } from 'react';
-import { CursorGlowGrid } from '@/components/home-ice-blue/cursor-glow-grid';
 import { observeHeroEntrance } from '@/components/home-ice-blue/hero-entrance';
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
 import u216Styles from '@/components/home-ice-blue/staggered-hero.module.css';
 import { StaggeredServiceCards } from '@/components/home-ice-blue/staggered-service-cards';
 import type { WebsiteService } from '@/lib/content/website-content';
 import { siteContent } from '@/lib/content/site-content';
-import { halfContentImageSizes } from '@/lib/image-sizes';
 import {
-  AboutDiamondIcon,
-  AboutPriceTagIcon,
-  AboutSupportIcon,
-  AboutTeamIcon,
   AcUnitIcon,
   CrossedToolsIcon,
   FridgeIcon,
@@ -45,7 +42,6 @@ import {
   HeroBoltIcon,
   HeroShieldIcon,
   PlumbingIcon,
-  PreFooterChatIcon,
   SolidPhoneIcon,
   StepHeadsetIcon,
   StepSearchIcon,
@@ -58,79 +54,13 @@ import styles from './home-mockup.module.css';
 import { useConsultationModal } from '@/components/forms/consultation-modal';
 import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { HomeThreeScene } from '@/components/home-3d/home-three-scene';
+import { AboutFactsSection, AboutWorkSection } from '@/components/about/about-sections';
+import { AboutFamilyHero } from '@/components/redesign/about-family-hero';
 import { HomeBrandMarquee } from './home-brand-marquee';
+import { MockupRevealHeading } from './mockup-reveal-heading';
 
-const revealBottomInset = 48;
-
-function MockupRevealHeading({
-  id,
-  firstLine,
-  secondLine,
-  accent,
-  className,
-}: {
-  id?: string;
-  firstLine: string;
-  secondLine?: string;
-  accent?: string;
-  className?: string;
-}) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const [scrollState, setScrollState] = useState<'in' | 'pending'>('in');
-
-  useEffect(() => {
-    const element = headingRef.current;
-    if (!element || typeof IntersectionObserver !== 'function') return;
-
-    const isBelowRevealZone = () =>
-      element.getBoundingClientRect().top >= window.innerHeight - revealBottomInset;
-
-    if (!element.getClientRects().length || !isBelowRevealZone()) {
-      setScrollState('in');
-      return;
-    }
-
-    setScrollState('pending');
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry) return;
-        if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-          setScrollState('in');
-          observer.disconnect();
-        }
-      },
-      { rootMargin: `0px 0px -${revealBottomInset}px 0px`, threshold: 0.04 },
-    );
-
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  const firstWordCount = firstLine.trim().split(/\s+/).length;
-
-  return (
-    <h2
-      ref={headingRef}
-      id={id}
-      className={className}
-      aria-label={accent ? `${firstLine} ${accent}` : secondLine ? `${firstLine} ${secondLine}` : firstLine}
-      data-scroll-copy={scrollState}
-    >
-      <HeroWords text={firstLine} />
-      {accent && (
-        <>{' '}<span className={styles.servicesHeadingAccent}><HeroWords text={accent} start={firstWordCount} /></span></>
-      )}
-      {secondLine ? (
-        <>
-          {' '}
-          <br />
-          <HeroWords text={secondLine} start={firstWordCount} />
-        </>
-      ) : null}
-    </h2>
-  );
-}
+// Leave detail for downsampling the cropped photo. At 2x, 960 CSS px uses the full 1920px source.
+const aboutPhotoSizes = '(max-width: 900px) min(calc(145vw - 46px), 960px), min(75vw, 960px)';
 
 type EquipmentOption = {
   id: string;
@@ -199,72 +129,42 @@ const EQUIPMENT_OPTIONS: EquipmentOption[] = [
   },
 ];
 
-type MockupServiceCard = {
-  Icon: ComponentType<{ className?: string; size?: number; strokeWidth?: number }>;
-  slug: string;
-  title: string;
-  description: string;
-  alt: string;
-  image: string;
-  objectPosition: string;
+const HOME_FEATURED_SERVICES_LIMIT = 6;
+
+type ServiceIconComponent = ComponentType<{
+  className?: string;
+  size?: number;
+  strokeWidth?: number;
+}>;
+
+const SERVICE_SLUG_ICONS: Record<string, ServiceIconComponent> = {
+  'sua-may-lanh': AirVent,
+  've-sinh-may-lanh': Sparkles,
+  'lap-dat-may-lanh': Wrench,
+  'thao-di-doi-may-lanh': Wrench,
+  'nap-gas-may-lanh': Snowflake,
+  'sua-may-giat': WashingMachine,
+  've-sinh-may-giat': Sparkles,
+  'sua-tu-lanh': Refrigerator,
+  'sua-dien-nuoc': Droplet,
+  'sua-lap-may-nuoc-uong-nong-lanh': Droplet,
+  'sua-lap-may-nuoc-nong-lanh-tam': ShieldCheck,
 };
 
-const MOCKUP_SERVICES: MockupServiceCard[] = [
-  {
-    slug: 'sua-may-lanh',
-    Icon: AirVent,
-    title: 'Sửa chữa máy lạnh',
-    description: 'Xử lý máy không lạnh, chảy nước dàn lạnh, kêu to hoặc chớp đèn báo lỗi bo mạch.',
-    alt: 'Mở mặt nạ dàn lạnh kiểm tra bo mạch máy lạnh bằng đồng hồ đo điện',
-    image: '/images/home-mockup/card-1-ac-pcb-repair.webp',
-    objectPosition: 'center center',
-  },
-  {
-    slug: 've-sinh-may-lanh',
-    Icon: Sparkles,
-    title: 'Vệ sinh máy lạnh',
-    description: 'Xịt rửa dàn lạnh & dàn nóng sạch sâu có bạt hứng bảo vệ tường, kiểm tra áp suất gas.',
-    alt: 'Xịt rửa dàn lạnh máy lạnh bằng súng phun nước áp suất cao có bạt hứng',
-    image: '/images/home-mockup/card-2-ac-pressure-spray.webp',
-    objectPosition: 'center center',
-  },
-  {
-    slug: 'lap-dat-may-lanh',
-    Icon: Wrench,
-    title: 'Lắp đặt máy lạnh',
-    description: 'Cân thước thủy chắc chắn, đi ống đồng gọn thẩm mỹ, hút chân không chuẩn kỹ thuật.',
-    alt: 'Cận cảnh đôi tay đo thước thủy và bắt ke giá đỡ máy lạnh lên tường',
-    image: '/images/home-mockup/card-3-bracket-hands.webp',
-    objectPosition: 'center center',
-  },
-  {
-    slug: 'sua-may-giat',
-    Icon: WashingMachine,
-    title: 'Sửa chữa máy giặt',
-    description: 'Khắc phục lỗi không xả, không vắt, rung lắc mạnh và lỗi bo mạch cửa trên, cửa trước.',
-    alt: 'Mở nắp sau máy giặt kiểm tra puly lồng giặt, dây curoa và mô tơ truyền động',
-    image: '/images/home-mockup/card-4-washer-motor-belt.webp',
-    objectPosition: 'center center',
-  },
-  {
-    slug: 'sua-tu-lanh',
-    Icon: Refrigerator,
-    title: 'Sửa chữa tủ lạnh',
-    description: 'Kiểm tra ngăn mát kém lạnh, đóng tuyết dày, xì gas, hỏng rơ-le khởi động hoặc block.',
-    alt: 'Mở khoang máy sau tủ lạnh đo kiểm tra rơ le khởi động và lốc nén bằng đồng hồ điện tử',
-    image: '/images/home-mockup/card-5-fridge-relay-probe.webp',
-    objectPosition: 'center center',
-  },
-  {
-    slug: 'sua-dien-nuoc',
-    Icon: Droplet,
-    title: 'Sửa chữa điện nước',
-    description: 'Xử lý rò rỉ đường ống nước, nhảy CB mất điện cục bộ, thay vòi sen, bồn rửa và máy bơm.',
-    alt: 'Sửa chữa đường ống nước và thiết bị điện nước dân dụng',
-    image: '/images/home-mockup/card-6-v8.jpg',
-    objectPosition: 'center center',
-  },
-];
+const SERVICE_KEY_ICONS: Record<string, ServiceIconComponent> = {
+  snowflake: Snowflake,
+  wind: Sparkles,
+  airvent: AirVent,
+  washer: WashingMachine,
+  fridge: Refrigerator,
+  plug: Wrench,
+  droplet: Droplet,
+  shield: ShieldCheck,
+};
+
+function getHomeServiceIcon(service: WebsiteService): ServiceIconComponent {
+  return SERVICE_SLUG_ICONS[service.slug] ?? SERVICE_KEY_ICONS[service.icon] ?? Wrench;
+}
 
 const PROCESS_STEPS = [
   {
@@ -297,6 +197,35 @@ const PROCESS_STEPS = [
   },
 ];
 
+const ABOUT_COMMITMENTS = [
+  'Kiểm tra tận nơi, chỉ rõ nguyên nhân trước khi xử lý',
+  'Báo giá công khai từng hạng mục, đồng ý mới tiến hành',
+  'Bàn giao gọn gàng và bảo hành rõ ràng 3–6 tháng',
+] as const;
+
+const ABOUT_PILLARS = [
+  {
+    Icon: Users,
+    title: 'Đội ngũ chuyên nghiệp',
+    description: 'Kỹ thuật viên đồng phục, thao tác chuẩn xác và sạch sẽ.',
+  },
+  {
+    Icon: ShieldCheck,
+    title: 'Dịch vụ uy tín',
+    description: 'Chẩn đoán đúng bệnh, chạy thử tải và bảo hành 3–6 tháng.',
+  },
+  {
+    Icon: Tag,
+    title: 'Chi phí hợp lý',
+    description: 'Báo giá minh bạch ngay tại nhà trước khi thực hiện.',
+  },
+  {
+    Icon: Headphones,
+    title: 'Hỗ trợ nhanh chóng',
+    description: 'Phục vụ 7:30 – 20:00 mỗi ngày khắp 8 quận, huyện Cần Thơ.',
+  },
+] as const;
+
 export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
   const heroRef = useRef<HTMLElement>(null);
   const { openModal } = useConsultationModal();
@@ -314,7 +243,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
 
   const activeOption =
     EQUIPMENT_OPTIONS.find((item) => item.id === selectedEquipment) || EQUIPMENT_OPTIONS[0];
-  const validSlugs = new Set(services.map((s) => s.slug));
+  const featuredServices = services.slice(0, HOME_FEATURED_SERVICES_LIMIT);
   const currentStep = PROCESS_STEPS[activeStep] ?? PROCESS_STEPS[0];
 
   const handleSelectEquipment = useCallback((id: string) => {
@@ -335,32 +264,32 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         ref={heroRef}
         data-scroll-reveal-skip
         className={styles.heroBand}
-        aria-label="Giới thiệu Điện lạnh Minh Nhật"
+        aria-label="Tổng quan dịch vụ Điện lạnh Minh Nhật"
       >
         <div className={styles.mobileHeroIntro}>
-          <p role="heading" aria-level={1}>Bạn cần dịch vụ gì?</p>
+          <p>Bạn cần dịch vụ gì?</p>
           <span>Cần Thơ</span>
         </div>
         <HomeThreeScene selection={equipmentSelection} onEquipmentChange={handleSceneEquipment} />
-        <div className={styles.hero3dVeil} aria-hidden="true" />
 
         <div className={`${styles.container} ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
             <div className={styles.eyebrowPill} data-u216="badge">
-              <Snowflake size={16} strokeWidth={2.2} aria-hidden="true" />
-              <span>Dịch vụ điện lạnh tại Cần Thơ</span>
+              <span className={styles.eyebrowDot} aria-hidden="true" />
+              <span>Cần Thơ · Phục vụ tận nơi</span>
             </div>
 
             <h1 className={styles.heroTitle} aria-label="Điện lạnh Minh Nhật">
-              <HeroWords text="Điện lạnh Minh Nhật" />
+              <HeroWords text="Điện lạnh" />{' '}
+              <span className={styles.heroTitleAccent}>
+                <HeroWords text="Minh Nhật" start={2} />
+              </span>
             </h1>
             <p className={styles.heroTagline} data-u216="description">
               <HeroWords text="Sửa chữa – Vệ sinh – Lắp đặt – Bảo trì" start={4} />
             </p>
             <p className={styles.heroDesc} data-u216="description">
-              Sửa máy lạnh, máy giặt, tủ lạnh và điện nước cho gia đình,
-              <br className={styles.desktopBr} />
-              văn phòng, cửa hàng. Kiểm tra và báo giá trước khi sửa.
+              Máy lạnh, máy giặt, tủ lạnh và điện nước cho gia đình, văn phòng. Báo giá minh bạch trước khi làm.
             </p>
 
             <div className={styles.heroActions} data-u216="actions">
@@ -369,13 +298,12 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 className={styles.ctaPrimary}
                 onClick={() => openModal()}
               >
-                <MessageCircleMore size={19} strokeWidth={2.1} aria-hidden="true" />
                 <span>Nhận tư vấn ngay</span>
-                <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
+                <ArrowRight size={16} strokeWidth={2.3} aria-hidden="true" />
               </button>
               <a
-                className={styles.ctaPhone}
                 href={siteContent.phoneHref}
+                className={styles.heroPhonePill}
                 aria-label={`Gọi ngay ${siteContent.phoneDisplay}`}
               >
                 <SolidPhoneIcon className={styles.ctaPhoneIcon} />
@@ -386,27 +314,25 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
             <ul className={styles.heroPromises} data-u216="description">
               <li>
                 <HeroBoltIcon className={styles.promiseIcon} />
-                <div className={styles.promiseText}>
-                  <strong>Phản hồi nhanh</strong>
-                  <span>Tư vấn kịp thời</span>
-                </div>
+                <span>Phản hồi nhanh</span>
               </li>
               <li>
                 <HeroShieldIcon className={styles.promiseIcon} />
-                <div className={styles.promiseText}>
-                  <strong>Kỹ thuật</strong>
-                  <span>kinh nghiệm</span>
-                </div>
+                <span>Thợ kinh nghiệm</span>
               </li>
               <li>
                 <HeroAwardIcon className={styles.promiseIcon} />
-                <div className={styles.promiseText}>
-                  <strong>Bảo hành</strong>
-                  <span>rõ ràng</span>
-                </div>
+                <span>Bảo hành rõ ràng</span>
               </li>
             </ul>
           </div>
+
+          <div
+            className={styles.heroSafeFrame}
+            data-hero-safe-frame
+            aria-hidden="true"
+          />
+          <div className={styles.heroDockSpacer} aria-hidden="true" />
         </div>
       </section>
 
@@ -427,32 +353,20 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               <span className={styles.chooserBar} aria-hidden="true" />
             </div>
 
-            <CursorGlowGrid className={styles.deviceGrid}>
+            <div className={styles.deviceGrid}>
               {EQUIPMENT_OPTIONS.map((item, index) => {
                 const Icon = item.Icon;
                 const isSelected = selectedEquipment === item.id;
                 return (
-                  <motion.button
+                  <button
                     key={item.id}
                     type="button"
                     data-u251-card
-                    data-u228-card
                     style={{ '--u251-delay': `${index * 45}ms` } as CSSProperties}
                     aria-pressed={isSelected}
                     className={styles.deviceTile}
-                    whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                     onClick={() => handleSelectEquipment(item.id)}
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="home-device-active-ring"
-                        className={styles.deviceActiveRing}
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        aria-hidden="true"
-                      />
-                    )}
                     <span className={styles.deviceIconWrap} aria-hidden="true">
                       <Icon className={styles.deviceIcon} />
                     </span>
@@ -467,18 +381,18 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                         item.labelLines[0]
                       )}
                     </span>
-                  </motion.button>
+                  </button>
                 );
               })}
-            </CursorGlowGrid>
+            </div>
 
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={activeOption.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className={styles.chooserPreviewTray}
               >
                 <div className={styles.chooserSymptomGroup}>
@@ -523,6 +437,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               id="home-services-heading"
               firstLine="Dịch vụ"
               accent="nổi bật"
+              accentClassName={styles.servicesHeadingAccent}
             />
             <span className={styles.sectionHeaderBar} aria-hidden="true" />
             <p data-scroll-description>
@@ -557,23 +472,19 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
             </div>
           )}
 
-          <CursorGlowGrid className={styles.servicesGrid}>
-            {MOCKUP_SERVICES.map((item, cardIndex) => {
-              const targetHref = validSlugs.has(item.slug)
-                ? `/services/${item.slug}`
-                : '/services';
+          <div className={styles.servicesGrid}>
+            {featuredServices.map((item, cardIndex) => {
               const isHighlighted =
                 hasInteracted && activeOption.relatedSlugs.includes(item.slug);
-              const ServiceIcon = item.Icon;
+              const ServiceIcon = getHomeServiceIcon(item);
               return (
                 <Link
                   key={item.slug}
-                  href={targetHref}
-                  data-u228-card
+                  href={`/services/${item.slug}`}
                   data-u251-card
                   style={
                     {
-                      '--u251-delay': `${(cardIndex % 3) * 90}ms`,
+                      '--u251-delay': `${(cardIndex % 3) * 60}ms`,
                     } as CSSProperties
                   }
                   className={`${styles.serviceCard} ${
@@ -582,43 +493,36 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 >
                   <div className={styles.serviceMedia}>
                     <Image
-                      src={item.image}
-                      quality={95}
-                      alt={item.alt}
+                      src={item.imagery.src}
+                      quality={82}
+                      alt={item.imagery.alt}
                       fill
-                      sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 380px"
+                      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) calc(50vw - 24px), (min-width: 1920px) 520px, (min-width: 1536px) 460px, 420px"
                       className={styles.serviceImg}
-                      style={{ objectPosition: item.objectPosition }}
+                      style={{ objectPosition: item.imagery.cardPosition }}
                     />
-                    <span className={styles.serviceIconBadge} aria-hidden="true">
-                      <ServiceIcon size={20} strokeWidth={2} />
-                    </span>
                   </div>
                   <div className={styles.serviceBody}>
-                    <h3 className={styles.serviceTitle}>{item.title}</h3>
-                    <p className={styles.serviceDesc}>{item.description}</p>
-                    <div className={styles.serviceFooter}>
-                      <span className={styles.serviceDetails}>
-                        Xem chi tiết
-                        <ArrowRight
-                          className={styles.serviceArrow}
-                          size={16}
-                          strokeWidth={2.2}
-                          aria-hidden="true"
-                        />
+                    <div className={styles.serviceHeaderRow}>
+                      <span className={styles.serviceInlineIcon} aria-hidden="true">
+                        <ServiceIcon size={17} strokeWidth={2} />
                       </span>
-                      <span className={styles.serviceMeta}>Tại nhà Cần Thơ</span>
+                      <h3 className={styles.serviceTitle}>{item.title}</h3>
+                      <span className={styles.serviceArrow} aria-hidden="true">
+                        <ArrowRight size={15} strokeWidth={2.2} />
+                      </span>
                     </div>
+                    <p className={styles.serviceDesc}>{item.description}</p>
                     <span className={styles.serviceCardAccentBar} aria-hidden="true" />
                   </div>
                 </Link>
               );
             })}
-          </CursorGlowGrid>
+          </div>
           <div className={styles.servicesMore}>
             <Link href="/services" className={styles.servicesMoreLink}>
               <span>
-                {services.length > MOCKUP_SERVICES.length
+                {services.length > featuredServices.length
                   ? `Xem tất cả ${services.length} dịch vụ`
                   : 'Xem tất cả dịch vụ'}
               </span>
@@ -630,6 +534,98 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
 
       {/* Supported Appliance Brands Smooth Marquee (u421) */}
       <HomeBrandMarquee />
+
+      {/* Introduction Banner & Facts */}
+      <div className={styles.aboutIntroAnchor}>
+        <div className={styles.aboutHeroFrame}>
+          <AboutFamilyHero embedded />
+        </div>
+        <AboutFactsSection />
+      </div>
+
+      {/* About Section — Clean Split + Full-Width Trust Ribbon */}
+      <StaggeredServiceCards
+        className={styles.aboutSection}
+        labelledBy="home-about-heading"
+      >
+        <div className={styles.container}>
+          <div className={styles.aboutWrap}>
+            <div className={styles.aboutGrid}>
+              <div className={styles.aboutPhotoVisual} data-reveal="left">
+                <div className={styles.aboutPhotoCard}>
+                  <Image
+                    quality={95}
+                    src="/images/home-mockup/ky-thuat-vien-can-tho.webp"
+                    alt="Kỹ thuật viên Điện lạnh Minh Nhật bên xe dịch vụ tại Cần Thơ"
+                    width={1920}
+                    height={1280}
+                    sizes={aboutPhotoSizes}
+                    className={styles.aboutImg}
+                  />
+                  <span className={styles.aboutPhotoBadge}>Đội ngũ kỹ thuật tại Cần Thơ</span>
+                  <span className={styles.aboutPhotoAccentBar} aria-hidden="true" />
+                </div>
+              </div>
+
+              <div className={styles.aboutCopy}>
+                <p className={styles.aboutEyebrow}>Giới thiệu</p>
+                <MockupRevealHeading
+                  id="home-about-heading"
+                  firstLine="Về Điện Lạnh Minh Nhật"
+                />
+                <span className={styles.aboutHeadingBar} aria-hidden="true" />
+                <p className={styles.aboutDesc} data-scroll-description>
+                  Minh Nhật sửa chữa, vệ sinh và lắp đặt thiết bị điện lạnh, điện nước tại Cần Thơ.
+                  Thợ kiểm tra tại nhà, giải thích tình trạng máy và báo giá để bạn cân nhắc trước khi làm.
+                </p>
+
+                <ul className={styles.aboutCommitments}>
+                  {ABOUT_COMMITMENTS.map((item) => (
+                    <li key={item}>
+                      <span className={styles.aboutCheckIcon} aria-hidden="true">
+                        <Check size={13} strokeWidth={2.6} />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <Link href="#cach-lam-viec" className={styles.aboutMoreLink}>
+                  <span>Xem cách Minh Nhật làm việc</span>
+                  <ArrowRight
+                    className={styles.aboutMoreArrow}
+                    size={16}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                  />
+                </Link>
+              </div>
+            </div>
+
+            <ul className={styles.aboutPillars}>
+              {ABOUT_PILLARS.map((pillar, idx) => {
+                const Icon = pillar.Icon;
+                return (
+                  <li
+                    key={pillar.title}
+                    className={styles.aboutPillarCard}
+                    data-u251-card
+                    style={{ '--u251-delay': `${idx * 75}ms` } as CSSProperties}
+                  >
+                    <span className={styles.pillarIconWrap} aria-hidden="true">
+                      <Icon className={styles.pillarIcon} size={21} strokeWidth={1.9} />
+                    </span>
+                    <div className={styles.pillarBody}>
+                      <h3 className={styles.pillarTitle}>{pillar.title}</h3>
+                      <p className={styles.pillarDesc}>{pillar.description}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </StaggeredServiceCards>
 
       {/* Service Process Section with Word Reveal & Staggered Step Pop-In */}
       <StaggeredServiceCards
@@ -644,7 +640,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               {PROCESS_STEPS.map((step) => {
                 const Icon = step.Icon;
                 return (
-                  <li key={step.number}>
+                  <li key={step.number} data-reveal="up">
                     <span className={styles.mobileStepArt}>
                       <Icon size={46} />
                       <span aria-hidden="true">{step.number}</span>
@@ -655,7 +651,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
               })}
             </ol>
           </div>
-          <div className={styles.processPanel}>
+          <div className={styles.processPanel} data-reveal="up">
             <div className={styles.processHeaderCol}>
               <MockupRevealHeading
                 id="home-process-heading"
@@ -734,147 +730,10 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         </div>
       </StaggeredServiceCards>
 
-      {/* About Section with Photo Reveal, Word Reveal & Staggered Pillars */}
-      <StaggeredServiceCards
-        className={styles.aboutSection}
-        labelledBy="home-about-heading"
-      >
-        <div className={styles.container}>
-          <div className={styles.aboutGrid}>
-            <div className={styles.aboutPhotoVisual} data-reveal="left">
-              <div className={styles.aboutPhotoCard}>
-                <Image
-                  quality={95}
-                  src="/images/home-mockup/about-mockup-v4.jpg"
-                  alt="Kỹ thuật viên Điện lạnh Minh Nhật bên xe dịch vụ tại Cần Thơ"
-                  width={1376}
-                  height={768}
-                  sizes={halfContentImageSizes}
-                  className={styles.aboutImg}
-                />
-              </div>
-              <svg
-                className={styles.aboutSlantSvg}
-                viewBox="0 0 540 330"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-              >
-                <defs>
-                  <linearGradient id="mnAboutStripeGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--mn-palette-pink)" />
-                    <stop offset="100%" stopColor="var(--mn-palette-pink)" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M495 23 L434 330 L453 330 L512 31 C514 21 509 14 503 14 C498 14 496 18 495 23 Z"
-                  fill="url(#mnAboutStripeGrad)"
-                />
-              </svg>
-            </div>
-
-            <div className={styles.aboutCopy}>
-              <MockupRevealHeading
-                id="home-about-heading"
-                firstLine="Về Điện Lạnh Minh Nhật"
-              />
-              <p data-scroll-description>
-                Minh Nhật sửa chữa, vệ sinh và lắp đặt thiết bị điện lạnh, điện nước tại Cần Thơ.
-                Thợ kiểm tra tại nhà, giải thích tình trạng máy và báo giá để bạn cân nhắc trước khi làm.
-              </p>
-
-              <ul className={styles.aboutPillars}>
-                {[
-                  { Icon: AboutTeamIcon, lines: ['Đội ngũ', 'chuyên nghiệp'] },
-                  { Icon: AboutDiamondIcon, lines: ['Dịch vụ', 'uy tín'] },
-                  { Icon: AboutPriceTagIcon, lines: ['Chi phí', 'hợp lý'] },
-                  { Icon: AboutSupportIcon, lines: ['Hỗ trợ', 'nhanh chóng'] },
-                ].map((pillar, idx) => {
-                  const Icon = pillar.Icon;
-                  return (
-                    <li
-                      key={pillar.lines[0]}
-                      data-u251-card
-                      style={{ '--u251-delay': `${idx * 75}ms` } as CSSProperties}
-                    >
-                      <span className={styles.pillarIconWrap} aria-hidden="true">
-                        <Icon className={styles.pillarIcon} />
-                      </span>
-                      <div className={styles.pillarLabel}>
-                        <span>{pillar.lines[0]}</span>
-                        <span>{pillar.lines[1]}</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </StaggeredServiceCards>
+      {/* Working Principles from /about ("Cách Minh Nhật làm việc") */}
+      <AboutWorkSection />
     </div>
   );
 }
 
-export function HomePreFooterCta({ mobileAbout = false, mobileServices = false }: { mobileAbout?: boolean; mobileServices?: boolean } = {}) {
-  const { openModal } = useConsultationModal();
-  return (
-    <StaggeredServiceCards
-      className={`${styles.preFooterBand} ${mobileAbout ? styles.aboutMobileCta : ''} ${mobileServices ? styles.servicesMobileCta : ''}`}
-      labelledBy="home-prefooter-heading"
-    >
-      <div className={styles.container}>
-        {mobileServices && <div className={styles.servicesMobileContact}>
-          <h2>Chưa biết chọn dịch vụ nào?</h2>
-          <p>Mô tả tình trạng thiết bị để Minh Nhật tư vấn.</p>
-          <div>
-            <a href={siteContent.phoneHref}>Gọi {siteContent.phoneDisplay}</a>
-            <a href={siteContent.zalo} target="_blank" rel="noreferrer">Nhắn Zalo</a>
-          </div>
-        </div>}
-        {mobileAbout && <div className={styles.aboutMobileContact}>
-          <h2>Cần thợ đến kiểm tra?</h2>
-          <p>Liên hệ để Minh Nhật tư vấn và hẹn lịch phù hợp với bạn.</p>
-          <div>
-            <a href={siteContent.phoneHref}>Gọi {siteContent.phoneDisplay}</a>
-            <a href={siteContent.zalo} target="_blank" rel="noreferrer">Nhắn Zalo</a>
-          </div>
-        </div>}
-        <div className={styles.preFooterCard} data-u251-card>
-          <div className={styles.preFooterLead}>
-            <span className={styles.preFooterIconWrap} aria-hidden="true">
-              <PreFooterChatIcon className={styles.preFooterChatIcon} />
-            </span>
-            <div>
-              <MockupRevealHeading
-                id="home-prefooter-heading"
-                firstLine="Nhận tư vấn miễn phí"
-              />
-              <p data-scroll-description>
-                Cho Minh Nhật biết máy đang gặp lỗi gì để được tư vấn và hẹn thợ.
-              </p>
-            </div>
-          </div>
-
-          <div className={styles.preFooterActions}>
-            <button
-              type="button"
-              className={styles.ctaPrimary}
-              onClick={() => openModal()}
-            >
-              <span>Nhận tư vấn ngay</span>
-              <ArrowRight size={17} strokeWidth={2.3} aria-hidden="true" />
-            </button>
-            <a
-              className={styles.ctaPhonePreFooter}
-              href={siteContent.phoneHref}
-              aria-label={`Gọi tư vấn ${siteContent.phoneDisplay}`}
-            >
-              <SolidPhoneIcon className={styles.ctaPhoneIcon} />
-              <span>{siteContent.phoneDisplay}</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </StaggeredServiceCards>
-  );
-}
+export { HomePreFooterCta } from './home-pre-footer-cta';

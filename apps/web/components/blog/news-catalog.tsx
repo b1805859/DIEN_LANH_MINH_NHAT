@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -19,6 +20,7 @@ import {
   WashingMachine,
   X,
 } from 'lucide-react';
+import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import type { WebsiteCategory, WebsitePost } from '@/lib/content/website-content';
 import styles from './news-catalog.module.css';
 
@@ -47,6 +49,7 @@ export function NewsCatalog({
   posts: WebsitePost[];
   categories: readonly WebsiteCategory[];
 }) {
+  const prefersReducedMotion = useMotionBudget() === 'reduced';
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -94,7 +97,7 @@ export function NewsCatalog({
       <Image
         src={post.image}
         quality={95}
-        alt={post.imageAlt && post.imageAlt !== post.title ? post.imageAlt : ''}
+        alt={post.imageAlt || post.title}
         fill
         sizes={large ? '(max-width: 680px) calc(100vw - 52px), (max-width: 1000px) 60vw, (min-width: 1920px) 660px, (min-width: 1536px) 600px, 550px' : '140px'}
       />
@@ -108,37 +111,7 @@ export function NewsCatalog({
 
   return (
     <div className={styles.catalog}>
-      <div className={styles.toolbar}>
-        <div className={styles.filters} role="group" aria-label="Lọc danh mục bài viết">
-          <button
-            type="button"
-            aria-pressed={category === 'all'}
-            onClick={() => {
-              setCategory('all');
-              setPage(1);
-            }}
-          >
-            <Grid2X2 aria-hidden="true" />
-            Tất cả
-          </button>
-          {categories.map((item) => {
-            const Icon = categoryIcons[item.slug as keyof typeof categoryIcons] || BookOpen;
-            return (
-              <button
-                type="button"
-                key={item.slug}
-                aria-pressed={category === item.slug}
-                onClick={() => {
-                  setCategory(item.slug);
-                  setPage(1);
-                }}
-              >
-                <Icon aria-hidden="true" />
-                {sentenceCase(item.name)}
-              </button>
-            );
-          })}
-        </div>
+      <div className={styles.toolbar} data-reveal="">
         <label className={styles.search}>
           <Search size={21} aria-hidden="true" />
           <span className="sr-only">Tìm kiếm bài viết</span>
@@ -152,6 +125,38 @@ export function NewsCatalog({
             }}
           />
         </label>
+        <div className={styles.filters} role="group" aria-label="Lọc danh mục bài viết">
+          <motion.button
+            type="button"
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            aria-pressed={category === 'all'}
+            onClick={() => {
+              setCategory('all');
+              setPage(1);
+            }}
+          >
+            <Grid2X2 aria-hidden="true" />
+            Tất cả
+          </motion.button>
+          {categories.map((item) => {
+            const Icon = categoryIcons[item.slug as keyof typeof categoryIcons] || BookOpen;
+            return (
+              <motion.button
+                type="button"
+                key={item.slug}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                aria-pressed={category === item.slug}
+                onClick={() => {
+                  setCategory(item.slug);
+                  setPage(1);
+                }}
+              >
+                <Icon aria-hidden="true" />
+                {sentenceCase(item.name)}
+              </motion.button>
+            );
+          })}
+        </div>
       </div>
       <p className="sr-only" role="status">
         {filtered.length} bài viết. Trang {pageCount ? page : 0} trên {pageCount}.
@@ -159,7 +164,13 @@ export function NewsCatalog({
       <div id="news-results" className={styles.results}>
         {featured ? (
           <>
-            <article className={styles.lead}>
+            <motion.article
+              key={`lead-${category}-${page}-${featured.slug}`}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className={styles.lead}
+            >
               <Link href={`/blog/${featured.slug}`} className={styles.leadLink}>
                 {photo(featured, true)}
                 <div className={styles.leadCopy}>
@@ -176,42 +187,69 @@ export function NewsCatalog({
                   </div>
                 </div>
               </Link>
-            </article>
+            </motion.article>
             <section className={styles.articleList} aria-label="Bài viết mới">
-              {remaining.map((post) => (
-                <article key={post.slug}>
-                  <Link href={`/blog/${post.slug}`} className={styles.row}>
-                    {photo(post)}
-                    <div>
-                      <h2>{post.title}</h2>
-                      <span className={styles.meta}>
-                        <BookOpen size={15} aria-hidden="true" />
-                        {categoryName(post)}
-                      </span>
-                    </div>
-                  </Link>
-                </article>
-              ))}
+              <AnimatePresence mode="popLayout" initial={false}>
+                {remaining.map((post, idx) => (
+                  <motion.article
+                    key={`${category}-${page}-${post.slug}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: idx * 0.05,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  >
+                    <Link href={`/blog/${post.slug}`} className={styles.row}>
+                      {photo(post)}
+                      <div>
+                        <h2>{post.title}</h2>
+                        <span className={styles.meta}>
+                          <BookOpen size={15} aria-hidden="true" />
+                          {categoryName(post)}
+                        </span>
+                      </div>
+                    </Link>
+                  </motion.article>
+                ))}
+              </AnimatePresence>
               {page < pageCount && (
-                <button type="button" className={styles.more} onClick={() => changePage(page + 1)}>
+                <motion.button
+                  type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                  className={styles.more}
+                  onClick={() => changePage(page + 1)}
+                >
                   Xem thêm bài viết <ArrowRight size={19} aria-hidden="true" />
-                </button>
+                </motion.button>
               )}
             </section>
           </>
         ) : (
-          <div className={styles.empty}>
+          <motion.div
+            key="news-empty"
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className={styles.empty}
+          >
             <Search size={32} aria-hidden="true" />
             <h2>Chưa tìm thấy bài viết</h2>
             <p>Thử từ khóa khác hoặc chọn danh mục khác.</p>
-            <button type="button" onClick={reset}>
+            <motion.button
+              type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+              onClick={reset}
+            >
               <X size={17} aria-hidden="true" />
               Xóa bộ lọc
-            </button>
-          </div>
+            </motion.button>
+          </motion.div>
         )}
         {highlights.length > 0 && (
-          <aside className={styles.highlights} aria-labelledby="news-highlights-heading">
+          <aside className={styles.highlights} aria-labelledby="news-highlights-heading" data-reveal="right">
             <h2 id="news-highlights-heading">
               <Flame size={26} fill="#ff8a12" color="#ff8a12" aria-hidden="true" />
               Bài viết nổi bật
@@ -226,15 +264,16 @@ export function NewsCatalog({
         )}
       </div>
       {pageCount > 1 && (
-        <nav className={styles.pagination} aria-label="Phân trang bài viết">
-          <button
+        <nav className={styles.pagination} aria-label="Phân trang bài viết" data-reveal="">
+          <motion.button
             type="button"
+            whileTap={prefersReducedMotion || page === 1 ? undefined : { scale: 0.93 }}
             aria-label="Trang trước"
             disabled={page === 1}
             onClick={() => changePage(page - 1)}
           >
             <ChevronLeft size={20} />
-          </button>
+          </motion.button>
           {Array.from({ length: pageCount }, (_, index) => index + 1)
             .filter(
               (number) => number === 1 || number === pageCount || Math.abs(number - page) <= 1,
@@ -244,24 +283,26 @@ export function NewsCatalog({
                 {index > 0 && number - numbers[index - 1] > 1 && (
                   <span className={styles.ellipsis}>…</span>
                 )}
-                <button
+                <motion.button
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.93 }}
                   aria-label={`Trang ${number}`}
                   aria-current={page === number ? 'page' : undefined}
                   onClick={() => changePage(number)}
                 >
                   {number}
-                </button>
+                </motion.button>
               </span>
             ))}
-          <button
+          <motion.button
             type="button"
+            whileTap={prefersReducedMotion || page === pageCount ? undefined : { scale: 0.93 }}
             aria-label="Trang sau"
             disabled={page === pageCount}
             onClick={() => changePage(page + 1)}
           >
             <ChevronRight size={20} />
-          </button>
+          </motion.button>
         </nav>
       )}
     </div>

@@ -3,10 +3,12 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Headset, ChevronDown, LayoutDashboard, LogOut, Menu, Phone, UserRound, X } from 'lucide-react';
+import { Headset, ChevronDown, LayoutDashboard, LogOut, Menu, UserRound, X } from 'lucide-react';
+import { PhoneCall } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { surfaceMotion } from '@/components/ui/motion-tokens';
 import { MinhNhatLogoMark } from '@/components/brand/minh-nhat-logo';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { siteContent } from '@/lib/content/site-content';
 import type { WebsiteService } from '@/lib/content/website-content';
 import {
@@ -18,7 +20,6 @@ import {
 import styles from './site-header.module.css';
 const links = [
   ['Trang chủ', '/'],
-  ['Giới thiệu', '/about'],
   ['Dịch vụ', '/services'],
   ['Tin tức', '/blog'],
   ['Liên hệ', '/contact'],
@@ -33,6 +34,7 @@ export function SiteHeader({ className = '', services }: { className?: string; s
   const servicesMenu = useRef<HTMLDetailsElement>(null);
   const accountMenu = useRef<HTMLDetailsElement>(null);
   const closeDropdownTimer = useRef<number | null>(null);
+  const servicesOpenedByHover = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -44,12 +46,14 @@ export function SiteHeader({ className = '', services }: { className?: string; s
   };
   const openServicesDropdown = () => {
     clearCloseTimer();
+    servicesOpenedByHover.current = true;
     if (servicesMenu.current) servicesMenu.current.open = true;
     setServicesOpen(true);
   };
   const scheduleCloseServicesDropdown = () => {
     clearCloseTimer();
     closeDropdownTimer.current = window.setTimeout(() => {
+      servicesOpenedByHover.current = false;
       setServicesOpen(false);
     }, 150);
   };
@@ -68,7 +72,13 @@ export function SiteHeader({ className = '', services }: { className?: string; s
   useEffect(() => {
     setOpen(false);
     setServicesOpen(false);
+    servicesOpenedByHover.current = false;
+    if (servicesMenu.current) servicesMenu.current.open = false;
     if (accountMenu.current) accountMenu.current.open = false;
+    const raf = window.requestAnimationFrame(() => {
+      setScrolled(window.scrollY > 32);
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [pathname]);
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 901px)');
@@ -77,7 +87,15 @@ export function SiteHeader({ className = '', services }: { className?: string; s
     return () => desktop.removeEventListener('change', closeOnDesktop);
   }, [pathname]);
   useEffect(() => {
-    const syncScroll = () => setScrolled(window.scrollY > 32);
+    let lastScrolled = window.scrollY > 32;
+    setScrolled(lastScrolled);
+    const syncScroll = () => {
+      const next = window.scrollY > 32;
+      if (next !== lastScrolled) {
+        lastScrolled = next;
+        setScrolled(next);
+      }
+    };
     const dismiss = (event: PointerEvent) => {
       if (servicesMenu.current && !servicesMenu.current.contains(event.target as Node)) {
         setServicesOpen(false);
@@ -86,7 +104,6 @@ export function SiteHeader({ className = '', services }: { className?: string; s
         accountMenu.current.open = false;
       }
     };
-    syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
     document.addEventListener('pointerdown', dismiss);
     return () => {
@@ -178,8 +195,12 @@ export function SiteHeader({ className = '', services }: { className?: string; s
                     onClick={(event) => {
                       event.preventDefault();
                       clearCloseTimer();
-                      if (!servicesOpen && servicesMenu.current) servicesMenu.current.open = true;
-                      setServicesOpen(!servicesOpen);
+                      const clickedAfterHoverOpen = event.detail > 0 && servicesOpenedByHover.current;
+                      servicesOpenedByHover.current = false;
+                      if (clickedAfterHoverOpen) return;
+                      const nextOpen = !servicesOpen;
+                      if (servicesMenu.current) servicesMenu.current.open = nextOpen;
+                      setServicesOpen(nextOpen);
                     }}
                   >
                     <ChevronDown size={13} />
@@ -212,19 +233,16 @@ export function SiteHeader({ className = '', services }: { className?: string; s
           )}
         </nav>
         <div className="mn-header-actions">
+          <ThemeToggle />
           <a className="mn-hotline" href={siteContent.phoneHref} aria-label={`Gọi tư vấn ${siteContent.phoneDisplay}`}>
             <span>
-              <Phone size={20} aria-hidden="true" />
+              <PhoneCall size={18} weight="fill" aria-hidden="true" />
             </span>
             <div>
               <small>Hotline tư vấn</small>
               <strong>{siteContent.phoneDisplay}</strong>
             </div>
           </a>
-          <Link className="mn-button mn-nav-book" href="/contact#tu-van">
-            <Headset size={17} />
-            Nhận tư vấn
-          </Link>
           {admin && (
             <details ref={accountMenu} className={styles.accountMenu} onKeyDown={(event) => {
               if (event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -283,11 +301,18 @@ export function SiteHeader({ className = '', services }: { className?: string; s
           </button>
           <p className="mn-kicker">ĐIỆN LẠNH MINH NHẬT</p>
           <nav aria-label="Điều hướng di động">
-            {links.map(([label, href]) => (
-              <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}>
-                {label}
-                <span>›</span>
-              </Link>
+            {links.map(([label, href], index) => (
+              <motion.div
+                key={href}
+                initial={{ opacity: 0, x: -10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.22, delay: 0.04 + index * 0.035, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Link href={href} aria-current={active(href) ? 'page' : undefined}>
+                  {label}
+                  <span>›</span>
+                </Link>
+              </motion.div>
             ))}
           </nav>
           <Link className="mn-button" href="/contact#tu-van">

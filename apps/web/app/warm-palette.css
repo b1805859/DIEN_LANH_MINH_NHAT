@@ -1,52 +1,97 @@
-/* Public website palette from the supplied mockup. Color declarations only. */
+/* Visual craft pass informed by Unslop by Damir Sokolovsky (CC BY 4.0). */
 html .mn-site {
-  --mn-palette-canvas: #fcfbff;
-  --mn-palette-soft: #f8f8fd;
-  --mn-palette-surface: #f0f1f8;
-  --mn-palette-border: #e2e1ee;
-  --mn-palette-peach: #f2d9e5;
-  --mn-palette-coral: #ffb3a0;
-  --mn-palette-muted: #4f6074;
-  --mn-palette-link: #b61065;
-  --mn-palette-accent: #ff650e;
-  --mn-palette-pink: #f51b70;
-  --mn-palette-orange: #ffa513;
-  --mn-palette-gradient: linear-gradient(105deg, #ffa513 0%, #fb485e 52%, #b70979 100%);
-  --mn-color-ice-50: var(--mn-palette-canvas);
-  --mn-page-background: var(--mn-palette-canvas);
-  --primary: 330 85% 39%;
-  --ring: 330 85% 39%;
-  --secondary: 240 56% 98%;
-  --accent: 233 36% 96%;
-  --border: 245 28% 91%;
-  --input: 245 28% 91%;
+  --mn-palette-canvas: #FFFFFF;
+  --mn-palette-soft: #F2F7FF;
+  --mn-palette-surface: #FFFFFF;
+  --mn-palette-border: #C8DCF4;
+  --mn-palette-peach: #E0F4FF;
+  --mn-palette-coral: #00C2FF;
+  --mn-palette-muted: #475569;
+  --mn-palette-link: #005CB8;
+  --mn-palette-accent: #00C2FF;
+  --mn-palette-pink: #16357A;
+  --mn-palette-orange: #EA580C;
+  --mn-palette-gradient: #005CB8;
+  /* Shared interaction roles: Border-glow Orange CTA + Borderless Soft-Cyan Hotline. */
+  --mn-action-primary: #EA580C;
+  --mn-action-primary-hover: #C2410C;
+  --mn-action-gradient: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
+  --mn-action-gradient-hover: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+  --mn-action-glow-border: #fdba74;
+  --mn-action-navy-gradient: linear-gradient(135deg, #0b3a6e 0%, #075985 100%);
+  --mn-action-navy-gradient-hover: linear-gradient(135deg, #0d4685 0%, #0369a1 100%);
+  --mn-action-on-primary: #ffffff;
+  --mn-action-on-accent: #16357A;
+  --mn-action-secondary: #ffffff;
+  --mn-action-secondary-text: #16357A;
+  --mn-action-border: #16357A;
+  --mn-action-secondary-hover: #F2F7FF;
+  --mn-card-outline: #C8DCF4;
+  --mn-shadow-action: 0 0 18px rgb(249 115 22 / 68%), 0 0 5px rgb(253 186 116 / 85%), inset 0 0 6px rgb(253 186 116 / 30%);
+  --mn-shadow-action-hover: 0 0 22px rgb(249 115 22 / 80%), 0 0 7px rgb(253 186 116 / 92%), inset 0 0 8px rgb(253 186 116 / 40%);
+  --mn-shadow-navy: 0 0 18px 2px rgb(56 189 248 / 52%), 0 0 8px rgb(34 211 238 / 38%);
+  --mn-shadow-navy-hover: 0 0 22px 3px rgb(56 189 248 / 65%), 0 0 10px rgb(34 211 238 / 50%);
+  --mn-shadow-clickable-card: 0 3px 12px rgb(22 53 122 / 8%);
+  --mn-shadow-clickable-card-hover: 0 10px 24px rgb(22 53 122 / 14%);
+  --mn-color-ice-50: var(--mn-palette-soft);
+  --mn-page-background: var(--mn-palette-surface);
+  --primary: 210 100% 36%;
+  --primary-foreground: 0 0% 100%;
+  --ring: 210 100% 36%;
+  --secondary: 216 100% 97%;
+  --secondary-foreground: 224 68% 28%;
+  --accent: 191 100% 50%;
+  --accent-foreground: 224 68% 28%;
+  --border: 214 63% 92%;
+  --input: 214 63% 92%;
 }
 
 html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-desktop-nav > a[aria-current='page'] {
-  color: #f36b00 !important;
+  color: var(--mn-palette-link) !important;
 }
 
 html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-desktop-nav > a::after,
 html .mn-site:is([data-home='true'], [data-inner-page='true']) > header.mn-header .mn-nav-services > a::after {
-  background: var(--mn-palette-gradient) !important;
+  background: var(--mn-palette-accent) !important;
 }
 
 html .mn-site .mn-button:not(.mn-button-secondary),
 html .mn-site .mn-nav-book,
 html .mn-site .mn-booking-form button[type='submit'] {
-  background: var(--mn-palette-gradient) !important;
-  border-color: var(--mn-palette-accent) !important;
+  background: var(--mn-action-gradient) !important;
+  border-color: transparent !important;
+  color: var(--mn-action-on-primary) !important;
+  border-radius: 10px;
+  box-shadow: var(--mn-shadow-action);
 }
 
 html .mn-site :is(input, select, textarea):focus-visible {
-  border-color: var(--mn-palette-accent) !important;
-  outline-color: var(--mn-palette-accent);
+  border-color: var(--mn-palette-link) !important;
+  outline-color: var(--mn-palette-link);
+}
+
+html .mn-site .mn-button-secondary {
+  color: var(--mn-action-secondary-text) !important;
+  border-color: var(--mn-action-border) !important;
+  background: var(--mn-action-secondary) !important;
+}
+
+html .mn-site .mn-button-secondary:hover {
+  background: var(--mn-action-secondary-hover) !important;
+  color: var(--mn-action-secondary-text) !important;
+  border-color: var(--mn-action-border) !important;
 }
 
 html .mn-site .mn-page-hero-wave stop[offset='0%'] {
-  stop-color: var(--mn-palette-orange);
+  stop-color: var(--mn-palette-accent);
 }
 
 html .mn-site .mn-page-hero-wave stop[offset='100%'] {
-  stop-color: #b70979;
+  stop-color: #16357A;
+}
+
+html .mn-site .mn-kicker,
+html .mn-site .mn-eyebrow {
+  letter-spacing: 0.02em;
+  text-transform: none;
 }

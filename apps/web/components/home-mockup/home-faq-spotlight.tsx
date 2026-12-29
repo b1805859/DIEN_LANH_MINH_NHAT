@@ -38,7 +38,7 @@ const CORE_HOME_FAQS: HomeFaqEntry[] = [
   {
     question: 'Minh Nhật phục vụ khu vực nào tại Cần Thơ?',
     answer:
-      'Minh Nhật nhận sửa tại nhà ở Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và sắp xếp lịch hẹn theo tuyến cho Thốt Nốt, Phong Điền, Cờ Đỏ, Vĩnh Thạnh.',
+      'Minh Nhật nhận sửa tại nhà ở Ninh Kiều, Cái Răng, Bình Thủy, Ô Môn và hỗ trợ tư vấn, sắp xếp tuyến cho Thốt Nốt, Phong Điền, Cờ Đỏ, Vĩnh Thạnh.',
   },
   {
     question: 'Chính sách bảo hành sau sửa chữa ra sao?',
@@ -46,9 +46,9 @@ const CORE_HOME_FAQS: HomeFaqEntry[] = [
       'Trước khi sửa, kỹ thuật viên sẽ trao đổi rõ hạng mục được bảo hành, thời hạn và điều kiện áp dụng. Thông tin công việc được ghi nhận để hỗ trợ kịp thời khi bạn cần.',
   },
   {
-    question: 'Thứ 7, Chủ nhật có nhận lịch sửa tại nhà không?',
+    question: 'Thứ 7, Chủ nhật có hỗ trợ tư vấn và sửa tại nhà không?',
     answer:
-      'Có. Điện Lạnh Minh Nhật hỗ trợ từ Thứ 2 đến Chủ nhật. Bạn có thể gọi điện hoặc nhắn Zalo trước để sắp xếp khung giờ thuận tiện nhất.',
+      'Có. Điện Lạnh Minh Nhật hỗ trợ từ Thứ 2 đến Chủ nhật. Bạn có thể gọi điện, nhắn Zalo hoặc gửi yêu cầu tư vấn trên web để được hỗ trợ thuận tiện nhất.',
   },
 ];
 
@@ -123,11 +123,10 @@ export function HomeFaqSpotlight({ faqs }: { faqs: readonly HomeFaqEntry[] }) {
       id="hoi-dap"
       className={styles.band}
       aria-labelledby={`${baseId}-heading`}
-      data-scroll-reveal-skip
     >
       <div className={styles.container}>
         <div className={styles.grid}>
-          <div className={styles.faqCard}>
+          <div className={styles.faqCard} data-reveal="left">
             <div className={styles.faqBody}>
               <div className={styles.topRow}>
                 <span className={styles.eyebrow}>
@@ -140,7 +139,7 @@ export function HomeFaqSpotlight({ faqs }: { faqs: readonly HomeFaqEntry[] }) {
               <h2 id={`${baseId}-heading`} className={styles.heading}>
                 Giải đáp nhanh từ Minh Nhật
               </h2>
-              <span className={styles.accentBar} aria-hidden="true" />
+              <span className={`${styles.accentBar} grow-on-reveal`} aria-hidden="true" />
 
               <div className={styles.list}>
                 {items.map((faq, idx) => {
@@ -207,7 +206,12 @@ export function HomeFaqSpotlight({ faqs }: { faqs: readonly HomeFaqEntry[] }) {
             </div>
           </div>
 
-          <aside className={styles.spotlight} aria-label="Cam kết làm việc minh bạch">
+          <aside
+            className={styles.spotlight}
+            aria-label="Cam kết làm việc minh bạch"
+            data-reveal="right"
+            style={{ '--d': '0.08s' } as React.CSSProperties}
+          >
             <div className={styles.spotTop}>
               <span className={styles.spotBadge}>
                 <ShieldCheck size={14} strokeWidth={2.2} aria-hidden="true" />

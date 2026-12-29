@@ -9,7 +9,6 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/services/thao-lap-may-lanh', destination: '/services/thao-di-doi-may-lanh', permanent: true },
-      { source: '/areas/:locationSlug/thao-lap-may-lanh', destination: '/areas/:locationSlug/thao-di-doi-may-lanh', permanent: true },
     ];
   },
   async rewrites() {
@@ -19,6 +18,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 3840],
     qualities: [75, 82, 92, 95],
     localPatterns: [
       { pathname: '/**', search: '' },
@@ -49,7 +49,7 @@ const nextConfig: NextConfig = {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
           },
-          { key: 'X-DNS-Prefetch-Control', value: 'off' },
+          { key: 'X-DNS-Prefetch-Control', value: 'on' },
         ],
       },
     ];

@@ -15,23 +15,10 @@ export const siteContent = {
   email: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || '',
   video: process.env.NEXT_PUBLIC_INTRO_VIDEO_URL || '',
   images: {
-    hero: '/images/redesign/family-morning.webp',
-    carouselMaintenance: '/images/redesign/carousel-maintenance-uniform-v1.webp',
-    carouselHomeVisitsAlbum: '/images/redesign/carousel-home-visits-album-v2.webp',
-    technician: '/images/redesign/technician-uniform-v1.webp',
-    panorama: '/images/redesign/can-tho-night-realism-v2.webp',
-    services: '/images/redesign/services-banner-uniform-v1.webp',
+    services: '/images/diverse/tools-flatlay.webp',
     contact: '/images/redesign/contact-home-visit-uniform-v1.webp',
-    booking: '/images/diverse/tools-flatlay.webp',
     editorial: '/images/redesign/editorial-night.webp',
-    team: '/images/redesign/team-uniform-v1.webp',
-    support: '/images/redesign/support-uniform-v1.webp',
   },
-  assetStatus:
-    'AI-generated illustrative photography; replace with approved originals when available',
-  verifiedMetrics: null,
-  // Mockup metrics are placeholders, never rendered as verified business claims.
-  pendingMetrics: { years: '5+', customers: '1000+', satisfaction: '98%', verified: false },
   aboutFacts: [
     { value: String(SERVICES.length), label: 'nhóm dịch vụ' },
     { value: 'Tận nơi', label: 'tại Cần Thơ' },
@@ -132,45 +119,6 @@ export const serviceCards = order.map((slug) => ({
   ...details[slug],
   imagery: images[slug],
 }));
-// Demo projects are explicitly labelled in the public UI; no invented clients or completion claims.
-export const projects = [
-  {
-    slug: 'lap-dat-may-lanh-ninh-kieu',
-    title: 'Lắp đặt máy lạnh tại nhà phố',
-    area: 'Ninh Kiều, Cần Thơ',
-    category: 'may-lanh',
-    image: '/images/diverse/proj-ninh-kieu-living-ac.webp',
-    description:
-      'Minh họa lắp máy lạnh tại nhà phố: chọn vị trí, đi đường ống và chạy thử máy.',
-  },
-  {
-    slug: 'sua-tu-lanh-binh-thuy',
-    title: 'Kiểm tra và sửa chữa tủ lạnh',
-    area: 'Bình Thủy, Cần Thơ',
-    category: 'tu-lanh',
-    image: '/images/diverse/proj-fridge-compressor-screwdriver.webp',
-    description:
-      'Minh họa quy trình kiểm tra khả năng làm lạnh, đường điện và linh kiện của tủ lạnh gia đình.',
-  },
-  {
-    slug: 've-sinh-may-giat-cai-rang',
-    title: 'Vệ sinh máy giặt cửa trước',
-    area: 'Cái Răng, Cần Thơ',
-    category: 'may-giat',
-    image: '/images/diverse/apartment-laundry-visit.webp',
-    description:
-      'Minh họa vệ sinh lồng giặt, làm sạch lọc cặn và chạy thử máy.',
-  },
-  {
-    slug: 'dien-nuoc-nha-pho',
-    title: 'Thi công điện nước gia đình',
-    area: 'Phong Điền, Cần Thơ',
-    category: 'dien-nuoc',
-    image: '/images/diverse/tools-flatlay.webp',
-    description:
-      'Minh họa kiểm tra đường nước và sửa chỗ rò rỉ trong nhà.',
-  },
-];
 export const processSteps = [
   ['Nhận yêu cầu', 'Bạn cho biết máy bị lỗi gì và địa chỉ cần đến.'],
   ['Đến kiểm tra', 'Thợ kiểm tra máy, tìm nguyên nhân gây lỗi.'],
@@ -181,12 +129,15 @@ export const processSteps = [
 
 export const blogPostCovers: Record<string, string> = {
   'bao-lau-nen-ve-sinh-may-lanh-mot-lan': '/images/diverse/blog-ac-pressure-wash-bag.webp',
-  'dau-hieu-may-lanh-can-nap-gas': '/images/diverse/ac-condenser-gauges-macro.webp',
+  'dau-hieu-may-lanh-can-nap-gas': '/images/diverse/ac-gas-manifold-macro.webp',
   'may-lanh-khong-lanh-nguyen-nhan-do-dau': '/images/redesign/chay-thu-may-lanh-uniform-v1.webp',
   'may-lanh-chay-nuoc-phai-lam-sao': '/images/diverse/ac-drain-pan-macro.webp',
   'cac-loi-thuong-gap-o-tu-lanh': '/images/diverse/blog-fridge-freezer-frost.webp',
   'khi-nao-can-ve-sinh-may-giat': '/images/diverse/blog-washer-detergent-tray.webp',
   'meo-tiet-kiem-dien-khi-su-dung-may-lanh': '/images/diverse/blog-ac-energy-curtain.webp',
+  'cach-nhan-biet-ro-ri-ong-nuoc-am-tuong': '/images/service-cards/sua-dien-nuoc-v11.webp',
+  'nhay-cb-aptomat-lien-tuc-nguyen-nhan-va-cach-kiem-tra': '/images/diverse/undersink-plumbing-macro.webp',
+  'bao-duong-thiet-bi-dien-nuoc-gia-dinh-dinh-ky': '/images/diverse/bath-heater-plumbing-macro.webp',
 };
 
 export function getBlogPostImage(slug: string, fallback: string) {

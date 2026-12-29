@@ -11,7 +11,7 @@ import styles from './interactive-faq-hub.module.css';
 
 const FAQ_CATEGORIES = [
   { id: 'all', label: 'Tất cả câu hỏi' },
-  { id: 'booking', label: 'Lịch hẹn và giá' },
+  { id: 'consultation', label: 'Tư vấn và báo giá' },
   { id: 'ac', label: 'Máy lạnh' },
   { id: 'appliances', label: 'Tủ lạnh và máy giặt' },
   { id: 'warranty', label: 'Bảo hành và khu vực' },
@@ -24,7 +24,7 @@ function classifyFaq(question: string, answer: string): FaqCategoryId {
   if (/máy lạnh|điều hòa|ga|vệ sinh/.test(text)) return 'ac';
   if (/tủ lạnh|máy giặt|nóng lạnh|điện nước/.test(text)) return 'appliances';
   if (/bảo hành|khu vực|cần thơ|quận|ninh kiều|cái răng|bình thủy/.test(text)) return 'warranty';
-  return 'booking';
+  return 'consultation';
 }
 
 function normalizeVietnamese(str: string) {
@@ -61,43 +61,45 @@ export function InteractiveFaqHub({ faqs }: { faqs: readonly FaqAccordionItem[] 
 
   return (
     <div className={`${styles.hub} space-y-6`}>
-      <div className={styles.toolbar}>
+      <div className={styles.toolbar} data-reveal="">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <label className="relative block flex-1">
             <span className="sr-only">Tìm nhanh câu hỏi</span>
             <Search
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#0277bd]"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#0084FF]"
             />
             <input
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Tìm câu hỏi (vd: bảo hành, bảng giá, vệ sinh máy lạnh...)"
-              className="min-h-[48px] w-full rounded-xl border border-[#b9def8] bg-white pl-11 pr-4 text-[15px] text-[#061c3d] placeholder:text-[#587594] focus:border-[#0284c7] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]/30"
+              className="min-h-[48px] w-full rounded-xl border border-[#0084FF] bg-white pl-11 pr-4 text-[15px] text-[#16357A] placeholder:text-[#475569] transition-[border-color,box-shadow] duration-150 focus:border-[#0084FF] focus:outline-none focus:ring-2 focus:ring-[#F2F7FF]/30"
             />
           </label>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
               onClick={() => setExpandedAll((prev) => (prev === true ? null : true))}
               aria-pressed={expandedAll === true}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#b9def8] bg-white px-3.5 py-2 text-[13px] font-bold text-[#05447c] transition-colors hover:bg-[#eaf6ff]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#0084FF] bg-white px-3.5 py-2 text-[13px] font-bold text-[#16357A] transition-colors hover:bg-[#F2F7FF]"
             >
               <Expand size={15} aria-hidden="true" />
               <span>Mở tất cả</span>
-            </button>
-            <button
+            </motion.button>
+            <motion.button
               type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
               onClick={() => setExpandedAll(false)}
               aria-pressed={expandedAll === false}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#b9def8] bg-white px-3.5 py-2 text-[13px] font-bold text-[#05447c] transition-colors hover:bg-[#eaf6ff]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#0084FF] bg-white px-3.5 py-2 text-[13px] font-bold text-[#16357A] transition-colors hover:bg-[#F2F7FF]"
             >
               <Minimize2 size={15} aria-hidden="true" />
               <span>Thu gọn</span>
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -121,8 +123,8 @@ export function InteractiveFaqHub({ faqs }: { faqs: readonly FaqAccordionItem[] 
                 }}
                 className={`relative inline-flex min-h-[44px] items-center rounded-full border px-4 py-2 text-[13.5px] font-bold transition-colors ${
                   isActive
-                    ? 'border-[#0277bd] text-white'
-                    : 'border-[#c6e2f7] bg-white text-[#0b2b4e] hover:border-[#5eb5ee] hover:bg-[#f2f9ff]'
+                    ? 'border-[#0084FF] text-white'
+                    : 'border-[#DCE8F8] bg-white text-[#16357A] hover:border-[#0084FF] hover:bg-[#F2F7FF]'
                 }`}
               >
                 <span className="relative z-10">{category.label}</span>
@@ -132,16 +134,16 @@ export function InteractiveFaqHub({ faqs }: { faqs: readonly FaqAccordionItem[] 
         </div>
       </div>
 
-      <div className="flex items-center justify-between px-1 text-sm font-semibold text-[#315072]">
+      <div className="flex items-center justify-between px-1 text-sm font-semibold text-[#0084FF]">
         <span className="inline-flex items-center gap-1.5">
-          <CheckCircle2 size={16} className="text-[#0062a3]" aria-hidden="true" />
+          <CheckCircle2 size={16} className="text-[#F2F7FF]" aria-hidden="true" />
           {filteredFaqs.length} câu hỏi
         </span>
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            className="min-h-[44px] px-2 font-bold text-[#0277bd] underline"
+            className="min-h-[44px] px-2 font-bold text-[#0084FF] underline"
           >
             Xóa tìm kiếm
           </button>
@@ -163,11 +165,11 @@ export function InteractiveFaqHub({ faqs }: { faqs: readonly FaqAccordionItem[] 
               expandedAll={expandedAll}
             />
           ) : (
-            <div className="rounded-2xl border border-dashed border-[#a6d4f5] bg-[#f8fcff] p-8 text-center">
-              <p className="m-0 text-base font-bold text-[#061c3d]">
+            <div className="rounded-2xl border border-dashed border-[#0084FF] bg-[#F2F7FF] p-8 text-center">
+              <p className="m-0 text-base font-bold text-[#16357A]">
                 Không tìm thấy câu hỏi khớp với “{query}”
               </p>
-              <p className="mt-2 text-sm text-[#3c5b7d]">
+              <p className="mt-2 text-sm text-[#0084FF]">
                 Bạn có thể nhắn trực tiếp hoặc để lại số điện thoại để Minh Nhật gọi lại tư vấn.
               </p>
             </div>
@@ -175,30 +177,30 @@ export function InteractiveFaqHub({ faqs }: { faqs: readonly FaqAccordionItem[] 
         </motion.div>
       </AnimatePresence>
 
-      <aside className={styles.assistance}>
+      <aside className={styles.assistance} data-reveal="">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#6ee7ff]">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#F2F7FF]">
             <Sparkles size={14} aria-hidden="true" />
             Hỏi Minh Nhật
           </span>
-          <h2 className="mt-1 text-xl font-black text-white">
+          <h2 className="mt-1 text-xl font-bold text-white">
             Bạn còn điều gì muốn hỏi?
           </h2>
-          <p className="mt-1 text-sm text-[#cae6fb]">
-            Gọi hoặc để lại số điện thoại, Minh Nhật sẽ tư vấn trước khi hẹn thợ.
+          <p className="mt-1 text-sm text-[#F2F7FF]">
+            Gọi hoặc để lại số điện thoại, Minh Nhật sẽ liên hệ tư vấn chi tiết.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
             href="/contact#tu-van"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#24ccf5] px-5 py-2.5 text-sm font-extrabold text-[#001f38] transition-colors hover:bg-[#5ce0ff]"
+            className="group inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F2F7FF] px-5 py-2.5 text-sm font-semibold text-[#16357A] transition duration-200 hover:-translate-y-0.5 hover:bg-[#F2F7FF]"
           >
             <span>Gửi câu hỏi</span>
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true" />
           </Link>
           <a
             href={siteContent.phoneHref}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#6be5ff]/60 bg-white/10 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-white/20"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#F2F7FF]/60 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
           >
             <PhoneCall size={16} aria-hidden="true" />
             <span>{siteContent.phoneDisplay}</span>

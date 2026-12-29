@@ -192,34 +192,17 @@ function deviceToVietnameseName(device?: ChatDevice): string {
 export function parsePageContext(pagePath?: string): {
   serviceSlug?: string;
   device?: ChatDevice;
-  districtName?: string;
 } {
   if (!pagePath) return {};
   const cleanPath = pagePath.split('?')[0].replace(/\/+$/, '');
   let serviceSlug: string | undefined;
-  let districtSlug: string | undefined;
 
   const serviceMatch = /^\/services\/([a-z0-9-]+)$/i.exec(cleanPath);
   if (serviceMatch) {
     serviceSlug = serviceMatch[1].toLowerCase();
   }
 
-  const areaServiceMatch = /^\/areas\/([a-z0-9-]+)\/([a-z0-9-]+)$/i.exec(cleanPath);
-  if (areaServiceMatch) {
-    districtSlug = areaServiceMatch[1].toLowerCase();
-    serviceSlug = areaServiceMatch[2].toLowerCase();
-  } else {
-    const areaMatch = /^\/areas\/([a-z0-9-]+)$/i.exec(cleanPath);
-    if (areaMatch) {
-      districtSlug = areaMatch[1].toLowerCase();
-    }
-  }
-
-  const districtName = districtSlug
-    ? CAN_THO_DISTRICTS.find((d) => d.slug === districtSlug)?.name
-    : undefined;
-
-  return { serviceSlug, device: serviceSlugToDevice(serviceSlug), districtName };
+  return { serviceSlug, device: serviceSlugToDevice(serviceSlug) };
 }
 
 function extractVietnamesePhone(rawText: string): string | undefined {
@@ -373,7 +356,7 @@ function appendExtras(
     extras.push(
       signals.detectedDistrict.tier === 'priority'
         ? `Minh Nhật có hỗ trợ tận nơi tại ${signals.detectedDistrict.name}, Cần Thơ.`
-        : `Tại ${signals.detectedDistrict.name}, Cần Thơ, Minh Nhật sắp xếp lịch hẹn theo tuyến — bạn gửi địa chỉ cụ thể để xác nhận khung giờ sớm nhé.`,
+        : `Tại ${signals.detectedDistrict.name}, Cần Thơ, Minh Nhật hỗ trợ theo tuyến — bạn gửi thông tin liên hệ và địa chỉ cụ thể để được tư vấn sớm nhé.`,
     );
   }
   if (!skip.hours && signals.intents.hours && !baseReply.includes(CLIENT_BUSINESS_INFO.workHours)) {
@@ -534,6 +517,7 @@ function extractSignals(
     'dat lich', 'hen lich', 'hen tho', 'goi tho', 'book lich', 'goi lai',
     'lien he lai', 'tu van giup', 'cho tho qua', 'qua kiem tra', 'den kiem tra',
     'kiem tra tai nha', 'sua tai nha', 'muon dat', 'dang ky sua',
+    'gui yeu cau tu van', 'yeu cau tu van', 'nhan tu van', 'can tu van',
   ]);
   const warranty = hasAnyPhrase(expanded, ['bao hanh', 'ho tro sau sua', 'tem bao hanh']);
   const hours = hasAnyPhrase(expanded, ['gio lam viec', 'may gio mo cua', 'may gio dong cua', 'thu 7', 'chu nhat', 'cuoi tuan', 'ngay le', 'ngoai gio', 'buoi toi co lam', 'hom nay co lam', 'lam viec may gio']);
@@ -647,7 +631,6 @@ function mergeSession(
     if (!base.device && pageCtx.device) base.device = pageCtx.device;
   }
   if (signals.detectedDistrict) base.district = signals.detectedDistrict.name;
-  else if (!base.district && pageCtx.districtName) base.district = pageCtx.districtName;
 
   if (signals.roomAreaM2) base.roomAreaM2 = signals.roomAreaM2;
   if (signals.customerName) base.customerName = signals.customerName;
@@ -722,7 +705,7 @@ export function generateClientFallbackReply(params: {
           '1. Dừng sử dụng ngay và chỉ ngắt CB/cầu dao tại vị trí khô ráo, an toàn.\n' +
           '2. Không chạm tay ướt vào vỏ máy, không tự mở nắp và không cố bật lại để thử.\n' +
           `Bạn nên gọi ngay hotline ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc nhắn Zalo (Kết nối kỹ thuật viên bên dưới) để được hỗ trợ kiểm tra sớm.`,
-        ['Đặt lịch kiểm tra gấp', 'Khu vực hỗ trợ Cần Thơ'],
+        ['Nhận tư vấn kiểm tra gấp', 'Khu vực hỗ trợ Cần Thơ'],
         { safetyAlert: true, submitLead: shouldSubmitConsultation },
       );
     }
@@ -731,7 +714,7 @@ export function generateClientFallbackReply(params: {
         'Lưu ý an toàn quan trọng: Khi máy bị tê/rò điện hoặc nhảy CB/bộ chống giật ELCB, tuyệt đối KHÔNG bấm reset hay bật lại nhiều lần để dùng tiếp.\n' +
           'Hãy ngắt nguồn điện tại vị trí khô ráo và giữ khoảng cách với vùng ẩm ướt. Kỹ thuật viên cần đo kiểm cách điện, dây tiếp địa và mạch bảo vệ trước khi sử dụng lại.\n' +
           `Bạn có thể để lại tên + SĐT + khu vực Cần Thơ ngay tại đây hoặc gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} để Minh Nhật ưu tiên kiểm tra.`,
-        ['Đặt lịch kiểm tra ngay', 'Giờ làm việc Minh Nhật'],
+        ['Gửi yêu cầu tư vấn ngay', 'Giờ làm việc Minh Nhật'],
         { safetyAlert: true, submitLead: shouldSubmitConsultation },
       );
     }
@@ -739,7 +722,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'An toàn trước tiên: Nếu nước đang chảy gần ổ cắm, công tắc hoặc phần điện, hãy tắt thiết bị và chỉ ngắt nguồn tại cầu dao ở chỗ khô ráo (không chạm tay ướt), đồng thời di chuyển đồ điện khỏi vùng rò.\n' +
           'Không tự tháo vỏ hay chọc vật cứng vào ống. Bạn cho mình biết thiết bị và khu vực tại Cần Thơ để sắp xếp thợ kiểm tra sớm nhé.',
-        ['Đặt lịch kiểm tra tại nhà', 'Khu vực hỗ trợ Cần Thơ'],
+        ['Gửi yêu cầu tư vấn', 'Khu vực hỗ trợ Cần Thơ'],
         { safetyAlert: true, submitLead: shouldSubmitConsultation },
       );
     }
@@ -747,14 +730,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Lưu ý an toàn: Nếu nghi xì gas mạnh ở máy lạnh, hãy tắt máy lạnh, mở thoáng cửa phòng và không tự mở van hay kiểm tra bằng lửa.\n' +
           `Kỹ thuật viên cần kiểm tra mối nối, thử kín và xử lý điểm rò bằng thiết bị chuyên dụng. Bạn nhắn tên, SĐT và khu vực Cần Thơ hoặc gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} để được hỗ trợ sớm nhé.`,
-        ['Đặt lịch kiểm tra ngay', 'Quy trình kiểm tra gas'],
+        ['Gửi yêu cầu tư vấn ngay', 'Quy trình kiểm tra gas'],
         { safetyAlert: true, submitLead: shouldSubmitConsultation },
       );
     }
     return makeResponse(
       'Để tránh ngập và hư hại đồ đạc, bạn hãy khóa ngay van nước tổng của khu vực bị rò và ngắt nguồn điện nếu nước chảy gần ổ cắm/thiết bị điện.\n' +
         'Bạn cho mình biết vị trí rò (đường ống nổi hay âm tường) và khu vực tại Cần Thơ để kỹ thuật viên chuẩn bị dụng cụ kiểm tra nhé.',
-      ['Đặt lịch sửa điện nước', 'Cách báo giá trước khi làm'],
+      ['Nhận tư vấn sửa điện nước', 'Cách báo giá trước khi làm'],
       { safetyAlert: true, submitLead: shouldSubmitConsultation },
     );
   }
@@ -767,7 +750,7 @@ export function generateClientFallbackReply(params: {
         (summary ? ` (${summary})` : '') +
         '.\nBạn cho mình xin tên để xưng hô' +
         (session.district ? '' : ' và khu vực/phường tại Cần Thơ') +
-        ' để mình chuyển ngay cho kỹ thuật viên Minh Nhật gọi lại xác nhận lịch nhé!',
+        ' để mình chuyển ngay cho nhân viên Minh Nhật gọi lại tư vấn nhé!',
       ['Cần hỗ trợ hôm nay', 'Cách báo giá & bảo hành'],
       { step: 'booking-collect-info', noExtras: true },
     );
@@ -776,10 +759,10 @@ export function generateClientFallbackReply(params: {
   if (shouldSubmitConsultation && session.customerName && session.customerPhone) {
     const summary = buildContextSummary(session);
     return makeResponse(
-      `Mình đã ghi nhận yêu cầu hỗ trợ của ${session.customerName} (${session.customerPhone})` +
+      `Mình đã ghi nhận yêu cầu tư vấn của ${session.customerName} (${session.customerPhone})` +
         (summary ? ` — ${summary}` : '') +
-        (session.preferredTime ? ` · khung giờ ${session.preferredTime}` : '') +
-        `.\nNhân viên Điện Lạnh Minh Nhật sẽ gọi lại xác nhận lịch sớm nhất. Nếu cần gấp, bạn có thể gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới nhé.`,
+        (session.preferredTime ? ` · thời gian thuận tiện ${session.preferredTime}` : '') +
+        `.\nNhân viên Điện Lạnh Minh Nhật sẽ gọi lại tư vấn sớm nhất. Nếu cần gấp, bạn có thể gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới nhé.`,
       ['Cách chuẩn bị trước khi thợ đến', 'Chính sách bảo hành'],
       { noExtras: true, submitLead: true },
     );
@@ -788,7 +771,7 @@ export function generateClientFallbackReply(params: {
   // 3. OUT OF AREA
   if (signals.outOfAreaCity) {
     return makeResponse(
-      `Hiện Điện Lạnh Minh Nhật tập trung phục vụ tận nơi tại TP. Cần Thơ (trọng tâm ${CLIENT_BUSINESS_INFO.priorityDistricts.join(', ')} và sắp xếp lịch theo tuyến tại ${CLIENT_BUSINESS_INFO.scheduledDistricts.join(', ')}).\n` +
+      `Hiện Điện Lạnh Minh Nhật tập trung phục vụ tận nơi tại TP. Cần Thơ (trọng tâm ${CLIENT_BUSINESS_INFO.priorityDistricts.join(', ')} và hỗ trợ theo tuyến tại ${CLIENT_BUSINESS_INFO.scheduledDistricts.join(', ')}).\n` +
         `Với khu vực ${signals.outOfAreaCity}, bạn vui lòng gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc nhắn Zalo để kiểm tra tuyến kỹ thuật. Mình vẫn sẵn sàng tư vấn kiểm tra lỗi thiết bị giúp bạn nhé!`,
       ['Tư vấn lỗi thiết bị', 'Khu vực phục vụ Cần Thơ'],
       { noExtras: true },
@@ -812,7 +795,7 @@ export function generateClientFallbackReply(params: {
       `Trên ${deviceLabel} ${brandText}, mã lỗi ${entry.code} thường liên quan đến: ${entry.meaning}\n` +
         `Bước kiểm tra an toàn: ${entry.safeCheck}\n` +
         'Lưu ý: Mã lỗi giúp khoanh vùng nhóm nguyên nhân, kỹ thuật viên vẫn cần đo kiểm thực tế để xác định chính xác trước khi báo phương án xử lý.',
-      ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'],
+      ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'],
     );
   }
 
@@ -828,11 +811,10 @@ export function generateClientFallbackReply(params: {
     const summary = buildContextSummary(session);
     return makeResponse(
       (summary ? `Mình đã ghi nhận thông tin: ${summary}.\n` : '') +
-        'Để đặt lịch kiểm tra tận nơi tại Cần Thơ, bạn chỉ cần nhắn tại đây:\n' +
+        'Để gửi yêu cầu tư vấn tại Cần Thơ, bạn chỉ cần nhắn tại đây:\n' +
         '• Họ tên & số điện thoại\n' +
         (session.district ? '' : '• Phường/quận tại Cần Thơ\n') +
         (session.device ? '' : '• Thiết bị & tình trạng đang gặp\n') +
-        `• Khung giờ thuận tiện (Minh Nhật làm việc ${CLIENT_BUSINESS_INFO.workHours}, ${CLIENT_BUSINESS_INFO.workDays})\n` +
         `Hoặc gọi nhanh ${CLIENT_BUSINESS_INFO.phoneDisplay} / bấm Kết nối kỹ thuật viên bên dưới nhé.`,
       ['Cách báo giá & bảo hành', 'Khu vực phục vụ Cần Thơ'],
       { step: 'booking-collect-info', skipExtras: { hours: true, area: true } },
@@ -847,7 +829,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Nếu máy không thổi gió hoặc gió rất yếu, bạn thử kiểm tra tốc độ quạt (Fan) trên remote và xem lưới lọc dàn lạnh có bám bụi dày không nhé.\n' +
           'Nếu lưới lọc sạch mà quạt vẫn không quay hoặc quay rất chậm, hãy tắt máy để tránh nóng mô-tơ/bo mạch và hẹn kỹ thuật viên kiểm tra quạt, tụ và nguồn điện.',
-        ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'],
+        ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['co gio', 'van co gio', 'gio manh', 'gio binh thuong', 'co thoi gio', 'khong mat'])) {
@@ -866,14 +848,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Dàn nóng không chạy thường liên quan đến nguồn cấp ra dàn nóng, tụ khởi động (máy thường), cảm biến hoặc bo mạch điều khiển (máy Inverter).\n' +
           'Bạn nên tắt máy, không bật tắt liên tục và để kỹ thuật viên đo điện áp, kiểm tra dàn nóng rồi báo rõ phương án trước khi sửa nhé.',
-        ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'],
+        ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['van chay', 'co chay', 'binh thuong', 'dong tuyet', 'bam tuyet'])) {
       return makeResponse(
         'Dàn nóng vẫn chạy nhưng phòng không mát (hoặc có bám tuyết) thường do dàn lạnh/dàn nóng quá bẩn giải nhiệt kém, thiếu gas/rò rỉ mạch lạnh, hoặc block chạy yếu.\n' +
           'Trường hợp này cần kỹ thuật viên đo áp suất, kiểm tra dàn nóng/dàn lạnh thực tế để phân biệt rõ giữa vệ sinh hay xử lý rò rỉ/sửa chữa trước khi báo giá.',
-        ['Đặt lịch kiểm tra tại nhà', 'Bao lâu nên vệ sinh máy?'],
+        ['Gửi yêu cầu tư vấn', 'Bao lâu nên vệ sinh máy?'],
       );
     }
   }
@@ -883,14 +865,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Nước nhỏ trực tiếp từ mặt trước dàn lạnh thường do máng nước hoặc ống thoát bị nghẹt bụi bẩn, lưới lọc bám dày gây đóng tuyết tan ra, hoặc máy bị nghiêng.\n' +
           'Dịch vụ phù hợp trước tiên là vệ sinh máy lạnh kết hợp thông kiểm tra đường thoát nước; nếu nghiêng máy hoặc hỏng linh kiện, thợ sẽ báo rõ sau khi kiểm tra.',
-        ['Đặt lịch vệ sinh & kiểm tra', 'Cách báo giá trước khi làm'],
+        ['Nhận tư vấn vệ sinh & kiểm tra', 'Cách báo giá trước khi làm'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['duong ong', 'ong dong', 'tuong', 'ngoai tuong', 'moi lap'])) {
       return makeResponse(
         'Nước rò dọc đường ống hoặc trên tường thường liên quan đến lớp bảo ôn (gen cách nhiệt) bị hở/rách gây đọng sương, độ dốc ống thoát nước chưa đạt, hoặc mối nối ống bị lỏng.\n' +
           'Bạn nên chụp lại vị trí nước rò để kỹ thuật viên khảo sát đường ống và thống nhất cách xử lý triệt để trước khi làm nhé.',
-        ['Đặt lịch kiểm tra đường ống', 'Cách báo giá trước khi làm'],
+        ['Nhận tư vấn kiểm tra đường ống', 'Cách báo giá trước khi làm'],
       );
     }
   }
@@ -900,14 +882,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Khi nước vẫn đọng trong lồng, máy giặt sẽ tự động không chuyển sang chu trình vắt để bảo vệ động cơ.\n' +
           'Bạn có thể kiểm tra ống xả phía sau xem có bị gập/nghẹt không. Nếu ống thông thoáng mà nước vẫn không thoát, khả năng cao liên quan lọc cặn, bơm xả/van xả hoặc cảm biến mực nước — cần thợ kiểm tra trực tiếp nhé.',
-        ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['xa het', 'het nuoc', 'khong con nuoc', 'kho'])) {
       return makeResponse(
         'Nếu máy đã xả hết nước nhưng vẫn không vắt, bạn thử kiểm tra xem quần áo có bị dồn lệch về một phía không và cửa/nắp máy đã đóng sát chưa.\n' +
           'Nếu dàn đều đồ mà máy vẫn đứng hoặc báo lỗi, nguyên nhân có thể nằm ở công tắc cửa, dây curoa, cảm biến cân bằng hoặc bo điều khiển. Minh Nhật có thể đến kiểm tra và báo giá trước khi sửa.',
-        ['Đặt lịch sửa máy giặt', 'Máy có hiển thị mã lỗi?'],
+        ['Nhận tư vấn sửa máy giặt', 'Máy có hiển thị mã lỗi?'],
       );
     }
   }
@@ -920,14 +902,14 @@ export function generateClientFallbackReply(params: {
           '• Dàn lạnh bị đóng tuyết dày làm nghẹt đường gió (do lỗi bộ xả đá/cảm biến).\n' +
           '• Quạt gió ngăn đông hoặc cửa gió (damper) hoạt động bất thường.\n' +
           'Bạn kiểm tra lại cửa tủ đã đóng kín và thử sắp thoáng khe gió; không dùng vật nhọn cạy đá. Nếu vẫn không mát hơn, nên hẹn thợ kiểm tra xả đá và quạt nhé.',
-        ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['ca hai', 'ca 2', 'khong dong', 'khong lanh het', 'mat lanh hoan toan'])) {
       return makeResponse(
         'Khi cả ngăn đông và ngăn mát đều không lạnh, nguyên nhân thường liên quan đến nguồn cấp, cảm biến nhiệt, bo mạch điều khiển, mạch làm lạnh (thiếu/nghẹt gas) hoặc block (máy nén).\n' +
           'Bạn hạn chế mở cửa tủ để giữ thực phẩm và kiểm tra phích cắm/đèn trong tủ có sáng không. Hãy hẹn kỹ thuật viên đo kiểm thực tế để xác định đúng lỗi trước khi báo giá nhé.',
-        ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
       );
     }
   }
@@ -937,14 +919,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Minh Nhật có nhận tháo máy lạnh mà chưa lắp lại ngay. Kỹ thuật viên sẽ kiểm tra tình trạng máy, thu hồi/khóa môi chất theo tình trạng thực tế, ngắt nguồn an toàn, tháo máy và bọc bảo vệ đầu ống, dây điện để bạn cất giữ hoặc vận chuyển.\n' +
           'Bạn cho mình biết số lượng máy, tầng lắp đặt và khu vực Cần Thơ để sắp lịch nhé.',
-        ['Đặt lịch tháo máy lạnh', 'Cách báo giá tháo máy'],
+        ['Nhận tư vấn tháo máy lạnh', 'Cách báo giá tháo máy'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['lap lai', 'di doi', 'chuyen sang', 'noi moi', 'tron goi'])) {
       return makeResponse(
         'Với nhu cầu tháo, di dời và lắp lại tại vị trí mới, Minh Nhật sẽ tách rõ các hạng mục tháo máy, vận chuyển (nếu cần), công lắp lại và vật tư tại nơi mới (những phần ống đồng/giá đỡ dùng lại được sẽ được kiểm tra và trao đổi rõ trước khi làm).\n' +
           'Bạn cho mình biết địa chỉ tháo, địa chỉ lắp mới tại Cần Thơ và tầng lắp đặt để thợ khảo sát chuẩn xác nhé.',
-        ['Đặt lịch di dời máy lạnh', 'Có dùng lại ống đồng cũ?'],
+        ['Nhận tư vấn di dời máy lạnh', 'Có dùng lại ống đồng cũ?'],
       );
     }
   }
@@ -956,7 +938,7 @@ export function generateClientFallbackReply(params: {
       svc
         ? `Điện Lạnh Minh Nhật không áp dụng một mức giá cố định khi chưa xem thực tế. Với dịch vụ ${svc.name.toLowerCase()}, kỹ thuật viên sẽ kiểm tra trực tiếp, giải thích nguyên nhân và báo rõ phương án + chi phí trước — bạn đồng ý mới tiến hành.\n${svc.costFactors}`
         : 'Điện Lạnh Minh Nhật kiểm tra tình trạng thiết bị thực tế tại nhà, giải thích rõ nguyên nhân và báo phương án + chi phí minh bạch trước khi làm — bạn đồng ý mới thực hiện.\nBạn cho mình biết thiết bị cần hỗ trợ (máy lạnh, máy giặt, tủ lạnh, điện nước...), tình trạng đang gặp và phường/quận tại Cần Thơ để mình tư vấn sát hơn nhé.',
-      svc ? ['Đặt lịch kiểm tra tại nhà', 'Chính sách bảo hành'] : ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'],
+      svc ? ['Gửi yêu cầu tư vấn', 'Chính sách bảo hành'] : ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'],
       { skipExtras: { pricing: true } },
     );
   }
@@ -969,21 +951,21 @@ export function generateClientFallbackReply(params: {
         `Với phòng khoảng ${signals.roomAreaM2}m², công suất máy lạnh tham khảo thường là ${recommendAcHorsepower(signals.roomAreaM2)}.\n` +
           'Thực tế còn phụ thuộc độ cao trần, hướng nắng chiếu trực tiếp, cửa kính, số người và thiết bị tỏa nhiệt trong phòng.\n' +
           'Khi lắp đặt tại Cần Thơ, Minh Nhật khảo sát vị trí dàn lạnh/dàn nóng, đường ống, hút chân không theo yêu cầu máy và báo rõ công lắp tách riêng vật tư trước khi làm.',
-        ['Đặt lịch khảo sát lắp đặt', 'Có dùng lại ống đồng cũ?'],
+        ['Nhận tư vấn lắp đặt', 'Có dùng lại ống đồng cũ?'],
       );
     }
     if (hasAnyPhrase(signals.expanded, ['ong dong cu', 'dung lai ong', 'tan dung ong'])) {
       return makeResponse(
         'Đường ống đồng cũ có dùng lại được hay không cần kiểm tra độ dày, độ kín, kích thước ống và sự tương thích với loại gas/công suất máy mới.\n' +
           'Kỹ thuật viên Minh Nhật sẽ khảo sát thực tế và trao đổi rõ vật tư nào tận dụng được, phần nào cần thay mới trước khi thi công.',
-        ['Đặt lịch khảo sát lắp đặt', 'Quy trình lắp đặt máy lạnh'],
+        ['Nhận tư vấn lắp đặt', 'Quy trình lắp đặt máy lạnh'],
       );
     }
     return makeResponse(
       'Minh Nhật nhận lắp đặt máy lạnh mới và lắp lại máy đã qua sử dụng cho nhà ở, phòng trọ, cửa hàng tại Cần Thơ.\n' +
         'Quy trình gồm: khảo sát vị trí dàn lạnh/dàn nóng, giá đỡ, tuyến ống và nguồn điện -> thống nhất công lắp & vật tư -> lắp đặt, kiểm tra kín, hút chân không theo yêu cầu máy và chạy thử bàn giao.\n' +
         'Bạn cho mình biết diện tích phòng hoặc model máy, tầng lắp đặt và khu vực Cần Thơ để tư vấn kỹ hơn nhé.',
-      ['Đặt lịch khảo sát lắp đặt', 'Phòng 18m2 lắp mấy ngựa?'],
+      ['Nhận tư vấn lắp đặt', 'Phòng 18m2 lắp mấy ngựa?'],
     );
   }
 
@@ -1004,7 +986,7 @@ export function generateClientFallbackReply(params: {
     return makeResponse(
       'Không phải máy lạnh yếu là cần nạp gas ngay đâu bạn. Hệ thống gas là mạch kín nên cần kiểm tra lọc gió, dàn nóng và đo áp suất thực tế trước.\n' +
         'Nếu thật sự thiếu môi chất (R32, R410A hoặc R22 theo nhãn máy), kỹ thuật viên sẽ tìm và xử lý điểm rò rỉ trước khi nạp bổ sung để tránh bị xì lại, đồng thời báo rõ từng hạng mục trước khi làm.',
-      ['Đặt lịch đo gas & kiểm tra', 'Máy lạnh mình đang không mát'],
+      ['Nhận tư vấn đo gas & kiểm tra', 'Máy lạnh mình đang không mát'],
     );
   }
 
@@ -1017,7 +999,7 @@ export function generateClientFallbackReply(params: {
           '• Đóng kín cửa, kéo rèm hạn chế nắng chiếu trực tiếp và không đặt đồ che cửa gió.\n' +
           '• Vệ sinh lưới lọc và bảo dưỡng định kỳ để dàn trao đổi nhiệt hoạt động tốt.\n' +
           'Nếu máy chạy rất lâu mà phòng vẫn không mát, nên kiểm tra kỹ thuật sớm nhé.',
-        ['Bao lâu nên vệ sinh máy?', 'Đặt lịch vệ sinh máy lạnh'],
+        ['Bao lâu nên vệ sinh máy?', 'Nhận tư vấn vệ sinh máy lạnh'],
       );
     }
     if (signals.detectedSymptoms.includes('water-leak')) {
@@ -1046,8 +1028,8 @@ export function generateClientFallbackReply(params: {
       session.serviceSlug = 'sua-may-lanh';
       return makeResponse(
         'Máy lạnh tự ngắt hoặc nháy đèn (ví dụ đèn Timer) thường là tín hiệu bảo vệ khi cảm biến, quạt, dàn nóng quá nhiệt, nguồn điện chập chờn hoặc bo mạch gặp sự cố.\n' +
-          'Bạn thử ghi lại hãng máy và mã lỗi (nếu có) — không nên bật tắt liên tục nhiều lần. Nhắn hãng/mã lỗi tại đây để mình tra cứu giúp hoặc đặt lịch kỹ thuật viên đo kiểm nhé.',
-        ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá trước khi sửa'],
+          'Bạn thử ghi lại hãng máy và mã lỗi (nếu có) — không nên bật tắt liên tục nhiều lần. Nhắn hãng/mã lỗi tại đây để mình tra cứu giúp hoặc gửi yêu cầu tư vấn để kỹ thuật viên hỗ trợ nhé.',
+        ['Gửi yêu cầu tư vấn', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedSymptoms.includes('noisy-vibration')) {
@@ -1056,7 +1038,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Máy lạnh kêu lớn hoặc rung bất thường có thể do cánh quạt dàn lạnh bám bụi lệch tâm, vỏ máy/ốc giá đỡ dàn nóng lỏng, bạc đạn quạt mòn hoặc máy nén rung.\n' +
           'Bạn cho biết tiếng kêu phát ra từ dàn lạnh trong phòng hay dàn nóng bên ngoài, và khu vực Cần Thơ để kỹ thuật viên kiểm tra chính xác nhé.',
-        ['Đặt lịch kiểm tra tại nhà', 'Vệ sinh máy lạnh định kỳ'],
+        ['Gửi yêu cầu tư vấn', 'Vệ sinh máy lạnh định kỳ'],
       );
     }
     if (signals.intents.cleaning || signals.detectedSymptoms.includes('bad-odor')) {
@@ -1066,7 +1048,7 @@ export function generateClientFallbackReply(params: {
         'Gia đình nên vệ sinh máy lạnh khoảng 3–6 tháng/lần; phòng nhiều bụi, có trẻ nhỏ hoặc quán/văn phòng chạy nhiều giờ nên làm khoảng 2–3 tháng/lần.\n' +
           'Khi vệ sinh, kỹ thuật viên Minh Nhật che chắn bạt hứng sạch sẽ, xịt rửa dàn lạnh, làm sạch lưới lọc, quạt, thông đường thoát nước, kiểm tra dàn nóng và chạy thử bàn giao.\n' +
           'Nhà bạn có mấy máy và ở khu vực nào tại Cần Thơ để mình hỗ trợ sắp lịch nhé?',
-        ['Đặt lịch vệ sinh máy lạnh', 'Cách báo giá vệ sinh'],
+        ['Nhận tư vấn vệ sinh máy lạnh', 'Cách báo giá vệ sinh'],
       );
     }
   }
@@ -1086,7 +1068,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Máy giặt không xả nước thường liên quan đến ống xả bị gập/tắc, lọc rác bơm xả bị kẹt dị vật (cúc áo, đồng xu, cặn vải), hỏng bơm xả/van xả hoặc bo mạch.\n' +
           'Bạn kiểm tra ống xả phía sau không bị gập; nếu mở lọc rác phía trước nhớ rút điện và đặt khay hứng nước. Nếu nước vẫn không thoát, hẹn thợ Minh Nhật kiểm tra tại nhà nhé.',
-        ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedSymptoms.includes('no-fill')) {
@@ -1094,7 +1076,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Máy giặt không cấp nước hoặc nước vào yếu thường do vòi khóa chưa mở hết, áp lực nước nhà yếu, lưới lọc ở đầu dây cấp bám cặn, hỏng van cấp nước hoặc cảm biến mực nước.\n' +
           'Bạn kiểm tra nguồn nước và lưới lọc đầu van cấp trước; nếu nước nguồn mạnh mà máy vẫn không cấp, kỹ thuật viên cần đo van cấp và bo mạch nhé.',
-        ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedSymptoms.includes('door-locked')) {
@@ -1102,7 +1084,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Máy giặt cửa trước không mở được cửa thường do lồng vẫn còn nước, chốt an toàn chưa nhả (chờ khoảng 2–5 phút sau khi kết thúc chương trình), hoặc lỗi công tắc khóa cửa.\n' +
           'Bạn tuyệt đối không giật mạnh tay nắm vì dễ gãy lẫy cửa. Nếu rút điện 5 phút và lồng không còn nước mà cửa vẫn kẹt, hẹn thợ hỗ trợ mở và kiểm tra khóa cửa an toàn nhé.',
-        ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedSymptoms.includes('noisy-vibration')) {
@@ -1110,7 +1092,7 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Máy giặt rung mạnh hoặc kêu to khi vắt có thể do chân máy đặt chưa cân bằng, quần áo xoắn dồn một bên, hoặc mòn ty treo/giảm xóc, bạc đạn lồng.\n' +
           'Bạn thử kiểm tra độ cân bằng 4 chân máy và dàn đều đồ trước; nếu chạy ít đồ vẫn kêu cọc cọc/rền lớn, kỹ thuật viên cần kiểm tra trực tiếp trước khi đề xuất thay linh kiện nhé.',
-        ['Đặt lịch sửa máy giặt', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa máy giặt', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.intents.cleaning || signals.detectedSymptoms.includes('bad-odor') || signals.detectedSymptoms.includes('residue')) {
@@ -1119,7 +1101,7 @@ export function generateClientFallbackReply(params: {
         'Máy giặt có mùi hôi hoặc quần áo dính cặn bẩn thường do lồng giặt lâu ngày đóng cặn bột giặt, gioăng cao su cửa, khay nước giặt và lọc xơ vải bị bẩn.\n' +
           'Chế độ tự vệ sinh của máy chỉ hỗ trợ một phần; Minh Nhật nhận vệ sinh cả máy cửa trên và cửa trước, kiểm tra tình trạng máy và thống nhất phạm vi tháo lắp + báo giá trước khi làm.\n' +
           'Máy nhà bạn là cửa trên hay cửa trước và ở khu vực nào tại Cần Thơ vậy?',
-        ['Đặt lịch vệ sinh máy giặt', 'Cách báo giá vệ sinh'],
+        ['Nhận tư vấn vệ sinh máy giặt', 'Cách báo giá vệ sinh'],
       );
     }
     if (signals.detectedDevice === 'washer') {
@@ -1154,14 +1136,14 @@ export function generateClientFallbackReply(params: {
       return makeResponse(
         'Tủ lạnh đóng tuyết dày bất thường thường liên quan đến cửa tủ hở gioăng hút ẩm vào, hoặc lỗi hệ thống xả đá (cảm biến, cầu chì nhiệt, điện trở xả đá, timer/bo).\n' +
           'Lưu ý: Tuyệt đối KHÔNG dùng dao hoặc vật nhọn cạy đá vì rất dễ thủng dàn lạnh gây xì gas. Hãy hẹn thợ kiểm tra hệ thống xả đá và độ kín gioăng nhé.',
-        ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedSymptoms.includes('water-leak')) {
       return makeResponse(
         'Tủ lạnh rò nước trong ngăn hoặc dưới sàn thường do nghẹt lỗ thoát nước xả đá phía sau, khay hứng nước thải bị đầy/nứt, hoặc gioăng cửa hở gây đọng sương nhiều.\n' +
           'Bạn cho mình biết nước chảy từ trong ngăn mát hay dưới gầm tủ và khu vực Cần Thơ để kỹ thuật viên kiểm tra xử lý gọn nhé.',
-        ['Đặt lịch sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
+        ['Nhận tư vấn sửa tủ lạnh', 'Cách báo giá trước khi sửa'],
       );
     }
     if (signals.detectedDevice === 'fridge') {
@@ -1180,7 +1162,7 @@ export function generateClientFallbackReply(params: {
       'Với máy nước nóng lạnh tắm (trực tiếp hoặc gián tiếp), yếu tố an toàn điện luôn là ưu tiên hàng đầu.\n' +
         'Nếu nước không nóng, nóng chập chờn hoặc rò nước, bạn không nên tự mở vỏ máy. Kỹ thuật viên Minh Nhật sẽ kiểm tra nguồn cấp, dây tiếp địa, áp lực nước, bộ chống giật ELCB và linh kiện rồi báo phương án trước khi làm.\n' +
         'Máy nhà bạn là loại trực tiếp hay gián tiếp, và đang cần sửa hay lắp mới?',
-      ['Đặt lịch kiểm tra máy tắm', 'Cách báo giá trước khi làm'],
+      ['Nhận tư vấn kiểm tra máy tắm', 'Cách báo giá trước khi làm'],
     );
   }
 
@@ -1189,7 +1171,7 @@ export function generateClientFallbackReply(params: {
     return makeResponse(
       'Với máy nước uống nóng lạnh, bạn kiểm tra giúp 2 công tắc nóng/lạnh riêng ở mặt sau máy đã bật chưa và khe tản nhiệt phía sau có bị sát tường quá không.\n' +
         'Nếu bên nóng/bên lạnh vẫn không hoạt động hoặc bị rò nước ở vòi/bình chứa, Minh Nhật có thể kiểm tra rơ-le nhiệt, thanh đốt, cụm làm lạnh (chip hoặc block) và báo giá trước khi sửa.',
-      ['Đặt lịch sửa cây nước', 'Cách báo giá trước khi làm'],
+      ['Nhận tư vấn sửa cây nước', 'Cách báo giá trước khi làm'],
     );
   }
 
@@ -1198,7 +1180,7 @@ export function generateClientFallbackReply(params: {
     return makeResponse(
       'Minh Nhật nhận kiểm tra và sửa chữa điện nước dân dụng tại Cần Thơ: xử lý rò rỉ ống nước, thay vòi/van/bồn rửa, kiểm tra ổ cắm, công tắc và lắp đặt thiết bị.\n' +
         'Nếu nước đang rò nhiều, bạn khóa tạm van khóa khu vực đó lại nhé. Kỹ thuật viên sẽ khảo sát thực tế (đường nổi hay âm tường), thống nhất vật tư và báo giá trước khi thi công.',
-      ['Đặt lịch sửa điện nước', 'Cách báo giá & vật tư'],
+      ['Nhận tư vấn sửa điện nước', 'Cách báo giá & vật tư'],
     );
   }
 
@@ -1207,15 +1189,15 @@ export function generateClientFallbackReply(params: {
     return makeResponse(
       'Điện Lạnh Minh Nhật có bảo hành rõ ràng theo từng hạng mục công việc. Trước khi sửa chữa hoặc thay linh kiện, kỹ thuật viên sẽ trao đổi cụ thể phạm vi bảo hành, thời hạn và điều kiện áp dụng để bạn nắm rõ trước khi quyết định.\n' +
         'Thông tin công việc được ghi nhận để hỗ trợ kịp thời khi bạn cần.',
-      ['Đặt lịch kiểm tra tại nhà', 'Quy trình làm việc Minh Nhật'],
+      ['Gửi yêu cầu tư vấn', 'Quy trình làm việc Minh Nhật'],
     );
   }
 
   if (signals.intents.hours) {
     return makeResponse(
       `Điện Lạnh Minh Nhật tiếp nhận và hỗ trợ từ ${CLIENT_BUSINESS_INFO.workHours}, tất cả các ngày ${CLIENT_BUSINESS_INFO.workDays} (bao gồm Thứ 7 và Chủ nhật).\n` +
-        `Bạn có thể để lại tên, SĐT và khung giờ mong muốn ngay trong khung chat này, hoặc gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} để xếp lịch thuận tiện nhé.`,
-      ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'],
+        `Bạn có thể để lại tên và SĐT ngay trong khung chat này, hoặc gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} để được tư vấn thuận tiện nhé.`,
+      ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'],
       { skipExtras: { hours: true } },
     );
   }
@@ -1227,7 +1209,7 @@ export function generateClientFallbackReply(params: {
         `• Giờ tiếp nhận: ${CLIENT_BUSINESS_INFO.workHours} (${CLIENT_BUSINESS_INFO.workDays})\n` +
         `• Địa chỉ cơ sở: ${CLIENT_BUSINESS_INFO.address}\n` +
         'Bạn cũng có thể bấm nút Kết nối kỹ thuật viên bên dưới để nhắn Zalo trực tiếp hoặc để lại SĐT ngay tại đây nhé.',
-      ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'],
+      ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'],
       { skipExtras: { hours: true } },
     );
   }
@@ -1239,19 +1221,19 @@ export function generateClientFallbackReply(params: {
         d.tier === 'priority'
           ? `Có bạn nhé! ${d.name} thuộc khu vực phục vụ tận nơi trọng tâm của Điện Lạnh Minh Nhật tại Cần Thơ` +
               (d.slug === 'cai-rang' ? ' (cơ sở Minh Nhật cũng đặt tại Cái Răng).' : '.') +
-              '\nBạn đang cần hỗ trợ thiết bị nào và khung giờ nào thuận tiện để kỹ thuật viên qua kiểm tra?'
-          : `Minh Nhật có hỗ trợ khu vực ${d.name}, Cần Thơ và sắp xếp lịch hẹn theo tuyến.\n` +
-              'Bạn cho mình biết thiết bị cần kiểm tra, địa chỉ cụ thể và khung giờ mong muốn (hoặc để lại tên + SĐT) để Minh Nhật xác nhận lịch sớm nhé.',
-        ['Đặt lịch kiểm tra tại nhà', 'Giờ làm việc Minh Nhật'],
+              '\nBạn đang cần hỗ trợ thiết bị nào? Cứ để lại tên và SĐT để Minh Nhật gọi lại tư vấn nhé!'
+          : `Minh Nhật có hỗ trợ khu vực ${d.name}, Cần Thơ theo tuyến.\n` +
+              'Bạn cho mình biết thiết bị cần kiểm tra và để lại tên + SĐT để Minh Nhật gọi lại tư vấn sớm nhé.',
+        ['Gửi yêu cầu tư vấn', 'Giờ làm việc Minh Nhật'],
         { skipExtras: { area: true } },
       );
     }
     return makeResponse(
       `Điện Lạnh Minh Nhật phục vụ tận nơi tại TP. Cần Thơ:\n` +
         `• Khu vực trọng tâm: ${CLIENT_BUSINESS_INFO.priorityDistricts.join(', ')}.\n` +
-        `• Khu vực sắp xếp lịch theo tuyến: ${CLIENT_BUSINESS_INFO.scheduledDistricts.join(', ')}.\n` +
+        `• Khu vực hỗ trợ theo tuyến: ${CLIENT_BUSINESS_INFO.scheduledDistricts.join(', ')}.\n` +
         'Bạn ở phường/quận nào và cần kiểm tra thiết bị nào để mình hỗ trợ nhé?',
-      ['Đặt lịch kiểm tra tại nhà', 'Giờ làm việc Minh Nhật'],
+      ['Gửi yêu cầu tư vấn', 'Giờ làm việc Minh Nhật'],
       { skipExtras: { area: true } },
     );
   }
@@ -1267,7 +1249,7 @@ export function generateClientFallbackReply(params: {
             '3. Trao đổi phương án xử lý, bảo hành và báo giá trước khi làm.\n' +
             '4. Thực hiện phần việc đã thống nhất và chạy thử ổn định.\n' +
             '5. Bàn giao và hướng dẫn sử dụng, hỗ trợ sau sửa.',
-      ['Đặt lịch kiểm tra tại nhà', 'Chính sách bảo hành'],
+      ['Gửi yêu cầu tư vấn', 'Chính sách bảo hành'],
     );
   }
 
@@ -1291,7 +1273,7 @@ export function generateClientFallbackReply(params: {
         ? `Chào bạn! Mình là trợ lý AI của Điện Lạnh Minh Nhật. Bạn đang quan tâm dịch vụ ${svc.name.toLowerCase()} phải không? Bạn mô tả tình trạng thiết bị hoặc câu hỏi để mình tư vấn nhanh nhé.`
         : 'Chào bạn! Mình là trợ lý AI của Điện Lạnh Minh Nhật tại Cần Thơ. Bạn đang cần kiểm tra, sửa chữa, vệ sinh hay lắp đặt máy lạnh, máy giặt, tủ lạnh hay điện nước?',
       svc
-        ? [`Tư vấn ${svc.name.toLowerCase()}`.slice(0, 36), 'Đặt lịch kiểm tra tại nhà']
+        ? [`Tư vấn ${svc.name.toLowerCase()}`.slice(0, 36), 'Gửi yêu cầu tư vấn']
         : ['Máy lạnh không lạnh', 'Máy giặt có mùi hôi'],
       { noExtras: true },
     );
@@ -1300,7 +1282,7 @@ export function generateClientFallbackReply(params: {
   if (signals.intents.thanks || signals.intents.goodbye) {
     return makeResponse(
       `Cảm ơn bạn đã liên hệ Điện Lạnh Minh Nhật! Khi nào cần hỗ trợ kiểm tra thiết bị tại Cần Thơ, bạn cứ nhắn tại đây hoặc gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} nhé.`,
-      ['Đặt lịch kiểm tra tại nhà', 'Khu vực phục vụ Cần Thơ'],
+      ['Gửi yêu cầu tư vấn', 'Khu vực phục vụ Cần Thơ'],
       { noExtras: true },
     );
   }
@@ -1308,7 +1290,7 @@ export function generateClientFallbackReply(params: {
   if (signals.intents.offTopic) {
     return makeResponse(
       'Mình là trợ lý kỹ thuật chuyên hỗ trợ về máy lạnh, máy giặt, tủ lạnh, điện nước và máy nước nóng tại Cần Thơ của Điện Lạnh Minh Nhật nên chưa hỗ trợ tốt chủ đề ngoài lĩnh vực này.\n' +
-        'Nếu thiết bị trong nhà bạn đang gặp lỗi, cần vệ sinh hay đặt lịch thợ kiểm tra, cứ nhắn mình nhé!',
+        'Nếu thiết bị trong nhà bạn đang gặp lỗi, cần vệ sinh hay cần tư vấn kiểm tra, cứ nhắn mình nhé!',
       ['Máy lạnh không lạnh', 'Xem các dịch vụ Minh Nhật'],
       { noExtras: true },
     );
@@ -1318,7 +1300,7 @@ export function generateClientFallbackReply(params: {
     return makeResponse(
       'Mình đã nhận ảnh thiết bị bạn gửi. Bạn mô tả thêm ngắn gọn tình trạng đang gặp (ví dụ: không lạnh, chảy nước, báo mã lỗi gì) và khu vực tại Cần Thơ để mình tư vấn sát hơn nhé.\n' +
         'Để kỹ thuật viên xem trực tiếp ảnh gốc độ phân giải cao, bạn cũng có thể gửi qua mục Kết nối kỹ thuật viên bên dưới.',
-      ['Máy lạnh không lạnh', 'Đặt lịch kiểm tra tại nhà'],
+      ['Máy lạnh không lạnh', 'Gửi yêu cầu tư vấn'],
       { noExtras: true },
     );
   }
@@ -1333,8 +1315,8 @@ export function generateClientFallbackReply(params: {
   const matchedKb = searchLocalKnowledge(rawMessage, session.serviceSlug);
   if (matchedKb) {
     return makeResponse(
-      `${matchedKb.body}\n\nNếu bạn cần tư vấn sát hơn theo tình trạng máy thực tế hoặc đặt lịch kỹ thuật viên tại Cần Thơ, cứ nhắn thêm thông tin nhé.`,
-      ['Đặt lịch kiểm tra tại nhà', 'Cách báo giá & bảo hành'],
+      `${matchedKb.body}\n\nNếu bạn cần tư vấn sát hơn theo tình trạng máy thực tế tại Cần Thơ, cứ nhắn thêm thông tin nhé.`,
+      ['Gửi yêu cầu tư vấn', 'Cách báo giá & bảo hành'],
     );
   }
 
@@ -1343,6 +1325,6 @@ export function generateClientFallbackReply(params: {
     contextLine
       ? `Mình đã ghi nhận (${contextLine}). Để tư vấn chính xác hơn, bạn cho mình biết thêm hiện tượng cụ thể của thiết bị (không lạnh, chảy nước, báo mã lỗi, kêu to...) hoặc để lại tên + SĐT nếu muốn kỹ thuật viên Minh Nhật gọi lại hỗ trợ tại Cần Thơ nhé.`
       : `Mình đã nhận thông tin của bạn. Để tư vấn sát nhất, bạn cho mình biết thiết bị đang gặp vấn đề gì (máy lạnh, máy giặt, tủ lạnh, điện nước...), hiện tượng cụ thể và phường/quận tại Cần Thơ nhé. Nếu cần gấp, bạn có thể gọi ${CLIENT_BUSINESS_INFO.phoneDisplay} hoặc bấm Kết nối kỹ thuật viên bên dưới.`,
-    ['Đặt lịch kiểm tra tại nhà', 'Xem các dịch vụ Minh Nhật'],
+    ['Gửi yêu cầu tư vấn', 'Xem các dịch vụ Minh Nhật'],
   );
 }

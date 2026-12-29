@@ -21,7 +21,7 @@ let blogCount = 0;
 for (const url of urls) {
   const path = new URL(url).pathname;
   assert.equal(new URL(url).origin, canonicalOrigin, `Mixed sitemap origin: ${url}`);
-  assert(!/^\/areas\/[^/]+\/[^/]+/.test(path), `Thin area combination in sitemap: ${path}`);
+  assert(!path.startsWith('/areas') && !path.startsWith('/projects') && path !== '/booking', `Removed route in sitemap: ${path}`);
   const { response, html } = await get(path);
   assert.equal(response.status, 200, `Invalid sitemap URL: ${path}`);
   assert(!response.headers.get('x-robots-tag')?.includes('noindex'), `Header noindex: ${path}`);
@@ -53,10 +53,8 @@ for (const url of urls) {
 }
 assert.equal(serviceCount, 11);
 assert.equal(blogCount, 7);
-const area = await get('/areas/ninh-kieu/sua-may-lanh');
-assert.equal(area.response.status, 200);
-assert(/<meta[^>]+name="robots"[^>]+content="[^"]*noindex/.test(area.html), 'Thin area page must be noindex');
-assert(!robots.html.includes('Disallow: /areas'), 'Allow Google to read area noindex');
-const missing = await get('/services/not-a-real-service');
-assert.equal(missing.response.status, 404);
-console.log(`SEO audit passed: ${urls.length} sitemap URLs, ${serviceCount} services, ${blogCount} unique articles; area noindex and 404 verified. Canonical origin: ${canonicalOrigin}`);
+for (const removedPath of ['/areas/ninh-kieu', '/areas/ninh-kieu/sua-may-lanh', '/projects', '/booking', '/services/not-a-real-service']) {
+  const missing = await get(removedPath);
+  assert.equal(missing.response.status, 404, `Expected 404 for ${removedPath}`);
+}
+console.log(`SEO audit passed: ${urls.length} sitemap URLs, ${serviceCount} services, ${blogCount} unique articles; removed routes and 404 verified. Canonical origin: ${canonicalOrigin}`);

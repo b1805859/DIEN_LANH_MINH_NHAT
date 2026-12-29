@@ -3,17 +3,19 @@
   max-width: var(--mn-content-max);
   margin: 1.5rem auto 0;
   padding-bottom: 2.5rem;
-  color: #09254c;
+  color: #16357A;
 }
 .hero {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  border: 1px solid var(--mn-palette-border, #DCE8F8);
   border-radius: 1.5rem;
   min-height: 18rem;
   display: flex;
   align-items: center;
-  background: #f6f3f8;
+  background: var(--mn-palette-canvas, #FFFFFF);
+  box-shadow: 0 12px 28px rgb(22 53 122 / 0.06);
 }
 .hero > img {
   object-fit: cover;
@@ -22,7 +24,7 @@
 .shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #faf7fb 0%, #faf7fb 37%, rgb(250 247 251 / 92%) 45%, transparent 65%);
+  background: linear-gradient(90deg, var(--mn-palette-canvas, #FFFFFF) 0%, var(--mn-palette-canvas, #FFFFFF) 38%, rgb(255 255 255 / 92%) 47%, transparent 68%);
 }
 .copy {
   position: relative;
@@ -32,37 +34,37 @@
 }
 .page .copy h1 {
   margin: 0;
-  font-size: clamp(2rem, 3.6vw, 3.25rem);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.055em;
-  color: #09254c;
+  font-size: clamp(1.75rem, 3.1vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: #16357A;
 }
 .page .copy h1 em {
   font-style: normal;
-  color: #cf0082;
+  color: var(--mn-palette-link);
 }
 .page .copy p {
   margin: 1.25rem 0 0.75rem;
   max-width: 60%;
-  color: #09254c;
+  color: var(--mn-palette-muted, #475569);
   font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.7;
+  font-weight: 400;
+  line-height: 1.68;
 }
 .underline {
   display: block;
   width: 3.75rem;
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #ff8a00, #ff3260);
+  background: linear-gradient(90deg, var(--mn-palette-link, #005CB8), var(--mn-palette-accent, #00C2FF));
 }
 .wave {
   position: absolute;
   right: 0;
   bottom: -1px;
-  width: 51%;
-  height: 30%;
+  width: 46%;
+  height: 26%;
 }
 @media (min-width: 681px) {
   .hero {
@@ -100,11 +102,11 @@
   .shade {
     /* Keep text on an opaque surface without washing out the appliances. */
     bottom: var(--news-photo-height);
-    background: #faf7fb;
+    background: var(--mn-palette-canvas);
   }
   .copy {
     padding: 1.5rem;
-    background: #faf7fb;
+    background: var(--mn-palette-canvas);
   }
   .page .copy p {
     max-width: 34ch;

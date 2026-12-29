@@ -48,7 +48,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         <div>
           <Link
             href="/blog"
-            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-black text-primary"
+            className="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-primary"
           >
             <ArrowRight className="h-4 w-4 rotate-180" />
             Bài viết
@@ -59,25 +59,25 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 <Link
                   href={`/blog/category/${category.slug}`}
                   data-u216="badge"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-cyan-50 px-4 py-2 text-xs font-black uppercase text-primary"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#E0F4FF] px-4 py-2 text-xs font-semibold uppercase text-primary"
                 >
                   <CalendarDays className="h-4 w-4" />
                   {category.name}
                 </Link>
               ) : null}
-              <h1 className="mt-5 max-w-4xl text-3xl font-black leading-[1.08] tracking-normal sm:text-5xl" aria-label={post.title}>
+              <h1 className="mt-5 max-w-4xl text-2xl font-bold leading-[1.2] tracking-[-0.02em] sm:text-4xl" aria-label={post.title}>
                 <HeroWords text={post.title} />
               </h1>
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-700" data-u216="description">{post.excerpt}</p>
+              <p className="mt-4 max-w-2xl text-base leading-7 text-[#334155]" data-u216="description">{post.excerpt}</p>
             </div>
-            <div className="relative aspect-[16/11] min-h-[210px] overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-xl shadow-slate-200" data-u216="art">
+            <div className="relative aspect-[16/11] min-h-[210px] overflow-hidden rounded-md border border-[#DCE8F8] bg-[#F2F7FF] shadow-xl shadow-[#16357A]/10" data-u216="art">
               <LoadingImage loading="eager"
                 src={postImage}
                 alt={post.imageAlt}
                 fill
                 priority
                 className="object-cover"
-                sizes="(min-width: 1024px) 420px, 100vw"
+                sizes="(min-width: 1024px) 520px, 100vw"
               />
               <PageHeroAtmosphere mode="aurora-ribbons" />
             </div>
@@ -88,22 +88,20 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
       <section className="mn-container mn-editorial-layout mn-tone-section mn-tone-light">
         <BlogTocScrollSpy sections={sections} shareUrl={absoluteUrl(`/blog/${slug}`)} />
 
-        <article className="min-w-0 rounded-md border border-slate-200 bg-white p-4 shadow-sm sm:p-5 md:p-8" data-reveal="" style={{ '--d': '0.08s' } as React.CSSProperties}>
-          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-700">
+        <article className="min-w-0 rounded-md border border-[#DCE8F8] bg-white p-4 shadow-sm sm:p-5 md:p-8" data-reveal="" style={{ '--d': '0.08s' } as React.CSSProperties}>
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] px-3.5 py-2 text-sm text-[#334155]">
             <span>Thông tin từ</span>
-            <Link href="/about" className="inline-flex min-h-[44px] items-center font-bold text-primary underline">
-              Điện Lạnh Minh Nhật
-            </Link>
+            <strong className="font-bold text-[#16357A]">Điện Lạnh Minh Nhật</strong>
             <span>— hướng dẫn nhận biết ban đầu; kết luận sửa chữa cần kiểm tra thiết bị thực tế và đối chiếu tài liệu đúng model.</span>
           </div>
           {sections.map(section => (
             <section key={section.id}>
-              <h2 id={section.id} className="mt-10 scroll-mt-36 text-2xl font-black">{section.title}</h2>
-              {section.paragraphs.map(paragraph => <p key={paragraph} className="mt-3 leading-8 text-slate-700">{paragraph}</p>)}
+              <h2 id={section.id} className="mt-10 scroll-mt-36 text-xl font-bold sm:text-2xl">{section.title}</h2>
+              {section.paragraphs.map(paragraph => <p key={paragraph} className="mt-3 leading-8 text-[#334155]">{paragraph}</p>)}
             </section>
           ))}
           <nav aria-label="Dịch vụ liên quan đến bài viết" className="mt-8 grid gap-1.5">
-            <h2 className="text-xl font-bold">Cần hỗ trợ tại Cần Thơ?</h2>
+            <h2 className="text-lg font-bold">Cần hỗ trợ tại Cần Thơ?</h2>
             {relatedServices.map(slug => {
               const service = services.find(item => item.slug === slug);
               return service ? <Link key={slug} href={`/services/${slug}`} className="mn-text-link inline-flex min-h-[44px] items-center">{service.title} tại Cần Thơ →</Link> : null;
@@ -112,7 +110,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
 
           <div className="mt-8 flex flex-wrap gap-3 text-sm">
             <a
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2 font-bold text-slate-700 transition hover:border-primary/40 hover:text-primary"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#DCE8F8] bg-white px-3.5 py-2 font-medium text-[#334155] transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-sm"
               href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(absoluteUrl(`/blog/${slug}`))}`}
               target="_blank"
               rel="noreferrer"
@@ -121,7 +119,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               Chia sẻ Facebook
             </a>
             <a
-              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3.5 py-2 font-bold text-slate-700 transition hover:border-primary/40 hover:text-primary"
+              className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[#DCE8F8] bg-white px-3.5 py-2 font-medium text-[#334155] transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary hover:shadow-sm"
               href={`https://zalo.me/share?u=${encodeURIComponent(absoluteUrl(`/blog/${slug}`))}`}
               target="_blank"
               rel="noreferrer"
@@ -132,27 +130,27 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
           </div>
         </article>
 
-        <aside className="min-w-0" data-reveal="" style={{ '--d': '0.16s' } as React.CSSProperties}>
-          <p className="font-black">Bài liên quan</p>
+        <aside className="min-w-0">
+          <p className="font-bold" data-reveal="">Bài liên quan</p>
           <div className="mt-3 grid gap-3">
             {relatedPosts.map((item, index) => (
               <Link
                 key={item.slug}
                 href={`/blog/${item.slug}`}
                 data-reveal=""
-                style={{ '--d': `${(index % 4) * 0.08}s` } as React.CSSProperties}
-                className="group grid grid-cols-[82px_1fr] gap-3 rounded-md border border-slate-200 bg-white p-3 text-sm shadow-sm transition hover:border-primary/40"
+                style={{ '--d': `${(index % 4) * 0.07}s` } as React.CSSProperties}
+                className="group grid grid-cols-[82px_1fr] gap-3 rounded-md border border-[#DCE8F8] bg-white p-3 text-sm shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
               >
-                <span className="relative h-20 overflow-hidden rounded-md bg-slate-100">
+                <span className="relative h-20 overflow-hidden rounded-md bg-[#F2F7FF]">
                   <LoadingImage loading="eager"
                     src={item.image}
                     alt={item.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-105"
-                    sizes="82px"
+                    sizes="120px"
                   />
                 </span>
-                <span className="font-bold leading-5 text-slate-800 group-hover:text-primary">
+                <span className="font-semibold leading-5 text-[#16357A] group-hover:text-primary">
                   {item.title}
                 </span>
               </Link>

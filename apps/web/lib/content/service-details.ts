@@ -156,7 +156,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       {
         question: 'Cần gửi thông tin gì khi yêu cầu sửa tủ lạnh?',
         answer:
-          'Gửi model, ảnh nhãn thiết bị, ngăn nào yếu lạnh và mô tả tiếng ồn hoặc vị trí nước rò. Kỹ thuật viên sẽ trao đổi lịch kiểm tra phù hợp.',
+          'Gửi model, ảnh nhãn thiết bị, ngăn nào yếu lạnh và mô tả tiếng ồn hoặc vị trí nước rò. Kỹ thuật viên sẽ liên hệ tư vấn phương án kiểm tra phù hợp.',
       },
     ],
   },
@@ -199,7 +199,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       {
         question: 'Có vệ sinh máy giặt cửa trên và cửa trước không?',
         answer:
-          'Minh Nhật nhận kiểm tra và vệ sinh cả hai loại. Bạn gửi model hoặc ảnh nhãn máy để xác nhận phạm vi hỗ trợ và cách tháo lắp phù hợp trước khi hẹn lịch.',
+          'Minh Nhật nhận kiểm tra và vệ sinh cả hai loại. Bạn gửi model hoặc ảnh nhãn máy để xác nhận phạm vi hỗ trợ và cách tháo lắp phù hợp khi tư vấn.',
       },
       {
         question: 'Có phải máy nào cũng cần tháo lồng giặt?',
@@ -230,7 +230,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       {
         question: 'Có hỗ trợ máy nước nóng lạnh có bộ lọc không?',
         answer:
-          'Hãy gửi model và ảnh thiết bị để Minh Nhật xác nhận phạm vi hỗ trợ, loại linh kiện và phương án trước khi hẹn lịch.',
+          'Hãy gửi model và ảnh thiết bị để Minh Nhật xác nhận phạm vi hỗ trợ, loại linh kiện và phương án khi tư vấn.',
       },
     ],
   },
@@ -244,7 +244,7 @@ export const serviceDetails: Record<string, ServiceDetail> = {
       'Kiểm tra nguồn cấp, áp lực nước, đấu nối và bộ phận bảo vệ theo thiết kế của máy trước khi đề xuất sửa hoặc lắp đặt.',
     faqs: [
       {
-        question: 'Cần cung cấp gì để đặt lịch sửa máy nước nóng?',
+        question: 'Cần cung cấp gì để gửi yêu cầu tư vấn sửa máy nước nóng?',
         answer:
           'Gửi model, loại máy trực tiếp hoặc gián tiếp và mô tả tình trạng. Không cần tự mở vỏ hay thử lại nhiều lần khi máy báo bất thường.',
       },

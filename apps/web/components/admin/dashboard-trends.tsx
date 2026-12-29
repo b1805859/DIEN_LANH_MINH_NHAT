@@ -1,12 +1,12 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { CalendarDays, Eye, RefreshCw, TrendingUp } from 'lucide-react';
+import { Eye, Headset, RefreshCw, TrendingUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { apiClient } from '@/lib/api/client';
 import styles from './dashboard-trends.module.css';
 
-type Point = { date: string; bookings: number; pageViews: number | null };
+type Point = { date: string; consultations?: number; bookings: number; pageViews: number | null };
 export type TrendData = {
   days: number;
   timeZone: string;
@@ -40,7 +40,7 @@ export function DashboardTrends({ token }: { token: string }) {
           <h2 id="admin-trends-title">
             <TrendingUp size={22} aria-hidden="true" /> Xu hướng hoạt động
           </h2>
-          <p>Lượt đặt lịch mới và lượt xem website theo ngày · giờ Việt Nam</p>
+          <p>Yêu cầu tư vấn mới và lượt xem website theo ngày · giờ Việt Nam</p>
         </div>
         <div className={styles.controls}>
           <div className={styles.periods} role="group" aria-label="Khoảng thời gian thống kê">
@@ -85,8 +85,8 @@ export function DashboardTrends({ token }: { token: string }) {
           </p>
           <div className={styles.charts}>
             <TrendLine
-              key={`bookings-${days}`}
-              title="Lượt đặt lịch"
+              key={`consultations-${days}`}
+              title="Yêu cầu tư vấn"
               metric="bookings"
               points={data.points}
             />
@@ -98,7 +98,7 @@ export function DashboardTrends({ token }: { token: string }) {
             />
           </div>
           <p className={styles.note}>
-            Lịch hẹn tính theo ngày gửi yêu cầu, gồm mọi trạng thái. Lượt xem tính mỗi lần mở trang
+            Yêu cầu tư vấn tính theo ngày khách gửi biểu mẫu trên website hoặc trợ lý AI. Lượt xem tính mỗi lần mở trang
             hoặc chuyển trang công khai, không gồm admin và môi trường phát triển.{' '}
             {data.trackingStartedAt
               ? `Dữ liệu lượt xem bắt đầu từ ${dateLabel(data.trackingStartedAt)}/${data.trackingStartedAt.slice(0, 4)}; các ngày trước đó chưa có dữ liệu.`
@@ -112,7 +112,7 @@ export function DashboardTrends({ token }: { token: string }) {
                 <thead>
                   <tr>
                     <th scope="col">Ngày</th>
-                    <th scope="col">Lượt đặt lịch</th>
+                    <th scope="col">Yêu cầu tư vấn</th>
                     <th scope="col">Lượt xem website</th>
                   </tr>
                 </thead>
@@ -189,7 +189,7 @@ function TrendLine({
     Math.round((index * max) / Math.max(1, tickCount - 1)),
   );
   const labelIndices = [...new Set([0, Math.round((points.length - 1) / 2), points.length - 1])];
-  const Icon = metric === 'bookings' ? CalendarDays : Eye;
+  const Icon = metric === 'bookings' ? Headset : Eye;
   return (
     <article className={styles.card} data-metric={metric}>
       <div className={styles.cardHeading}>

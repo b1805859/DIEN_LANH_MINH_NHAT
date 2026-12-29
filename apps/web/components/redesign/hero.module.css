@@ -40,7 +40,7 @@
   overflow: hidden;
   border: 1px solid var(--mn-palette-accent);
   border-radius: 12px;
-  background: #00152e;
+  background: #16357A;
   container-type: size;
   isolation: isolate;
 }
@@ -90,10 +90,10 @@
   background:
     linear-gradient(
       90deg,
-      rgba(1, 14, 29, 0.68) 0%,
-      rgba(1, 18, 36, 0.50) 20%,
-      rgba(1, 22, 42, 0.22) 38%,
-      rgba(1, 22, 42, 0.06) 48%,
+      rgb(22 53 122 / 0.68) 0%,
+      rgb(22 53 122 / 0.50) 20%,
+      rgb(22 53 122 / 0.22) 38%,
+      rgb(22 53 122 / 0.06) 48%,
       transparent 58%
     );
   mask-image: linear-gradient(180deg, #000 0%, #000 42%, rgba(0, 0, 0, 0.8) 50%, transparent 66%);
@@ -125,14 +125,6 @@
   object-position: center center;
 }
 
-/* Match the room plate's cover projection; keep the complete person above all airflow. */
-.technicianLayer {
-  mask-image: url('/images/redesign/hero-technician-focus-mask.svg?v=20261019-complete-head-7');
-  mask-size: cover;
-  mask-position: center center;
-  mask-repeat: no-repeat;
-}
-
 /* Layer 9: Foreground Hero Copy Block */
 .copy {
   position: absolute;
@@ -146,12 +138,12 @@
 
 .carousel .headline {
   margin: 0;
-  font-size: clamp(32px, min(4.2cqw, 8cqh), 64px);
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.028em;
+  font-size: clamp(28px, min(3.6cqw, 7cqh), 54px);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.025em;
   color: #ffffff;
-  text-shadow: 0 2px 4px rgba(0, 14, 28, 0.3);
+  text-shadow: 0 2px 4px rgb(22 53 122 / 0.3);
 }
 
 .headlineLine {
@@ -170,7 +162,7 @@
   font-size: clamp(14px, min(1.6cqw, 3.2cqh), 24px);
   line-height: 1.5;
   color: var(--mn-palette-canvas);
-  text-shadow: 0 1px 3px rgba(0, 12, 24, 0.35);
+  text-shadow: 0 1px 3px rgb(22 53 122 / 0.35);
 }
 
 /* Animate the wrapper so the button keeps its existing hover/press transforms. */
@@ -191,13 +183,13 @@
   gap: 10px;
   border-radius: 999px;
   border: 1px solid var(--mn-palette-peach);
-  font-size: clamp(14px, 1.4cqw, 21px);
-  font-weight: 750;
-  color: #001f38;
-  background: linear-gradient(180deg, var(--mn-palette-peach) 0%, #ffa513 55%, #b70979 100%);
+  font-size: clamp(14px, 1.3cqw, 18px);
+  font-weight: 600;
+  color: #16357A;
+  background: linear-gradient(180deg, var(--mn-palette-peach) 0%, #0084FF 55%, #0084FF 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
-    0 4px 16px rgba(218, 41, 112, 0.28);
+    0 4px 16px rgba(0, 132, 255, 0.28);
 }
 
 .booking svg {
@@ -216,7 +208,7 @@
   font-size: clamp(12px, min(1.25cqw, 2.2dvh), 18px);
   font-weight: 500;
   color: var(--mn-palette-canvas);
-  text-shadow: 0 1px 8px rgba(0, 12, 24, 0.5);
+  text-shadow: 0 1px 8px rgb(22 53 122 / 0.5);
 }
 
 .benefits li {
@@ -245,11 +237,11 @@
   align-items: stretch;
   height: clamp(96px, 12dvh, 108px);
   padding: 4px 0.8%;
-  border: 1px solid rgba(218, 41, 112, 0.44);
+  border: 1px solid rgba(0, 132, 255, 0.44);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(1, 33, 60, 0.92) 0%, rgba(0, 22, 43, 0.96) 100%);
+  background: linear-gradient(180deg, rgb(22 53 122 / 0.92) 0%, rgb(22 53 122 / 0.96) 100%);
   backdrop-filter: blur(12px);
-  box-shadow: 0 4px 16px rgba(0, 12, 26, 0.18);
+  box-shadow: 0 4px 16px rgb(22 53 122 / 0.18);
 }
 
 .services a {
@@ -260,7 +252,7 @@
   justify-content: center;
   gap: 6px;
   padding: 4px 4px;
-  border-right: 1px solid rgba(218, 41, 112, 0.22);
+  border-right: 1px solid rgba(0, 132, 255, 0.22);
   color: var(--mn-palette-canvas);
   text-align: center;
   font-size: clamp(11px, 1cqw, 14px);
@@ -276,7 +268,7 @@
 
 .services a:is(:hover, :focus-visible) {
   color: var(--mn-palette-border);
-  background: rgba(218, 41, 112, 0.16);
+  background: rgba(0, 132, 255, 0.16);
 }
 
 .serviceIcon {
@@ -284,10 +276,10 @@
   place-items: center;
   width: clamp(30px, 2.5cqw, 36px);
   height: clamp(30px, 2.5cqw, 36px);
-  border: 1px solid rgba(218, 41, 112, 0.78);
+  border: 1px solid rgba(0, 132, 255, 0.78);
   border-radius: 50%;
   color: var(--mn-palette-link);
-  background: rgba(0, 42, 74, 0.42);
+  background: rgb(22 53 122 / 0.42);
 }
 
 .serviceIcon svg {
@@ -310,7 +302,7 @@
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .services a:is(:hover, :focus-visible) .serviceIcon {
     transform: translateY(-2px);
-    background: rgba(218, 41, 112, 0.24);
+    background: rgba(0, 132, 255, 0.24);
   }
 }
 

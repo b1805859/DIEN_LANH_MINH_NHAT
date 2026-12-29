@@ -2,7 +2,7 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { Prisma } from '@prisma/client';
 import { hash } from 'bcryptjs';
 import { RequestUser } from '../../common/types/request-user';
-import { addDays, dateKeyInTimeZone, toUtcDate } from '../../common/utils/date';
+import { addDays, dateKeyInTimeZone } from '../../common/utils/date';
 import { PrismaService } from '../../prisma/prisma.service';
 
 type Delegate = {
@@ -76,73 +76,71 @@ export class AdminService {
   async getDashboard(role: string) {
     this.assertCanAccessDashboard(role);
     const today = dateKeyInTimeZone();
-    const tomorrow = addDays(today, 1);
-    const seventhDay = addDays(today, 7);
+    const todayStart = new Date(`${today}T00:00:00+07:00`);
+    const tomorrowStart = new Date(`${addDays(today, 1)}T00:00:00+07:00`);
+    const last7DaysStart = new Date(`${addDays(today, -6)}T00:00:00+07:00`);
 
     const [
       services,
       locations,
-      bookings,
-      pendingBookings,
+      categories,
+      faqs,
       posts,
       publishedPosts,
-      todayBookings,
-      upcoming7DaysBookings,
-      nextBooking,
+      consultations,
+      pendingConsultations,
+      contactedConsultations,
+      todayConsultations,
+      last7DaysConsultations,
+      latestConsultation,
     ] = await Promise.all([
       this.prisma.service.count(),
       this.prisma.location.count(),
-      this.prisma.booking.count(),
-      this.prisma.booking.count({ where: { status: 'PENDING' } }),
+      this.prisma.category.count(),
+      this.prisma.fAQ.count(),
       this.prisma.blogPost.count(),
       this.prisma.blogPost.count({ where: { status: 'PUBLISHED' } }),
-      this.prisma.booking.count({
+      this.prisma.consultationRequest.count(),
+      this.prisma.consultationRequest.count({ where: { contactedAt: null } }),
+      this.prisma.consultationRequest.count({ where: { contactedAt: { not: null } } }),
+      this.prisma.consultationRequest.count({
         where: {
-          scheduledDate: toUtcDate(today),
-          status: { not: 'CANCELLED' },
-        },
-      }),
-      this.prisma.booking.count({
-        where: {
-          scheduledDate: {
-            gte: toUtcDate(tomorrow),
-            lte: toUtcDate(seventhDay),
+          createdAt: {
+            gte: todayStart,
+            lt: tomorrowStart,
           },
-          status: { not: 'CANCELLED' },
         },
       }),
-      this.prisma.booking.findFirst({
+      this.prisma.consultationRequest.count({
         where: {
-          scheduledDate: { gte: toUtcDate(today) },
-          status: { not: 'CANCELLED' },
+          createdAt: {
+            gte: last7DaysStart,
+            lt: tomorrowStart,
+          },
         },
-        orderBy: { scheduledDate: 'asc' },
-        select: { scheduledDate: true },
+      }),
+      this.prisma.consultationRequest.findFirst({
+        orderBy: { createdAt: 'desc' },
+        select: { createdAt: true },
       }),
     ]);
-    const nextBookingDate = nextBooking?.scheduledDate.toISOString().slice(0, 10) ?? null;
-    const nextBookingCount = nextBookingDate
-      ? await this.prisma.booking.count({
-          where: {
-            scheduledDate: toUtcDate(nextBookingDate),
-            status: { not: 'CANCELLED' },
-          },
-        })
-      : 0;
 
     return {
       services,
       locations,
-      bookings,
-      pendingBookings,
+      categories,
+      faqs,
+      blog: posts,
       posts,
       publishedPosts,
-      bookingOverview: {
-        todayActive: todayBookings,
-        upcoming7DaysActive: upcoming7DaysBookings,
-        pendingActive: pendingBookings,
-        nextBookingDate,
-        nextBookingCount,
+      consultations,
+      pendingConsultations,
+      consultationOverview: {
+        todayCount: todayConsultations,
+        last7DaysCount: last7DaysConsultations,
+        pendingCount: pendingConsultations,
+        contactedCount: contactedConsultations,
+        latestCreatedAt: latestConsultation?.createdAt.toISOString() ?? null,
       },
     };
   }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Copy, ListFilter } from 'lucide-react';
 
 export interface TocSection {
@@ -20,9 +20,22 @@ export function BlogTocScrollSpy({
   sections: TocSection[];
   shareUrl: string;
 }) {
-  const prefersReducedMotion = useReducedMotion();
+  const [motionPreference, setMotionPreference] = useState({ ready: false, reduced: false });
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updatePreference = () => {
+      setMotionPreference({ ready: true, reduced: preference.matches });
+    };
+
+    updatePreference();
+    preference.addEventListener('change', updatePreference);
+    return () => preference.removeEventListener('change', updatePreference);
+  }, []);
+
+  const shouldAnimate = motionPreference.ready && !motionPreference.reduced;
 
   useEffect(() => {
     if (!sections.length) return;
@@ -57,10 +70,10 @@ export function BlogTocScrollSpy({
   };
 
   return (
-    <aside className="mn-editorial-toc text-sm text-slate-700" data-reveal="">
-      <div className="rounded-2xl border border-[#cde6f8] bg-[#f8fcff] p-4 shadow-[0_12px_26px_-16px_rgba(7,89,199,0.16)] lg:sticky lg:top-28">
-        <div className="mb-2 flex items-center gap-2 font-black text-[#061c3d]">
-          <ListFilter size={16} className="text-[#0284c7]" aria-hidden="true" />
+    <aside className="mn-editorial-toc text-sm text-[#334155]" data-reveal="">
+      <div className="rounded-2xl border border-[#0084FF] bg-[#F2F7FF] p-4 shadow-[0_12px_26px_-16px_rgb(242 247 255 / 0.16)] lg:sticky lg:top-28">
+        <div className="mb-2 flex items-center gap-2 font-bold text-[#16357A]">
+          <ListFilter size={16} className="text-[#0084FF]" aria-hidden="true" />
           <span>Mục lục bài viết</span>
         </div>
 
@@ -74,22 +87,22 @@ export function BlogTocScrollSpy({
                 onClick={() => setActiveId(section.id)}
                 className={`relative flex min-h-[44px] items-center rounded-xl px-3 py-2 text-[13.5px] leading-snug transition-colors ${
                   isActive
-                    ? 'font-extrabold text-[#0269b3]'
-                    : 'font-medium text-[#2c4a6b] hover:bg-white hover:text-[#061c3d]'
+                    ? 'font-semibold text-[#0084FF]'
+                    : 'font-normal text-[#0084FF] hover:bg-white hover:text-[#16357A]'
                 }`}
               >
-                {isActive && !prefersReducedMotion && (
+                {isActive && shouldAnimate && (
                   <motion.span
                     layoutId="blog-toc-active"
                     aria-hidden="true"
                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl border border-[#9fd6f9] bg-white shadow-sm"
+                    className="absolute inset-0 rounded-xl border border-[#F2F7FF] bg-white shadow-sm"
                   />
                 )}
-                {isActive && prefersReducedMotion && (
+                {isActive && !shouldAnimate && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-xl border border-[#9fd6f9] bg-white"
+                    className="absolute inset-0 rounded-xl border border-[#F2F7FF] bg-white shadow-sm"
                   />
                 )}
                 <span className="relative z-10">{section.title}</span>
@@ -98,14 +111,39 @@ export function BlogTocScrollSpy({
           })}
         </nav>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={shouldAnimate ? { scale: 0.97 } : undefined}
           onClick={handleCopy}
-          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#bde0f8] bg-white px-3.5 py-2 text-[13px] font-bold text-[#05447c] transition-colors hover:border-[#0284c7] hover:bg-[#edf7ff]"
+          className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#DCE8F8] bg-white px-3.5 py-2 text-[13px] font-bold text-[#16357A] transition-colors hover:border-[#0084FF] hover:bg-[#F2F7FF]"
         >
-          {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
+          <AnimatePresence mode="wait" initial={false}>
+            {copied ? (
+              <motion.span
+                key="copied"
+                initial={shouldAnimate ? { scale: 0.6, opacity: 0 } : false}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={shouldAnimate ? { opacity: 0 } : undefined}
+                transition={shouldAnimate ? { type: 'spring', stiffness: 460, damping: 24 } : { duration: 0 }}
+                className="inline-flex"
+              >
+                <Check size={15} className="text-emerald-600" />
+              </motion.span>
+            ) : (
+              <motion.span
+                key="copy"
+                initial={shouldAnimate ? { scale: 0.8, opacity: 0 } : false}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={shouldAnimate ? { opacity: 0 } : undefined}
+                transition={shouldAnimate ? { duration: 0.14 } : { duration: 0 }}
+                className="inline-flex"
+              >
+                <Copy size={15} />
+              </motion.span>
+            )}
+          </AnimatePresence>
           <span>{copied ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}</span>
-        </button>
+        </motion.button>
       </div>
     </aside>
   );

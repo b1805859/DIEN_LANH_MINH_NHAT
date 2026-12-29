@@ -815,10 +815,9 @@ export function HeroAirflow({
       const rect = container.getBoundingClientRect();
       const cssW = Math.max(1, Math.round(rect.width));
       const cssH = Math.max(1, Math.round(rect.height));
-      // The mist is deliberately soft: a bounded render surface avoids spending
-      // millions of fragment-shader invocations on high-DPI and ultrawide screens.
-      const maxPixels = limited ? 85_000 : 450_000;
-      const ratio = Math.min(window.devicePixelRatio || 1, 1, Math.sqrt(maxPixels / (cssW * cssH)));
+      // Keep crisp resolution on large & Retina screens while bounding GPU pixel fill.
+      const maxPixels = limited ? 180_000 : 1_800_000;
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(maxPixels / (cssW * cssH)));
       pixelRatio = ratio;
       // Keep particle density tied to visible CSS area, not device resolution.
       // The small mobile room must not squeeze the desktop's entire particle field into it.
@@ -908,8 +907,13 @@ export function HeroAirflow({
     };
 
     const pointerTargetEl = container.parentElement ?? container;
+    let cachedContainerRect: DOMRect | null = null;
+    const invalidateContainerRect = () => {
+      cachedContainerRect = null;
+    };
+    window.addEventListener('scroll', invalidateContainerRect, { passive: true });
     const onPointerMove = (event: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
+      const rect = cachedContainerRect ?? (cachedContainerRect = container.getBoundingClientRect());
       if (!rect.width || !rect.height) return;
       targetPointer[0] = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
       targetPointer[1] = 1 - Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
@@ -966,6 +970,7 @@ export function HeroAirflow({
       if (isVisible && !document.hidden && !reducedMotion) rafId = requestAnimationFrame(animate);
     };
     const updateCrop = () => {
+      cachedContainerRect = null;
       syncSize();
       renderFrame(elapsed);
     };
@@ -986,6 +991,7 @@ export function HeroAirflow({
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', invalidateContainerRect);
       pointerTargetEl.removeEventListener('pointermove', onPointerMove);
       pointerTargetEl.removeEventListener('pointerleave', onPointerLeave);
       resizeObserver.disconnect();

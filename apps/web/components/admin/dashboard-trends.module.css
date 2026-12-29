@@ -2,7 +2,7 @@
   margin-top: 1.5rem;
   padding: 1.5rem;
   border-radius: 1.5rem;
-  color: #17385a;
+  color: #16357A;
 }
 .heading {
   display: flex;
@@ -18,13 +18,13 @@
   margin: 0;
   font-size: 1.25rem;
   font-weight: 800;
-  color: #102a43;
+  color: #16357A;
 }
 .heading p {
   margin: 0.375rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.6;
-  color: #526b82;
+  color: #16357A;
 }
 .controls {
   display: flex;
@@ -34,9 +34,9 @@
 .periods {
   display: flex;
   padding: 0.25rem;
-  border: 1px solid #cbdeeb;
+  border: 1px solid #0084FF;
   border-radius: 0.75rem;
-  background: var(--admin-control, #f5faff);
+  background: var(--admin-control, #F2F7FF);
 }
 .periods button {
   min-height: 36px;
@@ -44,10 +44,10 @@
   border-radius: 0.5rem;
   font-size: 0.8125rem;
   font-weight: 700;
-  color: #41607c;
+  color: #16357A;
 }
 .periods button[aria-pressed='true'] {
-  background: #214c61;
+  background: #0066CC;
   color: white;
 }
 .refresh {
@@ -55,10 +55,10 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #cbdeeb;
+  border: 1px solid #0066CC;
   border-radius: 0.75rem;
   background: var(--admin-control, white);
-  color: #0759c7;
+  color: #16357A;
 }
 .refresh:disabled {
   opacity: 0.5;
@@ -66,12 +66,12 @@
 .section button:focus-visible,
 .plot:focus-visible,
 .tableDetails summary:focus-visible {
-  outline: 3px solid #0874d8;
+  outline: 3px solid #0084FF;
   outline-offset: 3px;
 }
 .range {
   margin: 1rem 0;
-  color: #526b82;
+  color: #16357A;
   font-size: 0.8125rem;
 }
 .charts {
@@ -85,10 +85,10 @@
   border: 1px solid rgb(216 241 250 / 28%);
   border-radius: 1rem;
   background: var(--admin-surface, #ffffffd9);
-  --line: #0964cc;
+  --line: #0066CC;
 }
 .card[data-metric='pageViews'] {
-  --line: #07827c;
+  --line: #0369A1;
 }
 .cardHeading {
   display: flex;
@@ -101,7 +101,7 @@
   align-items: center;
   gap: 0.5rem;
   margin: 0;
-  color: #17385a;
+  color: #16357A;
   font-size: 0.9375rem;
   font-weight: 750;
 }
@@ -110,7 +110,7 @@
   flex: none;
 }
 .cardHeading > span {
-  color: #60758a;
+  color: #16357A;
   font-size: 0.6875rem;
 }
 .total {
@@ -118,18 +118,18 @@
   font-size: 1.875rem;
   line-height: 1.2;
   font-weight: 800;
-  color: #102a43;
+  color: #16357A;
   font-variant-numeric: tabular-nums;
 }
 .total small {
   font-size: 0.8125rem;
   font-weight: 500;
-  color: #60758a;
+  color: #16357A;
 }
 .readout {
   min-height: 1.5rem;
   margin: 0;
-  color: #526b82;
+  color: #16357A;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
@@ -143,12 +143,12 @@
   overflow: visible;
 }
 .gridLine {
-  stroke: #dce7ef;
+  stroke: #0084FF;
   stroke-width: 1;
   stroke-dasharray: 3 4;
 }
 .axisLabel {
-  fill: #526b82;
+  fill: #16357A;
   font-size: 11px;
   font-family: inherit;
 }
@@ -175,23 +175,23 @@
   inset: 40% 0 auto;
   text-align: center;
   font-size: 0.875rem;
-  color: #60758a;
+  color: #16357A;
 }
 .note {
   margin: 1rem 0 0;
-  color: #526b82;
+  color: #16357A;
   font-size: 0.75rem;
   line-height: 1.7;
 }
 .empty {
   margin: 0.25rem 0 0;
   font-size: 0.75rem;
-  color: #60758a;
+  color: #16357A;
 }
 .message {
   padding: 3rem 1rem;
   text-align: center;
-  color: #526b82;
+  color: #16357A;
 }
 .error {
   padding: 1.5rem 0;
@@ -210,7 +210,7 @@
   width: fit-content;
   padding: 0.625rem 0;
   cursor: pointer;
-  color: #0759c7;
+  color: #16357A;
   font-weight: 650;
 }
 .tableScroll {
@@ -226,12 +226,12 @@
 .tableScroll td {
   padding: 0.625rem;
   text-align: left;
-  border-bottom: 1px solid #dce7ef;
+  border-bottom: 1px solid #0084FF;
 }
 .tableScroll caption {
   padding: 0.5rem;
   text-align: left;
-  color: #526b82;
+  color: #16357A;
 }
 @media (min-width: 1100px) {
   .charts {
@@ -263,5 +263,5 @@
 .heading p,
 .range,
 .note {
-  color: #15394b;
+  color: #16357A;
 }

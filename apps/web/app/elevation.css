@@ -1,13 +1,13 @@
 /* A contact shadow anchors the surface; a broader shadow separates it from its band. */
 :root {
-  --mn-shadow-card-light: 0 2px 5px #07345412, 0 10px 24px -6px #07345429;
-  --mn-shadow-hover-light: 0 4px 8px #07345418, 0 16px 32px -8px #0734543d;
-  --mn-shadow-panel-light: 0 3px 8px #07345414, 0 18px 40px -12px #07345433;
-  --mn-shadow-card-dark: inset 0 1px 0 #c4f1ff12, 0 2px 6px #000d2052, 0 12px 28px -8px #000d2073;
+  --mn-shadow-card-light: 0 2px 5px #16357A12, 0 10px 24px -6px #16357A29;
+  --mn-shadow-hover-light: 0 4px 8px #16357A18, 0 16px 32px -8px #16357A3d;
+  --mn-shadow-panel-light: 0 3px 8px #16357A14, 0 18px 40px -12px #16357A33;
+  --mn-shadow-card-dark: inset 0 1px 0 #F2F7FF12, 0 2px 6px #16357A52, 0 12px 28px -8px #16357A73;
   --mn-shadow-hover-dark:
-    inset 0 1px 0 #c4f1ff1f, 0 4px 10px #000d2066, 0 18px 36px -10px #000d2099;
+    inset 0 1px 0 #F2F7FF1f, 0 4px 10px #16357A66, 0 18px 36px -10px #16357A99;
   --mn-shadow-panel-dark:
-    inset 0 1px 0 #c4f1ff14, 0 4px 10px #000d2059, 0 20px 44px -12px #000d208c;
+    inset 0 1px 0 #F2F7FF14, 0 4px 10px #16357A59, 0 20px 44px -12px #16357A8c;
 }
 
 .mn-site {

@@ -22,7 +22,6 @@ import {
   Wrench,
   Sparkles,
   CheckCircle2,
-  CalendarDays,
   Phone,
   MapPin,
 } from 'lucide-react';
@@ -45,7 +44,7 @@ type CategoryId = (typeof CATEGORIES)[number]['id'];
 const BENEFITS = [
   { icon: ShieldCheck, label: 'Uy tín – Chuyên nghiệp' },
   { icon: Zap, label: 'Xử lý nhanh chóng' },
-  { icon: Award, label: 'Linh kiện chính hãng' },
+  { icon: Award, label: 'Linh kiện rõ nguồn gốc' },
   { icon: Coins, label: 'Chi phí minh bạch' },
   { icon: Headphones, label: 'Hỗ trợ tư vấn' },
 ] as const;
@@ -130,9 +129,10 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
               alt={service.imagery.alt}
               style={{ objectPosition: service.imagery.cardPosition }}
               fill
-              sizes="(max-width: 680px) calc((100vw - 44px) / 2), (max-width: 1023px) 50vw, (max-width: 2400px) 25vw, 480px"
+              sizes="(max-width: 680px) calc((100vw - 44px) / 2), (max-width: 1023px) calc((100vw - 52px) / 2), (min-width: 1920px) 420px, (min-width: 1536px) 380px, 26vw"
               className={styles.cardImg}
               priority={index < 4}
+              loading={index < 4 ? undefined : 'eager'}
             />
           </div>
           <div className={styles.cardCaption}>
@@ -179,7 +179,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
             </h1>
             <p className={styles.heroDescription} data-u216="description">Minh Nhật nhận <strong>sửa chữa</strong>, vệ sinh và bảo trì máy lạnh, máy giặt, tủ lạnh, điện nước tại Cần Thơ. Kiểm tra và báo giá trước khi làm.</p>
             <div className={styles.heroActions} data-u216="actions">
-              <Link href="/contact#tu-van" className={styles.heroCta}><CalendarDays size={21} aria-hidden="true" />Đặt lịch dịch vụ ngay</Link>
+              <Link href="/contact#tu-van" className={styles.heroCta}><Headphones size={21} aria-hidden="true" />Nhận tư vấn ngay</Link>
               <a href="tel:0939370109" className={styles.heroCall}><Phone size={20} fill="currentColor" aria-hidden="true" />Gọi 0939 370 109</a>
             </div>
             <ul className={styles.heroAssurances}>
@@ -188,8 +188,8 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
             <p className={styles.mobileIntro}>Kiểm tra tận nhà &amp; báo giá rõ ràng trước khi làm. Bảo hành minh bạch.</p>
             <div className={styles.mobileHeroActions}>
               <Link href="/contact#tu-van" className={styles.mobileHeroPrimary}>
-                <CalendarDays size={14} strokeWidth={2.3} aria-hidden="true" />
-                <span>Đặt lịch nhanh</span>
+                <Headphones size={14} strokeWidth={2.3} aria-hidden="true" />
+                <span>Nhận tư vấn</span>
               </Link>
               <a
                 href={siteContent.zalo}
@@ -203,8 +203,8 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
           </div>
           <div className={styles.heroArt}>
             <Image
-              src="/images/redesign/carousel-maintenance-uniform-v1.webp"
-              alt="Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra bộ lọc máy lạnh tại nhà"
+              src="/images/diverse/tools-flatlay.webp"
+              alt="Máy lạnh, máy giặt, tủ lạnh và bộ dụng cụ sửa chữa tại nhà"
               quality={95}
               fill
               sizes="(max-width: 680px) 100vw, 1200px"

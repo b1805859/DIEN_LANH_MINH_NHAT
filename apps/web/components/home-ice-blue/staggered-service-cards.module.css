@@ -4,12 +4,12 @@
 }
 
 :global(:root[data-theme='dark']) .u251 {
-  --ux-accent: #7db4ff;
+  --ux-accent: #F2F7FF;
 }
 
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme='light'])) .u251 {
-    --ux-accent: #7db4ff;
+    --ux-accent: #F2F7FF;
   }
 }
 
@@ -31,39 +31,53 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .u251 [data-u251-title][data-scroll-copy='in']::after {
-    transition: transform .8s var(--ux-ease) .2s;
+    transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
   }
 
   .u251 [data-u251-title][data-scroll-copy='pending']::after {
     transform: scaleX(0);
+    transition-duration: 0s;
+    transition-delay: 0ms;
   }
 
-  .u251 [data-u251-card][data-u251-state='in'] {
-    transition: opacity .5s, transform .7s var(--ux-ease);
-    transition-delay: var(--u251-delay, 0ms);
+  .u251 [data-u251-card][data-u251-state='entering'] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    will-change: opacity, transform;
+    transition:
+      opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 820ms cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: 0ms;
   }
 
-  .u251 [data-u251-card][data-u251-state='in'] > [aria-hidden='true'] {
-    transition: transform .55s cubic-bezier(.3, 1.7, .5, 1);
-    transition-delay: calc(var(--u251-delay, 0ms) + .18s);
+  .u251 [data-u251-card][data-u251-state='entering'] > [aria-hidden='true'] {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+    transition:
+      opacity 560ms cubic-bezier(0.22, 1, 0.36, 1) 110ms,
+      transform 680ms cubic-bezier(0.16, 1, 0.3, 1) 110ms;
+  }
+
+  .u251 [data-u251-card][data-u251-state='settled'] {
+    will-change: auto;
   }
 
   .u251 [data-u251-card][data-u251-state='pending']:not(:focus-within) {
     opacity: 0;
-    transform: translateY(26px) scale(.97);
+    transform: translate3d(0, 26px, 0) scale3d(0.975, 0.975, 1);
+    transition-duration: 0s;
+    transition-delay: 0ms;
   }
 
   .u251 [data-u251-card][data-u251-state='pending']:not(:focus-within) > [aria-hidden='true'] {
-    transform: scale(.4);
+    opacity: 0;
+    transform: scale3d(0.76, 0.76, 1);
+    transition-duration: 0s;
+    transition-delay: 0ms;
   }
 
   .u251 [data-u251-card][data-u251-state]:focus-within,
   .u251 [data-u251-card][data-u251-state]:focus-within > [aria-hidden='true'] {
     transition: none;
-  }
-
-  @media (min-width: 601px) {
-    .u251 [data-u251-card]:nth-child(3n + 2) { --u251-delay: 90ms; }
-    .u251 [data-u251-card]:nth-child(3n + 3) { --u251-delay: 180ms; }
   }
 }

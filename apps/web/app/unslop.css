@@ -1,0 +1,243 @@
+/* Shared craft pass informed by Unslop by Damir Sokolovsky (CC BY 4.0). */
+html .mn-site:is([data-home='true'], [data-inner-page='true']) {
+  background: #F2F7FF !important;
+  color: #334155;
+}
+
+html .mn-site :is([class*='eyebrow'], [class*='Eyebrow'], [class*='kicker'], [class*='Kicker']) {
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+}
+
+html .mn-site main :is([class*='heroSection'], [class*='heroArt'], [class*='benefitsBar']) {
+  background: #F2F7FF !important;
+  background-image: none !important;
+}
+
+html .mn-site main :is([class*='cyanHighlight'], [class*='highlight'], [class*='Highlight'],
+  [class*='badgeIcon'], [class*='cardLinkLabel']) {
+  color: var(--mn-palette-link) !important;
+}
+
+html .mn-site main a:is([class*='cardLink'], [class*='textLink']) {
+  color: var(--mn-palette-link) !important;
+}
+
+html .mn-site :is(.mn-button, .mn-hotline, .mn-nav-book, .mn-booking-form button[type='submit']) {
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+    transform 150ms ease, box-shadow 150ms ease !important;
+}
+
+/* Keep the sitewide hotline available while the page's task remains primary. */
+html .mn-site > header.mn-header .mn-hotline {
+  background: var(--mn-action-navy-gradient) !important;
+  color: var(--mn-action-on-primary) !important;
+  border: 0 !important;
+  box-shadow: var(--mn-shadow-navy) !important;
+}
+html .mn-site > header.mn-header .mn-header-actions .mn-hotline :is(span, strong) {
+  color: var(--mn-action-on-primary) !important;
+}
+html .mn-site :is(.mn-button:not(.mn-button-secondary), .mn-nav-book, .mn-booking-form button[type='submit']) {
+  border: 1.5px solid var(--mn-action-glow-border) !important;
+  box-shadow: var(--mn-shadow-action) !important;
+  font-weight: 700;
+}
+html .mn-site .mn-button-secondary { box-shadow: none !important; }
+html .mn-site main :is([class*='heroCta'], [class*='mobileHeroPrimary']) {
+  box-shadow: var(--mn-shadow-action) !important;
+  font-weight: 700;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html .mn-site :is(.mn-button:not(.mn-button-secondary), .mn-nav-book, .mn-booking-form button[type='submit']):hover {
+    background: var(--mn-action-gradient-hover) !important;
+    border-color: var(--mn-action-glow-border) !important;
+    box-shadow: var(--mn-shadow-action-hover) !important;
+    filter: none;
+    transform: translateY(-1px);
+  }
+  html .mn-site > header.mn-header .mn-hotline:hover {
+    background: var(--mn-action-navy-gradient-hover) !important;
+    border: 0 !important;
+    box-shadow: var(--mn-shadow-navy-hover) !important;
+    filter: none;
+    transform: translateY(-1px);
+  }
+}
+
+html .mn-site :is(.mn-button, .mn-hotline, .mn-nav-book, .mn-booking-form button[type='submit']):active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .mn-site :is(.mn-button, .mn-hotline, .mn-nav-book, .mn-booking-form button[type='submit']):is(:hover, :active),
+  html .mn-site [class*='floatingSupport'] :is([class*='launcher'], [class*='zalo']):hover {
+    transform: none !important;
+  }
+}
+
+html .mn-site main [class*='mobileHeroPrimary'] { box-shadow: var(--mn-shadow-action) !important; }
+
+html .mn-site main :is([class*='heroCta'], [class*='mobileHeroPrimary']) {
+  background: var(--mn-action-gradient) !important;
+  color: var(--mn-action-on-primary) !important;
+  border: 1.5px solid var(--mn-action-glow-border) !important;
+  border-radius: 999px !important;
+  box-shadow: var(--mn-shadow-action) !important;
+}
+html .mn-site main :is([class*='heroCta'], [class*='mobileHeroPrimary']):is(:hover, :focus-visible) {
+  background: var(--mn-action-gradient-hover) !important;
+  border-color: var(--mn-action-glow-border) !important;
+  box-shadow: var(--mn-shadow-action-hover) !important;
+}
+html .mn-site main [class*='filterPillActive'] {
+  background: var(--mn-palette-link) !important;
+  background-image: none !important;
+  border-color: var(--mn-palette-link) !important;
+  border-radius: 8px !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+html .mn-site main [class*='filterPill'] { border-radius: 8px !important; }
+
+html .mn-site :is(.mn-card, .mn-service-card, .mn-project-card,
+  .mn-reasons article, .mn-process-grid article, .mn-contact-methods > a) {
+  box-shadow: 0 1px 3px rgb(22 53 122 / 6%);
+}
+
+html .mn-site :is(.mn-service-card, .mn-project-card):is(:hover, :focus-visible),
+html .mn-site :is(.mn-reasons article, .mn-process-grid article, .mn-contact-methods > a):hover {
+  border-color: var(--mn-palette-border) !important;
+  box-shadow: 0 8px 22px rgb(22 53 122 / 12%) !important;
+}
+
+html .mn-site :is(.mn-desktop-nav > a, .mn-nav-services > a, .mn-nav-services > button) {
+  letter-spacing: 0;
+}
+
+html .mn-site .mn-floating :is(.contact-action, .ai-chat-action) {
+  animation: none !important;
+  filter: none !important;
+  box-shadow: 0 2px 8px rgb(22 53 122 / 12%);
+}
+
+html .mn-site [class*='floatingSupport'] :is([class*='launcher'], [class*='zalo']) {
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html .mn-site [class*='floatingSupport'] :is([class*='launcher'], [class*='zalo']):hover {
+    filter: brightness(1.05);
+    transform: translateY(-2px);
+  }
+}
+
+html .mn-site [class*='floatingSupport'] [class*='Circle'] {
+  box-shadow: 0 2px 8px rgb(22 53 122 / 12%) !important;
+}
+
+html .mn-site [class*='floatingSupport'] [class*='aiCircle'],
+html .mn-site [class*='floatingSupport'] [class*='aiOrb'] {
+  background: #16357A !important;
+  filter: none !important;
+}
+
+html .mn-site [class*='floatingSupport'] [class*='aiBadge'] {
+  background: #16357A !important;
+  box-shadow: none !important;
+  letter-spacing: 0 !important;
+}
+
+html .mn-site .mn-floating .ai-chat-action::before,
+html .mn-site .mn-button::before,
+html .mn-site .mn-page-hero-shade::after,
+html .mn-site[data-motion-budget='full']::before,
+html .mn-site[data-motion-budget='full']::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+html .mn-site :is(.contact-action-float, .phone-ring-icon, .phone-ring-halo,
+  .animate-float-slow, .animate-pulse, .animate-ping) {
+  animation: none !important;
+}
+
+html .mn-site .mn-map-beacon { animation: none !important; }
+html .mn-site .mn-card-frame { position: relative; min-width: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html .mn-site :is(.mn-service-card, .mn-project-card, .mn-icon-box) {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .mn-site *,
+  html .mn-site *::before,
+  html .mn-site *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html .mn-admin-login-scene {
+  background: #F2F7FF;
+  color: #334155;
+}
+html .mn-admin-login-aurora { display: none !important; }
+html .mn-admin-login-grid {
+  border: 1px solid #DCE8F8;
+  border-radius: 16px !important;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgb(22 53 122 / 8%);
+}
+html .mn-admin-login-showcase {
+  background: #F2F7FF;
+  color: #16357A;
+}
+html .mn-admin-login-card { background: #ffffff; }
+html .mn-admin-login-card input { box-shadow: none; }
+html .mn-admin-login-card button[type='submit'] {
+  border-radius: 8px;
+  color: #FFFFFF !important;
+  background: #FF7A00 !important;
+  box-shadow: none !important;
+  font-weight: 500;
+  transition: background-color 150ms ease;
+}
+html .mn-admin-login-card button[type='submit']:hover { background: #E56D00 !important; transform: none; }
+
+html.dark .mn-admin-login-scene {
+  background: #141923;
+  color: #E2E8F0;
+}
+html.dark .mn-admin-login-grid {
+  border-color: rgba(148, 163, 184, 0.22);
+  background: #1D2432;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+}
+html.dark .mn-admin-login-showcase {
+  background: #161E2C;
+  color: #F1F5F9;
+}
+html.dark .mn-admin-login-card {
+  background: #1D2432;
+  color: #F1F5F9;
+}
+html.dark .mn-admin-login-card input {
+  background: #252E40;
+  border-color: rgba(148, 163, 184, 0.26);
+  color: #F8FAFC;
+}
+html.dark .mn-admin-login-card input::placeholder {
+  color: #94A3B8;
+}

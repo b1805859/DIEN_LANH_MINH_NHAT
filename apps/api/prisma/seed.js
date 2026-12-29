@@ -52,7 +52,7 @@ const blogPosts = [
     title: 'Dấu hiệu máy lạnh cần nạp gas',
     slug: 'dau-hieu-may-lanh-can-nap-gas',
     categorySlug: 'may-lanh',
-    image: '/images/diverse/ac-condenser-gauges-macro.webp',
+    image: '/images/diverse/ac-gas-manifold-macro.webp',
     excerpt: 'Các biểu hiện thiếu gas, cách kiểm tra ban đầu và thời điểm nên gọi kỹ thuật viên.',
   },
   {
@@ -230,7 +230,7 @@ async function main() {
       data: [
         {
           question: 'Dịch vụ có hỗ trợ ngoài giờ không?',
-          answer: 'Có, đội kỹ thuật hỗ trợ tư vấn và đặt lịch nhanh trong ngày.',
+          answer: 'Có, đội kỹ thuật hỗ trợ tư vấn và kiểm tra nhanh trong ngày.',
         },
         {
           question: 'Có báo giá trước khi sửa không?',

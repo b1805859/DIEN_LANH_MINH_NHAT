@@ -18,7 +18,6 @@ const routes = [
   '/contact',
   '/about',
   '/blog',
-  '/areas/ninh-kieu',
 ];
 
 await fs.mkdir('output/responsive-audit', { recursive: true });

@@ -1,5 +1,5 @@
 const DEFAULT_QUICK_REPLIES: [string, string] = [
-  'Đặt lịch kiểm tra tại nhà',
+  'Gửi yêu cầu tư vấn',
   'Cách báo giá & bảo hành',
 ];
 

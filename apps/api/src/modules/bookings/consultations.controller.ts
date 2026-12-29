@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Transform } from 'class-transformer';
 import { IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
@@ -41,11 +41,18 @@ export class ConsultationsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('SUPER_ADMIN', 'ADMIN', 'STAFF')
   @Get()
-  listPending() {
+  list(@Query('status') status?: string) {
+    const where =
+      status === 'contacted'
+        ? { contactedAt: { not: null } }
+        : status === 'all'
+          ? {}
+          : { contactedAt: null };
+
     return this.prisma.consultationRequest.findMany({
-      where: { contactedAt: null },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-      take: 100,
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: 200,
     });
   }
 
@@ -56,6 +63,17 @@ export class ConsultationsController {
     await this.prisma.consultationRequest.updateMany({
       where: { id, contactedAt: null },
       data: { contactedAt: new Date() },
+    });
+    return { success: true };
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('SUPER_ADMIN', 'ADMIN', 'STAFF')
+  @Patch(':id/pending')
+  async markPending(@Param('id') id: string) {
+    await this.prisma.consultationRequest.updateMany({
+      where: { id, contactedAt: { not: null } },
+      data: { contactedAt: null },
     });
     return { success: true };
   }

@@ -73,6 +73,12 @@ html .mn-site .mn-skip-link {
   padding-right: var(--mn-safe-right);
 }
 
+@media (min-width: 901px) {
+  html .mn-site[data-home='true'] {
+    padding-bottom: 0 !important;
+  }
+}
+
 /* Full-bleed bands paint edge-to-edge across landscape cutouts while inner content stays inset. */
 html .mn-site > .mn-home-footer {
   margin-left: calc(-1 * var(--mn-safe-left));
@@ -94,10 +100,10 @@ html .mn-site .mn-home-coverage-band {
 }
 
 html .mn-site[data-inner-page='true'] main .mn-shared-coverage-section {
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw - (var(--mn-safe-left) - var(--mn-safe-right)) / 2);
-  margin-right: calc(50% - 50vw + (var(--mn-safe-left) - var(--mn-safe-right)) / 2);
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 html body .mn-site:is([data-home], [data-inner-page]) :is(

@@ -19,6 +19,11 @@ export function CursorGlowGrid({ className, children }: { className: string; chi
     let opacity = 0;
     let frame = 0;
     let last = 0;
+    let cachedRects: DOMRect[] | null = null;
+
+    const invalidateRects = () => {
+      cachedRects = null;
+    };
 
     function draw(now: number) {
       frame = 0;
@@ -29,11 +34,14 @@ export function CursorGlowGrid({ className, children }: { className: string; chi
 
       if (point) {
         const { x, y } = point;
-        // Read every card before writing so a single cursor position lights adjacent cards.
-        const rects = cards.map((card) => card.getBoundingClientRect());
+        if (!cachedRects) {
+          cachedRects = cards.map((card) => card.getBoundingClientRect());
+        }
         cards.forEach((card, index) => {
-          card.style.setProperty('--u228-x', `${(x - rects[index].left).toFixed(1)}px`);
-          card.style.setProperty('--u228-y', `${(y - rects[index].top).toFixed(1)}px`);
+          const rect = cachedRects?.[index];
+          if (!rect) return;
+          card.style.setProperty('--u228-x', `${(x - rect.left).toFixed(1)}px`);
+          card.style.setProperty('--u228-y', `${(y - rect.top).toFixed(1)}px`);
         });
         point = undefined;
       }
@@ -54,17 +62,22 @@ export function CursorGlowGrid({ className, children }: { className: string; chi
       schedule();
     };
     const leave = () => {
+      cachedRects = null;
       if (!target) return;
       target = 0;
       schedule();
     };
 
+    window.addEventListener('scroll', invalidateRects, { passive: true });
+    window.addEventListener('resize', invalidateRects, { passive: true });
     root.addEventListener('pointermove', move);
     root.addEventListener('pointerleave', leave);
     root.addEventListener('pointercancel', leave);
     hover.addEventListener('change', leave);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', invalidateRects);
+      window.removeEventListener('resize', invalidateRects);
       root.removeEventListener('pointermove', move);
       root.removeEventListener('pointerleave', leave);
       root.removeEventListener('pointercancel', leave);

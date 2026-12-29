@@ -24,7 +24,7 @@
     height: 100dvh;
     margin: 0;
     border-top: 0;
-    border-right: 1px solid rgba(125, 244, 255, 0.26);
+    border-right: 1px solid rgb(242 247 255 / 0.26);
     border-bottom: 0;
     border-left: 0;
     border-radius: 0;
@@ -106,10 +106,10 @@
     justify-content: center;
     width: 44px;
     height: 44px;
-    border: 1px solid #94d2f5a6;
+    border: 1px solid #DCE8F8;
     border-radius: 50%;
-    color: #0759c7;
-    background: #e5f4ff;
+    color: #16357A;
+    background: #F2F7FF;
     font-size: 14px;
     font-weight: 800;
   }
@@ -121,7 +121,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     min-height: 64px;
     padding: 4px 8px max(4px, env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(148, 210, 245, 0.65);
+    border-top: 1px solid rgb(242 247 255 / 0.65);
     background: rgba(255, 255, 255, 0.95);
     backdrop-filter: blur(20px);
   }
@@ -138,16 +138,16 @@
     font-size: 13px;
     line-height: 1.4;
     font-weight: 700;
-    color: #526171;
+    color: #16357A;
   }
   .mn-admin-mobile-nav > [aria-current='page'] {
-    background: #e5f4ff;
-    color: #0759c7;
+    background: #0066CC;
+    color: #FFFFFF;
   }
   .mn-admin-mobile-nav :focus-visible,
   .mn-admin-account-toggle:focus-visible,
   .mn-admin-record-more:focus-visible {
-    outline: 2px solid #0759c7;
+    outline: 2px solid #0066CC;
     outline-offset: 2px;
   }
   .mn-admin-aurora-shell main {
@@ -187,7 +187,7 @@
     margin-top: 4px;
     font-size: 14px;
     text-transform: capitalize;
-    color: #526171;
+    color: #16357A;
   }
   .mn-admin-mobile-page-heading button {
     display: grid;
@@ -195,10 +195,10 @@
     width: 44px;
     height: 44px;
     flex: none;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid #DCE8F8;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.78);
-    color: #0759c7;
+    background: #F2F7FF;
+    color: #16357A;
   }
   .mn-admin-dashboard .mn-admin-booking-overview {
     margin-top: 12px;
@@ -244,14 +244,14 @@
     min-height: 52px;
     margin-top: 10px;
     padding: 8px 10px;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid rgb(242 247 255 / 0.65);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.78);
     font-size: 14px;
   }
   .mn-admin-mobile-schedule-summary > svg {
     flex: none;
-    color: #0759c7;
+    color: #0066CC;
   }
   .mn-admin-mobile-schedule-summary > span {
     flex: 1;
@@ -265,7 +265,7 @@
     gap: 3px;
     min-height: 44px;
     flex: none;
-    color: #0759c7;
+    color: #0066CC;
     font-weight: 700;
   }
   .mn-admin-dashboard .mn-admin-resources {
@@ -286,7 +286,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid rgb(242 247 255 / 0.65);
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.78);
   }
@@ -298,7 +298,7 @@
     min-height: 48px;
     padding: 7px 10px;
     border: 0;
-    border-bottom: 1px solid #e6ebef;
+    border-bottom: 1px solid #16357A;
     border-radius: 0;
     background: none;
     box-shadow: none;
@@ -360,7 +360,7 @@
     justify-content: center;
     gap: 6px;
     min-height: 44px;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid rgb(242 247 255 / 0.65);
     border-radius: 10px;
     font-size: 14px;
     font-weight: 700;
@@ -537,7 +537,7 @@
     text-align: left;
     font-size: 14px;
     font-weight: 700;
-    color: #0759c7;
+    color: #16357A;
   }
   .mn-admin-booking-detail-body {
     display: none;
@@ -607,7 +607,7 @@
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 5px;
     padding: 8px;
-    border-bottom: 1px solid #e6ebef;
+    border-bottom: 1px solid #16357A;
   }
   .mn-admin-service-filters button {
     display: flex;
@@ -617,15 +617,15 @@
     gap: 4px;
     min-height: 44px;
     padding: 5px 6px;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid rgb(242 247 255 / 0.65);
     border-radius: 9px;
     font-size: 13px;
     line-height: 1.4;
   }
   .mn-admin-service-filters [aria-pressed='true'] {
-    background: #e5f4ff;
-    color: #0759c7;
-    border-color: #0759c7;
+    background: #0066CC;
+    color: #FFFFFF;
+    border-color: #0066CC;
     font-weight: 700;
   }
   .mn-admin-resource-page[data-resource='services'] .mn-admin-records-table {
@@ -641,7 +641,7 @@
     align-items: center;
     min-height: 80px;
     padding: 10px;
-    border-bottom: 1px solid #e6ebef;
+    border-bottom: 1px solid #16357A;
   }
   .mn-admin-mobile-record-photo {
     display: grid;
@@ -664,7 +664,7 @@
     font-size: 14px;
     line-height: 1.4;
     font-weight: 750;
-    color: #0f172a;
+    color: #16357A;
     overflow-wrap: anywhere;
   }
   .mn-admin-mobile-record-meta {
@@ -677,14 +677,14 @@
     line-height: 1.4;
   }
   .mn-admin-mobile-record-meta .is-active {
-    color: #047857;
-    background: #ecfdf5;
+    color: #065F46;
+    background: #ECFDF5;
     border-radius: 6px;
     padding: 1px 5px;
   }
   .mn-admin-mobile-record-meta .is-hidden {
-    color: #475569;
-    background: #f1f5f9;
+    color: #334155;
+    background: #E2E8F0;
     border-radius: 6px;
     padding: 1px 5px;
   }
@@ -693,9 +693,10 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid #DCE8F8;
     border-radius: 10px;
-    color: #0759c7;
+    background: #F2F7FF;
+    color: #16357A;
   }
   .mn-admin-service-actions[open] {
     position: fixed;
@@ -705,14 +706,14 @@
     max-height: calc(100dvh - 24px);
     margin: 0;
     padding: 16px 16px max(16px, env(safe-area-inset-bottom, 0px));
-    border: 1px solid rgba(148, 210, 245, 0.65);
+    border: 1px solid rgb(242 247 255 / 0.65);
     border-radius: 18px 18px 0 0;
     background: white;
-    color: #0f172a;
+    color: #16357A;
     overflow-y: auto;
   }
   .mn-admin-service-actions::backdrop {
-    background: rgba(2, 18, 35, 0.55);
+    background: rgb(22 53 122 / 0.55);
   }
   .mn-admin-sheet-heading {
     display: flex;

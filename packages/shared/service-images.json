@@ -1,89 +1,62 @@
 {
   "thao-di-doi-may-lanh": {
-    "src": "/images/redesign/thao-may-lanh-khoi-gia-uniform-v1.webp",
-    "alt": "Hai kỹ thuật viên phối hợp nhấc dàn lạnh ra khỏi giá treo tường",
-    "heroPosition": "54% 43%",
-    "heroInset": true,
-    "cardPosition": "55% 45%",
-    "detail": {
-      "src": "/images/redesign/boc-bao-ve-may-lanh-uniform-v1.webp",
-      "caption": "Dàn lạnh được bọc bảo vệ trước khi di chuyển."
-    }
+    "src": "/images/service-cards/thao-di-doi-may-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật khóa gas dàn nóng trước khi tháo dỡ di dời máy lạnh",
+    "heroPosition": "50% 45%",
+    "cardPosition": "50% 50%"
   },
   "lap-dat-may-lanh": {
-    "src": "/images/home-mockup/card-3-bracket-hands.webp",
-    "alt": "Cận cảnh đôi tay kỹ thuật viên đo thước thủy và bắt ke giá đỡ máy lạnh lên tường",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%",
-    "detail": {
-      "src": "/images/redesign/chay-thu-may-lanh-uniform-v1.webp",
-      "caption": "Đo tốc độ gió lạnh và kiểm tra độ êm máy sau khi lắp đặt."
-    }
+    "src": "/images/service-cards/lap-dat-may-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật lắp đặt và đấu nối dàn lạnh máy lạnh lên tường",
+    "heroPosition": "50% 32%",
+    "cardPosition": "50% 38%"
   },
   "sua-may-lanh": {
-    "src": "/images/diverse/ac-pcb-overhead.webp",
-    "alt": "Góc chụp từ trên xuống đo kiểm bo mạch inverter máy lạnh bằng đồng hồ vạn năng",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%"
+    "src": "/images/service-cards/sua-may-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật dùng ampe kìm kiểm tra bo mạch máy lạnh trên thang nhôm",
+    "heroPosition": "50% 28%",
+    "cardPosition": "50% 35%"
   },
   "ve-sinh-may-lanh": {
-    "src": "/images/diverse/ac-wash-upward.webp",
-    "alt": "Góc nghiêng thấp xịt rửa lá tản nhiệt dàn lạnh có túi hứng nước bảo vệ tường",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%"
-  },
-  "nap-gas-may-lanh": {
-    "src": "/images/diverse/ac-gas-manifold-macro.webp",
-    "alt": "Cận cảnh dàn nóng máy lạnh kết nối đồng hồ đo áp suất và bình gas chuyên dụng",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%"
+    "src": "/images/service-cards/ve-sinh-may-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật xịt rửa dàn lạnh máy lạnh có bạt hứng nước",
+    "heroPosition": "50% 42%",
+    "cardPosition": "50% 45%"
   },
   "sua-may-giat": {
-    "src": "/images/diverse/washer-pump-repair.webp",
-    "alt": "Cận cảnh khoang bơm xả đáy máy giặt khi xử lý tắc nghẽn và thay ống xả nước",
-    "heroPosition": "50% 50%",
+    "src": "/images/service-cards/sua-may-giat-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra puly, dây curoa và mô-tơ phía sau máy giặt đứng",
+    "heroPosition": "50% 45%",
     "cardPosition": "50% 50%"
   },
   "ve-sinh-may-giat": {
-    "src": "/images/diverse/washer-drum-clean.webp",
-    "alt": "Cận cảnh bên trong lồng giặt inox và làm sạch gioăng cao su cửa trước",
+    "src": "/images/service-cards/ve-sinh-may-giat-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật tháo rời lồng giặt inox xịt rửa áp lực cao",
     "heroPosition": "50% 50%",
     "cardPosition": "50% 50%"
   },
   "sua-tu-lanh": {
-    "src": "/images/diverse/fridge-compressor-low.webp",
-    "alt": "Góc chụp thấp cụm máy nén block và đường ống đồng phía sau tủ lạnh",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%"
+    "src": "/images/service-cards/sua-tu-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra máy nén và rơ-le phía sau tủ lạnh",
+    "heroPosition": "50% 58%",
+    "cardPosition": "50% 55%"
   },
   "sua-dien-nuoc": {
-    "src": "/images/diverse/undersink-plumbing-macro.webp",
-    "alt": "Cận cảnh thao tác siết khớp ống xả nước P-trap và van khóa dưới bồn rửa",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%",
-    "detail": {
-      "src": "/images/redesign/kiem-tra-o-cam-dan-dung-uniform-v2.webp",
-      "caption": "Cố định mặt ổ cắm sau khi ngắt nguồn điện."
-    }
+    "src": "/images/service-cards/sua-dien-nuoc-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra và siết khớp nối ống nước dưới bồn rửa",
+    "heroPosition": "50% 42%",
+    "cardPosition": "50% 45%"
   },
   "sua-lap-may-nuoc-uong-nong-lanh": {
-    "src": "/images/diverse/water-dispenser-filters-macro.webp",
-    "alt": "Cận cảnh kiểm tra và thay lõi lọc bên trong khoang máy nước uống nóng lạnh",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%",
-    "detail": {
-      "src": "/images/redesign/lap-may-nuoc-uong-nong-lanh-uniform-v2.webp",
-      "caption": "Đưa máy nước uống nóng lạnh vào vị trí lắp đặt."
-    }
+    "src": "/images/service-cards/sua-lap-may-nuoc-uong-nong-lanh-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật kiểm tra và thay lõi lọc bên trong máy nước uống nóng lạnh",
+    "heroPosition": "50% 45%",
+    "cardPosition": "50% 50%"
   },
   "sua-lap-may-nuoc-nong-lanh-tam": {
-    "src": "/images/diverse/bath-heater-plumbing-macro.webp",
-    "alt": "Cận cảnh máy nước nóng phòng tắm cùng dây cấp inox và kiểm tra đầu nối nước",
-    "heroPosition": "50% 50%",
-    "cardPosition": "50% 50%",
-    "detail": {
-      "src": "/images/redesign/lap-may-nuoc-nong-tam-uniform-v2.webp",
-      "caption": "Gắn máy nước nóng dùng để tắm lên tường trước khi nối ống nước."
-    }
+    "src": "/images/service-cards/sua-lap-may-nuoc-nong-lanh-tam-v11.webp",
+    "alt": "Kỹ thuật viên Điện Lạnh Minh Nhật mở vỏ đo bo mạch máy nước nóng lạnh tắm",
+    "heroPosition": "50% 40%",
+    "cardPosition": "50% 45%"
   }
 }

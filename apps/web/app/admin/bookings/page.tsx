@@ -1,5 +1,5 @@
-import { AdminBookingsPage } from '@/components/admin/admin-bookings-page';
+import { redirect } from 'next/navigation';
 
 export default function Page() {
-  return <AdminBookingsPage />;
+  redirect('/admin/consultations');
 }

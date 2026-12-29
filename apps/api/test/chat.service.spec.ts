@@ -310,7 +310,7 @@ describe('ChatModule (AI Consultation Upgrade)', () => {
 
       expect(normalizeQuickReplies(['**Gợi ý 1**', 'Gợi ý 1', 'Giá 150k'])).toEqual([
         'Gợi ý 1',
-        'Đặt lịch kiểm tra tại nhà',
+        'Gửi yêu cầu tư vấn',
       ]);
     });
 
