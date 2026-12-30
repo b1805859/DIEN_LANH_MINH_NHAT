@@ -6580,123 +6580,451 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
     }
     updateDockLayout();
 
-    // Tight visual bounding box of the hero 3D subjects (balcony window/outdoor AC on left
-    // through indoor AC, washer, fridge, and crouching gas technician on right).
-    // Using explicit visual bounds avoids SkinnedMesh bind-pose inflation while framing tightly.
-    const overviewBounds = new THREE.Box3(
-      new THREE.Vector3(-3.55, 0.0, -1.65),
-      new THREE.Vector3(3.66, 3.62, 1.16),
-    );
-    const overviewCenter = new THREE.Vector3(0.06, 1.66, -0.24);
-    const overviewCorners = [
-      new THREE.Vector3(overviewBounds.min.x, overviewBounds.min.y, overviewBounds.min.z),
-      new THREE.Vector3(overviewBounds.min.x, overviewBounds.min.y, overviewBounds.max.z),
-      new THREE.Vector3(overviewBounds.min.x, overviewBounds.max.y, overviewBounds.min.z),
-      new THREE.Vector3(overviewBounds.min.x, overviewBounds.max.y, overviewBounds.max.z),
-      new THREE.Vector3(overviewBounds.max.x, overviewBounds.min.y, overviewBounds.min.z),
-      new THREE.Vector3(overviewBounds.max.x, overviewBounds.min.y, overviewBounds.max.z),
-      new THREE.Vector3(overviewBounds.max.x, overviewBounds.max.y, overviewBounds.min.z),
-      new THREE.Vector3(overviewBounds.max.x, overviewBounds.max.y, overviewBounds.max.z),
-    ];
+    // Exact 3D visual hull of all 3 service stations (outdoor + indoor AC & ladder technician,
+    // front-load washer + technician + open tool kit, and open-door fridge + R32 gas bay + kneeling
+    // technician), excluding background room walls, left balcony plant, and upper window frame.
+    function collectOverviewSubjectPoints() {
+      acFrontPivot.rotation.x = -1.08;
+      cleaningRig.visible = true;
+      acElectronics.visible = false;
+      acServiceCover.visible = true;
+      spiritLevel.visible = false;
+      washerDisassembledRig.visible = false;
+      washerDrumSpin.visible = true;
+      washerDoorCabinetGroup.visible = true;
+      washerEmptyTubGroup.visible = false;
+      techKitGroup.visible = true;
+      washerHatchLidPivot.rotation.z = 1.12;
+      drainPumpBay.visible = false;
+      washerDrainFlapPivot.rotation.y = 0.0;
+      fridgeDiagMeter.visible = false;
+      fridgeDoorPivot.rotation.y = 1.66;
+      stageRoot.rotation.y = 0;
+      applyTechnicianPose('overview', 0);
+      seatKneePad(fridgeKneePad, fridgeTech);
+      stageRoot.updateMatrixWorld(true);
 
-    const heroSafeFrame = root.parentElement?.querySelector('[data-hero-safe-frame]') || null;
-    const safeMetrics = { active: false, width: 0, height: 0, fullWidth: 0, fullHeight: 0 };
-    function updateCameraSafeFrame() {
-      const w = wrap.clientWidth;
-      const h = Math.max(1, wrap.clientHeight);
-      if (window.innerWidth >= 1024 && heroSafeFrame && w > 0) {
-        const wrapRect = wrap.getBoundingClientRect();
-        const safeRect = heroSafeFrame.getBoundingClientRect();
-        if (safeRect.width > 120 && safeRect.height > 120) {
-          const safeCenterX = (safeRect.left - wrapRect.left) + safeRect.width * 0.5;
-          const safeCenterY = (safeRect.top - wrapRect.top) + safeRect.height * 0.5;
-          const shiftX = (w * 0.5) - safeCenterX;
-          const shiftY = (h * 0.5) - safeCenterY;
-          camera.setViewOffset(w, h, shiftX, shiftY, w, h);
-          safeMetrics.active = true;
-          safeMetrics.width = safeRect.width;
-          safeMetrics.height = safeRect.height;
-          safeMetrics.fullWidth = w;
-          safeMetrics.fullHeight = h;
+      const rawPoints = [];
+      const cornerTmp = new THREE.Vector3();
+      const bonePosTmp = new THREE.Vector3();
+
+      function pushMeshBounds(obj) {
+        if (
+          !obj.isMesh ||
+          obj.isInstancedMesh ||
+          obj.isPoints ||
+          obj.renderOrder === -1 ||
+          obj.userData?.tubeCfg
+        ) {
           return;
         }
+        if (obj.isSkinnedMesh) {
+          if (typeof obj.getVertexPosition !== 'function') return;
+          obj.skeleton?.update();
+          const posAttr = obj.geometry?.attributes?.position;
+          if (!posAttr || posAttr.count === 0) return;
+          const step = obj.name?.includes('Footwear')
+            ? 3
+            : Math.max(1, Math.floor(posAttr.count / 240));
+          for (let i = 0; i < posAttr.count; i += step) {
+            obj.getVertexPosition(i, cornerTmp).applyMatrix4(obj.matrixWorld);
+            rawPoints.push(
+              new THREE.Vector3(cornerTmp.x - 0.025, Math.max(0, cornerTmp.y - 0.015), cornerTmp.z - 0.025),
+              new THREE.Vector3(cornerTmp.x + 0.025, cornerTmp.y + 0.025, cornerTmp.z + 0.025),
+            );
+          }
+          return;
+        }
+        const geo = obj.geometry;
+        if (!geo) return;
+        if (!geo.boundingBox) geo.computeBoundingBox();
+        const bb = geo.boundingBox;
+        if (!bb || bb.isEmpty()) return;
+        for (let ix = 0; ix < 2; ix++) {
+          const x = ix === 0 ? bb.min.x : bb.max.x;
+          for (let iy = 0; iy < 2; iy++) {
+            const y = iy === 0 ? bb.min.y : bb.max.y;
+            for (let iz = 0; iz < 2; iz++) {
+              const z = iz === 0 ? bb.min.z : bb.max.z;
+              cornerTmp.set(x, y, z).applyMatrix4(obj.matrixWorld);
+              rawPoints.push(new THREE.Vector3(cornerTmp.x, Math.max(0, cornerTmp.y), cornerTmp.z));
+            }
+          }
+        }
       }
-      safeMetrics.active = false;
-      safeMetrics.width = w;
-      safeMetrics.height = h;
+
+      function walkVisible(node) {
+        if (!node || node.visible === false || node === acSpray.group || node === washerSpray.group) {
+          return;
+        }
+        pushMeshBounds(node);
+        for (let i = 0; i < node.children.length; i++) {
+          walkVisible(node.children[i]);
+        }
+      }
+
+      for (const stationRoot of [acGroup, stepLadderGroup, washerGroup, fridgeGroup]) {
+        walkVisible(stationRoot);
+      }
+
+      const boneEnvelopes = [
+        ['Head', 0.11, 0.17, 0.06],
+        ['Spine2', 0.17, 0.10, 0.10],
+        ['Hips', 0.17, 0.10, 0.10],
+        ['LeftArm', 0.09, 0.09, 0.09],
+        ['RightArm', 0.09, 0.09, 0.09],
+        ['LeftForeArm', 0.08, 0.08, 0.08],
+        ['RightForeArm', 0.08, 0.08, 0.08],
+        ['LeftHand', 0.09, 0.09, 0.09],
+        ['RightHand', 0.09, 0.09, 0.09],
+        ['LeftLeg', 0.10, 0.08, 0.08],
+        ['RightLeg', 0.10, 0.08, 0.08],
+        ['LeftFoot', 0.11, 0.06, 0.06],
+        ['RightFoot', 0.11, 0.06, 0.06],
+        ['LeftToeBase', 0.10, 0.05, 0.04],
+        ['RightToeBase', 0.10, 0.05, 0.04],
+      ];
+
+      for (const sampleT of [0, 1.9, 3.8, 5.7]) {
+        applyTechnicianPose('overview', sampleT);
+        seatKneePad(fridgeKneePad, fridgeTech);
+        stageRoot.updateMatrixWorld(true);
+        for (const rigNode of [technicianGroup, washerTech.root, fridgeTech.root, fridgeKneePad]) {
+          walkVisible(rigNode);
+        }
+        for (const tech of [acTech, washerTech, fridgeTech]) {
+          for (const [boneName, rXZ, rUp, rDown] of boneEnvelopes) {
+            const bone = tech.boneByName[boneName];
+            if (!bone) continue;
+            bone.getWorldPosition(bonePosTmp);
+            for (const sx of [-rXZ, rXZ]) {
+              for (const sz of [-rXZ, rXZ]) {
+                rawPoints.push(
+                  new THREE.Vector3(bonePosTmp.x + sx, bonePosTmp.y + rUp, bonePosTmp.z + sz),
+                  new THREE.Vector3(bonePosTmp.x + sx, Math.max(0, bonePosTmp.y - rDown), bonePosTmp.z + sz),
+                );
+              }
+            }
+          }
+        }
+      }
+
+      applyTechnicianPose('overview', 0);
+      seatKneePad(fridgeKneePad, fridgeTech);
+      stageRoot.updateMatrixWorld(true);
+
+      if (rawPoints.length === 0) {
+        return [
+          new THREE.Vector3(-2.73, 0, -1.62),
+          new THREE.Vector3(-2.73, 3.04, -1.08),
+          new THREE.Vector3(3.64, 0, 1.20),
+          new THREE.Vector3(3.64, 3.04, 1.83),
+        ];
+      }
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i < rawPoints.length; i++) {
+        const p = rawPoints[i];
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.y > maxY) maxY = p.y;
+      }
+      const cols = 14;
+      const rows = 10;
+      const spanX = Math.max(1e-4, maxX - minX);
+      const spanY = Math.max(1e-4, maxY - minY);
+      const buckets = new Array(cols * rows);
+      for (let i = 0; i < rawPoints.length; i++) {
+        const p = rawPoints[i];
+        const cx = Math.min(cols - 1, Math.max(0, Math.floor(((p.x - minX) / spanX) * cols)));
+        const cy = Math.min(rows - 1, Math.max(0, Math.floor(((p.y - minY) / spanY) * rows)));
+        const idx = cy * cols + cx;
+        let b = buckets[idx];
+        if (!b) {
+          b = { minX: p, maxX: p, minY: p, maxY: p, minZ: p, maxZ: p };
+          buckets[idx] = b;
+        } else {
+          if (p.x < b.minX.x) b.minX = p;
+          if (p.x > b.maxX.x) b.maxX = p;
+          if (p.y < b.minY.y) b.minY = p;
+          if (p.y > b.maxY.y) b.maxY = p;
+          if (p.z < b.minZ.z) b.minZ = p;
+          if (p.z > b.maxZ.z) b.maxZ = p;
+        }
+      }
+      const unique = new Set();
+      for (let i = 0; i < buckets.length; i++) {
+        const b = buckets[i];
+        if (!b) continue;
+        unique.add(b.minX);
+        unique.add(b.maxX);
+        unique.add(b.minY);
+        unique.add(b.maxY);
+        unique.add(b.minZ);
+        unique.add(b.maxZ);
+      }
+      return Array.from(unique);
+    }
+    const overviewSubjectPoints = collectOverviewSubjectPoints();
+
+    const heroSafeFrame = root.parentElement?.querySelector('[data-hero-safe-frame]') || null;
+    const heroCopyEl = root.parentElement?.querySelector('[data-hero-copy]') || null;
+    const heroChooserEl =
+      root.closest('[class*="firstScreen"]')?.querySelector('[data-hero-chooser]') ||
+      document.querySelector('[data-hero-chooser]') ||
+      null;
+    const mobileOverviewBtnEl = root.querySelector('.mobileOverviewBtn');
+    const safeMetrics = {
+      active: false,
+      left: 0,
+      top: 0,
+      right: 0,
+      bottom: 0,
+      width: 0,
+      height: 0,
+      fullWidth: 0,
+      fullHeight: 0,
+      cornerCutout: null,
+    };
+    function updateCameraSafeFrame() {
+      const w = Math.max(1, wrap.clientWidth);
+      const h = Math.max(1, wrap.clientHeight);
+      camera.aspect = w / h;
+      const wrapRect = wrap.getBoundingClientRect();
+      const vw = window.innerWidth;
+
+      let left = vw <= 680 ? 8 : 16;
+      let right = w - (vw <= 680 ? 8 : 16);
+      let top = vw <= 680 ? 8 : 14;
+      let bottom = h - (vw <= 680 ? 8 : 16);
+      let cornerCutout = null;
+
+      if (vw >= 1024 && w > 0) {
+        if (heroSafeFrame) {
+          const safeRect = heroSafeFrame.getBoundingClientRect();
+          if (safeRect.width > 80 && safeRect.height > 80) {
+            left = Math.max(left, safeRect.left - wrapRect.left);
+            right = Math.min(right, safeRect.right - wrapRect.left);
+          }
+        }
+        if (heroCopyEl) {
+          const copyRect = heroCopyEl.getBoundingClientRect();
+          if (copyRect.width > 40 && copyRect.right > wrapRect.left && copyRect.left < wrapRect.left + w * 0.6) {
+            left = Math.max(left, (copyRect.right - wrapRect.left) + 18);
+          }
+        }
+        if (stageDock) {
+          const dockRect = stageDock.getBoundingClientRect();
+          if (dockRect.width > 40 && dockRect.left < wrapRect.right && dockRect.left > wrapRect.left + w * 0.4) {
+            right = Math.min(right, (dockRect.left - wrapRect.left) - 20);
+          }
+        }
+        if (heroChooserEl) {
+          const chooserRect = heroChooserEl.getBoundingClientRect();
+          if (chooserRect.height > 20 && chooserRect.top < wrapRect.bottom && chooserRect.top > wrapRect.top + 120) {
+            bottom = Math.min(bottom, (chooserRect.top - wrapRect.top) - 16);
+          }
+        }
+      } else if (vw > 680 && w > 0) {
+        if (stageDock) {
+          const dockRect = stageDock.getBoundingClientRect();
+          if (dockRect.width > 40 && dockRect.height > 20) {
+            if (vw > 720 && dockRect.left > wrapRect.left + w * 0.45) {
+              right = Math.min(right, (dockRect.left - wrapRect.left) - 20);
+            } else if (dockRect.top > wrapRect.top + h * 0.45) {
+              bottom = Math.min(bottom, (dockRect.top - wrapRect.top) - 16);
+            }
+          }
+        }
+        if (heroChooserEl) {
+          const chooserRect = heroChooserEl.getBoundingClientRect();
+          if (chooserRect.height > 20 && chooserRect.top < wrapRect.bottom && chooserRect.top > wrapRect.top + 120) {
+            bottom = Math.min(bottom, (chooserRect.top - wrapRect.top) - 16);
+          }
+        }
+      } else if (mobileOverviewBtnEl && w > 0) {
+        const btnRect = mobileOverviewBtnEl.getBoundingClientRect();
+        if (btnRect.width > 20 && btnRect.height > 14 && btnRect.right <= wrapRect.right + 4) {
+          cornerCutout = {
+            left: (btnRect.left - wrapRect.left) - 6,
+            bottom: (btnRect.bottom - wrapRect.top) + 6,
+          };
+        }
+      }
+
+      if (right - left < 120) {
+        const midX = Math.max(60, Math.min(w - 60, (left + right) * 0.5));
+        left = Math.max(6, midX - 60);
+        right = Math.min(w - 6, midX + 60);
+      }
+      if (bottom - top < 96) {
+        const midY = Math.max(48, Math.min(h - 48, (top + bottom) * 0.5));
+        top = Math.max(6, midY - 48);
+        bottom = Math.min(h - 6, midY + 48);
+      }
+
+      const safeW = right - left;
+      const safeH = bottom - top;
+      const safeCenterX = left + safeW * 0.5;
+      const safeCenterY = top + safeH * 0.5;
+      const shiftX = (w * 0.5) - safeCenterX;
+      const shiftY = (h * 0.5) - safeCenterY;
+
+      if (Math.abs(shiftX) > 0.5 || Math.abs(shiftY) > 0.5) {
+        camera.setViewOffset(w, h, shiftX, shiftY, w, h);
+        safeMetrics.active = true;
+      } else {
+        camera.clearViewOffset();
+        safeMetrics.active = false;
+      }
+      safeMetrics.left = left;
+      safeMetrics.top = top;
+      safeMetrics.right = right;
+      safeMetrics.bottom = bottom;
+      safeMetrics.width = safeW;
+      safeMetrics.height = safeH;
       safeMetrics.fullWidth = w;
       safeMetrics.fullHeight = h;
-      camera.clearViewOffset();
+      safeMetrics.cornerCutout = cornerCutout;
     }
     updateCameraSafeFrame();
 
+    const fitRefOrigin = new THREE.Vector3(0.35, 1.50, -0.10);
     const fitViewDir = new THREE.Vector3(0.02, 0.08, 1.0).normalize();
     const fitWorldUp = new THREE.Vector3(0, 1, 0);
     const fitCamRight = new THREE.Vector3().crossVectors(fitWorldUp, fitViewDir).normalize();
     const fitCamUp = new THREE.Vector3().crossVectors(fitViewDir, fitCamRight).normalize();
-    const fitCornerRel = new THREE.Vector3();
-    function getAutoFitOverviewPreset() {
-      const target = overviewCenter.clone();
+    const fitTmpPt = new THREE.Vector3();
+    const cachedOverviewFit = {
+      key: '',
+      pos: new THREE.Vector3(),
+      target: new THREE.Vector3(),
+    };
+    function getAutoFitOverviewPreset(yaw = 0) {
+      const fullH = Math.max(1, safeMetrics.fullHeight || wrap.clientHeight);
+      const safeW = Math.max(100, safeMetrics.width || wrap.clientWidth);
+      const safeH = Math.max(88, safeMetrics.height || fullH);
+      const cutout = safeMetrics.cornerCutout;
+      const quantizedYaw = Math.abs(yaw) < 0.002 ? 0 : Math.round(yaw * 250) / 250;
+      const cacheKey = `${fullH}|${Math.round(safeW)}|${Math.round(safeH)}|${quantizedYaw}|${cutout ? `${Math.round(cutout.left)},${Math.round(cutout.bottom)}` : '0'}`;
+      if (cachedOverviewFit.key === cacheKey) {
+        return { pos: cachedOverviewFit.pos, target: cachedOverviewFit.target };
+      }
+
       const vFovRad = THREE.MathUtils.degToRad(camera.fov);
       const tanHalfVFull = Math.tan(vFovRad * 0.5);
-      const fullH = Math.max(1, safeMetrics.fullHeight || wrap.clientHeight);
-      const safeW = Math.max(120, safeMetrics.width || wrap.clientWidth);
-      const safeH = Math.max(120, safeMetrics.height || fullH);
-      const tanHalfV = tanHalfVFull * (safeH / fullH);
-      const tanHalfH = tanHalfVFull * (safeW / fullH);
-      const padX = 1.04;
-      const padY = 1.06;
-      let requiredDist = 5.5;
-      for (let i = 0; i < 8; i++) {
-        fitCornerRel.copy(overviewCorners[i]).sub(target);
-        const xLocal = Math.abs(fitCornerRel.dot(fitCamRight));
-        const yLocal = Math.abs(fitCornerRel.dot(fitCamUp));
-        const zLocal = fitCornerRel.dot(fitViewDir);
-        const distH = zLocal + (xLocal * padX) / tanHalfH;
-        const distV = zLocal + (yLocal * padY) / tanHalfV;
-        if (distH > requiredDist) requiredDist = distH;
-        if (distV > requiredDist) requiredDist = distV;
+      const focalPx = (fullH * 0.5) / tanHalfVFull;
+      const alphaH = tanHalfVFull * (safeW / fullH);
+      const alphaV = tanHalfVFull * (safeH / fullH);
+
+      const swayAngles = quantizedYaw === 0 ? [-0.016, 0.016] : [quantizedYaw - 0.016, quantizedYaw + 0.016];
+      const parallaxMarginX = window.innerWidth >= 1024 ? 0.05 : 0.02;
+      const parallaxMarginY = window.innerWidth >= 1024 ? 0.028 : 0.015;
+
+      const projX = [];
+      const projY = [];
+      const projZ = [];
+      for (const ang of swayAngles) {
+        const cosA = Math.cos(ang);
+        const sinA = Math.sin(ang);
+        for (let i = 0; i < overviewSubjectPoints.length; i++) {
+          const p = overviewSubjectPoints[i];
+          const wx = p.x * cosA + p.z * sinA;
+          const wy = p.y;
+          const wz = -p.x * sinA + p.z * cosA;
+          fitTmpPt.set(wx - fitRefOrigin.x, wy - fitRefOrigin.y, wz - fitRefOrigin.z);
+          projX.push(fitTmpPt.dot(fitCamRight));
+          projY.push(fitTmpPt.dot(fitCamUp));
+          projZ.push(fitTmpPt.dot(fitViewDir));
+        }
       }
-      const pos = target.clone().addScaledVector(fitViewDir, requiredDist);
-      return { pos, target };
+
+      const count = projX.length;
+      const safeCenterX = safeMetrics.left + safeW * 0.5;
+      const safeCenterY = safeMetrics.top + safeH * 0.5;
+
+      function solveAtDist(dist) {
+        let uMin = -1e9;
+        let uMax = 1e9;
+        let vMin = -1e9;
+        let vMax = 1e9;
+        for (let i = 0; i < count; i++) {
+          const depth = dist - projZ[i];
+          if (depth <= 0.4) return null;
+          const spanH = alphaH * depth;
+          const spanV = alphaV * depth;
+          const xi = projX[i];
+          const yi = projY[i];
+          const reqUMin = (xi + parallaxMarginX) - spanH;
+          const reqUMax = (xi - parallaxMarginX) + spanH;
+          const reqVMin = (yi + parallaxMarginY) - spanV;
+          const reqVMax = (yi - parallaxMarginY) + spanV;
+          if (reqUMin > uMin) uMin = reqUMin;
+          if (reqUMax < uMax) uMax = reqUMax;
+          if (reqVMin > vMin) vMin = reqVMin;
+          if (reqVMax < vMax) vMax = reqVMax;
+          if (uMin > uMax || vMin > vMax) return null;
+        }
+        const u = (uMin + uMax) * 0.5;
+        const v = (vMin + vMax) * 0.5;
+        if (cutout) {
+          for (let i = 0; i < count; i++) {
+            const depth = dist - projZ[i];
+            const px = safeCenterX + ((projX[i] + parallaxMarginX - u) / depth) * focalPx;
+            const py = safeCenterY - ((projY[i] + parallaxMarginY - v) / depth) * focalPx;
+            if (px > cutout.left && py < cutout.bottom) return null;
+          }
+        }
+        return { u, v };
+      }
+
+      let lo = 3.6;
+      let hi = 24.0;
+      let best = solveAtDist(hi) || { u: 0, v: 0 };
+      for (let it = 0; it < 20; it++) {
+        const mid = (lo + hi) * 0.5;
+        const res = solveAtDist(mid);
+        if (res) {
+          hi = mid;
+          best = res;
+        } else {
+          lo = mid;
+        }
+      }
+
+      cachedOverviewFit.target
+        .copy(fitRefOrigin)
+        .addScaledVector(fitCamRight, best.u)
+        .addScaledVector(fitCamUp, best.v);
+      cachedOverviewFit.pos
+        .copy(cachedOverviewFit.target)
+        .addScaledVector(fitViewDir, hi);
+      cachedOverviewFit.key = cacheKey;
+      return { pos: cachedOverviewFit.pos, target: cachedOverviewFit.target };
     }
 
-    function getPresetForViewport(key) {
+    function getPresetForViewport(key, yaw = 0) {
+      if (key === 'overview') {
+        return getAutoFitOverviewPreset(yaw);
+      }
       const p = CAMERA_PRESETS[key] || CAMERA_PRESETS.overview;
-      const isNarrow = window.innerWidth < 1024;
       const aspect = wrap.clientWidth / Math.max(1, wrap.clientHeight);
-      if (isNarrow) {
+      if (window.innerWidth <= 680) {
         const basePos = p.pos;
         const baseTarget = p.target;
-        if (window.innerWidth <= 680 && p.posPhone && p.targetPhone) {
-          // Tightly frame all three service setups on mobile without excess wall/floor margins.
-          const fitDistance = Math.max(1.0, 1.80 / Math.max(0.9, aspect));
-          const offset = p.posPhone.clone().sub(p.targetPhone).multiplyScalar(fitDistance);
-          return { pos: p.targetPhone.clone().add(offset), target: p.targetPhone };
-        }
         if (MODE_EQUIPMENT_MAP[key] && FOCUS_PIN_MAP[key] !== key) {
-          // Allow for the tablet's overlaid service buttons and the phone's rounded frame.
           const target = baseTarget.clone();
           const offset = basePos.clone().sub(baseTarget);
-          const padding = dockLeftX ? 1.17 : 1.10;
-          const pullBack = Math.max(padding, 1.45 / Math.max(0.9, aspect));
-          if (dockLeftX) target.x += 0.08 * offset.length();
+          const pullBack = Math.max(1.10, 1.45 / Math.max(0.9, aspect));
           return { pos: offset.multiplyScalar(pullBack).add(baseTarget), target };
         }
-        const tabletShiftX = window.innerWidth > 720 && key === 'overview' ? 0.36 : 0;
-        const shiftedTarget = tabletShiftX ? baseTarget.clone().add(new THREE.Vector3(tabletShiftX, 0, 0)) : baseTarget;
-        const shiftedPos = tabletShiftX ? basePos.clone().add(new THREE.Vector3(tabletShiftX * 0.85, 0, 0)) : basePos;
         if (aspect < 1.45) {
           const pullBack = Math.min(1.42, 1.42 / Math.max(0.85, aspect));
-          const offset = shiftedPos.clone().sub(shiftedTarget).multiplyScalar(pullBack);
-          return { pos: shiftedTarget.clone().add(offset), target: shiftedTarget };
+          const offset = basePos.clone().sub(baseTarget).multiplyScalar(pullBack);
+          return { pos: baseTarget.clone().add(offset), target: baseTarget };
         }
-        return { pos: shiftedPos, target: shiftedTarget };
-      }
-
-      // Desktop (>= 1024px): full-bleed canvas with camera.setViewOffset locked onto [data-hero-safe-frame].
-      if (key === 'overview') {
-        return getAutoFitOverviewPreset();
+        return { pos: basePos, target: baseTarget };
       }
 
       const fullH = Math.max(1, safeMetrics.fullHeight || wrap.clientHeight);
@@ -6792,12 +7120,12 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
 
     function updatePointerNdc(clientX, clientY) {
       const rect = renderer.domElement.getBoundingClientRect();
-      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-      pointerNormX = pointerNdc.x;
-      pointerNormY = pointerNdc.y;
+      pointerNdc.x = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+      pointerNormX = THREE.MathUtils.clamp(pointerNdc.x, -1, 1);
+      pointerNormY = THREE.MathUtils.clamp(pointerNdc.y, -1, 1);
       pointerActive = true;
-      raycastDirty = true;
+      raycastDirty = Math.abs(pointerNdc.x) <= 1 && Math.abs(pointerNdc.y) <= 1;
     }
 
     listen(wrap, 'pointerdown', (e) => {
@@ -6922,8 +7250,8 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
     updatePinMetrics();
 
     function updateProjectedPins() {
-      // Desktop (>= 1024px) hides floating callout pins so the 3D scene stays completely unobstructed.
-      if (window.innerWidth >= 1024) return;
+      // Desktop & tablet (> 680px) hide floating callout pins so the 3D scene stays completely unobstructed.
+      if (window.innerWidth > 680) return;
       // Mobile labels live below the canvas so they never cover an appliance,
       // including while the camera rotates or focuses on a service.
       if (window.innerWidth <= 680) {
@@ -7022,9 +7350,12 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
     function applySceneState(elapsed, dt, immediate = false) {
       const motion = prefersReduced && frozenTimeParam === null ? 0 : elapsed;
 
-      const preset = getPresetForViewport(activeFocus);
-      const pxShift = prefersReduced ? 0 : pointerNormX * 0.12;
-      const pyShift = prefersReduced ? 0 : pointerNormY * 0.06;
+      const isOverview = activeFocus === 'overview';
+      const preset = getPresetForViewport(activeFocus, isOverview ? targetYaw : 0);
+      const maxPx = isOverview ? (window.innerWidth >= 1024 ? 0.045 : 0.018) : 0.12;
+      const maxPy = isOverview ? (window.innerWidth >= 1024 ? 0.024 : 0.012) : 0.06;
+      const pxShift = prefersReduced ? 0 : pointerNormX * maxPx;
+      const pyShift = prefersReduced ? 0 : pointerNormY * maxPy;
       const desiredPos = tmpVec.copy(preset.pos).add(new THREE.Vector3(pxShift, pyShift, 0));
       if (inspectCamOverride) {
         camera.position.copy(inspectCamOverride.pos);
@@ -7043,7 +7374,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
         }
         camera.position.copy(currentCamPos);
         camera.lookAt(currentCamTarget);
-        stageRoot.rotation.y = currentYaw + (prefersReduced ? 0 : Math.sin(motion * 0.32) * 0.02);
+        stageRoot.rotation.y = currentYaw + (prefersReduced ? 0 : Math.sin(motion * 0.32) * (isOverview ? 0.015 : 0.02));
       }
 
       const isCleanMode = activeMode === 'clean';
@@ -7286,6 +7617,7 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
       updateProjectedPins();
     }
 
+    const statsProjTmp = new THREE.Vector3();
     function syncDomRenderStats() {
       if (!renderer || disposed) return;
       root.dataset.renderCalls = String(renderer.info.render.calls);
@@ -7294,6 +7626,22 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
       root.dataset.renderTextures = String(renderer.info.memory.textures);
       root.dataset.renderDpr = renderer.getPixelRatio().toFixed(2);
       root.dataset.shadowsActive = renderer.shadowMap.enabled ? 'true' : 'false';
+      const w = Math.max(1, wrap.clientWidth);
+      const h = Math.max(1, wrap.clientHeight);
+      let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
+      for (let i = 0; i < overviewSubjectPoints.length; i++) {
+        statsProjTmp.copy(overviewSubjectPoints[i]);
+        stageRoot.localToWorld(statsProjTmp);
+        statsProjTmp.project(camera);
+        const px = (statsProjTmp.x * 0.5 + 0.5) * w;
+        const py = (-statsProjTmp.y * 0.5 + 0.5) * h;
+        if (px < minPx) minPx = px;
+        if (px > maxPx) maxPx = px;
+        if (py < minPy) minPy = py;
+        if (py > maxPy) maxPy = py;
+      }
+      root.dataset.safeFrame = `${safeMetrics.left.toFixed(1)},${safeMetrics.top.toFixed(1)},${safeMetrics.right.toFixed(1)},${safeMetrics.bottom.toFixed(1)}`;
+      root.dataset.subjectFrame = `${minPx.toFixed(1)},${minPy.toFixed(1)},${maxPx.toFixed(1)},${maxPy.toFixed(1)}`;
     }
 
     function handleResize() {
@@ -7305,17 +7653,29 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
       updateCameraSafeFrame();
       camera.updateProjectionMatrix();
       resizeRenderer(w, h);
-      syncDomRenderStats();
       shadowForceDirty = true;
       if (frozenTimeParam !== null) {
         applySceneState(parseFloat(frozenTimeParam) || 0, 0.016, true);
+      } else if (!inspectCamOverride) {
+        const isOverview = activeFocus === 'overview';
+        const nextP = getPresetForViewport(activeFocus, isOverview ? targetYaw : 0);
+        currentCamPos.copy(nextP.pos);
+        currentCamTarget.copy(nextP.target);
+        camera.position.copy(currentCamPos);
+        camera.lookAt(currentCamTarget);
+        camera.updateMatrixWorld(true);
       }
+      syncDomRenderStats();
     }
     resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(wrap);
     if (heroSafeFrame) resizeObserver.observe(heroSafeFrame);
+    if (heroCopyEl) resizeObserver.observe(heroCopyEl);
+    if (heroChooserEl) resizeObserver.observe(heroChooserEl);
     if (stageDock) resizeObserver.observe(stageDock);
+    if (mobileOverviewBtnEl) resizeObserver.observe(mobileOverviewBtnEl);
     for (const { el } of anchors) resizeObserver.observe(el);
+    listen(window, 'resize', handleResize);
 
     // Drop shadows before reducing pixel density. Restore detail after a sustained recovery.
     let emaFrameDt = 0.0166;
@@ -7603,13 +7963,46 @@ export async function mountHomeScene(root, { signal, onEquipmentChange, modelBuf
           },
         };
       },
-      getStats: () => ({
-        memory: renderer.info.memory,
-        render: renderer.info.render,
-        mode: activeMode,
-        focus: activeFocus,
-        viewYaw: stageRoot.rotation.y,
-      }),
+      getStats: () => {
+        const w = Math.max(1, wrap.clientWidth);
+        const h = Math.max(1, wrap.clientHeight);
+        const projTmp = new THREE.Vector3();
+        let minPx = Infinity, maxPx = -Infinity, minPy = Infinity, maxPy = -Infinity;
+        for (let i = 0; i < overviewSubjectPoints.length; i++) {
+          projTmp.copy(overviewSubjectPoints[i]);
+          stageRoot.localToWorld(projTmp);
+          projTmp.project(camera);
+          const px = (projTmp.x * 0.5 + 0.5) * w;
+          const py = (-projTmp.y * 0.5 + 0.5) * h;
+          if (px < minPx) minPx = px;
+          if (px > maxPx) maxPx = px;
+          if (py < minPy) minPy = py;
+          if (py > maxPy) maxPy = py;
+        }
+        return {
+          memory: renderer.info.memory,
+          render: renderer.info.render,
+          mode: activeMode,
+          focus: activeFocus,
+          viewYaw: stageRoot.rotation.y,
+          safeFrame: {
+            left: +safeMetrics.left.toFixed(1),
+            top: +safeMetrics.top.toFixed(1),
+            right: +safeMetrics.right.toFixed(1),
+            bottom: +safeMetrics.bottom.toFixed(1),
+            width: +safeMetrics.width.toFixed(1),
+            height: +safeMetrics.height.toFixed(1),
+          },
+          projectedSubject: {
+            left: +minPx.toFixed(1),
+            top: +minPy.toFixed(1),
+            right: +maxPx.toFixed(1),
+            bottom: +maxPy.toFixed(1),
+            width: +(maxPx - minPx).toFixed(1),
+            height: +(maxPy - minPy).toFixed(1),
+          },
+        };
+      },
       dispose: disposeScene,
     };
       signal.throwIfAborted();

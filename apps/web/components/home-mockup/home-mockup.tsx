@@ -142,7 +142,6 @@ const SERVICE_SLUG_ICONS: Record<string, ServiceIconComponent> = {
   've-sinh-may-lanh': Sparkles,
   'lap-dat-may-lanh': Wrench,
   'thao-di-doi-may-lanh': Wrench,
-  'nap-gas-may-lanh': Snowflake,
   'sua-may-giat': WashingMachine,
   've-sinh-may-giat': Sparkles,
   'sua-tu-lanh': Refrigerator,
@@ -273,7 +272,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         <HomeThreeScene selection={equipmentSelection} onEquipmentChange={handleSceneEquipment} />
 
         <div className={`${styles.container} ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
+          <div className={styles.heroCopy} data-hero-copy>
             <div className={styles.eyebrowPill} data-u216="badge">
               <span className={styles.eyebrowDot} aria-hidden="true" />
               <span>Cần Thơ · Phục vụ tận nơi</span>
@@ -306,7 +305,9 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 className={styles.heroPhonePill}
                 aria-label={`Gọi ngay ${siteContent.phoneDisplay}`}
               >
-                <SolidPhoneIcon className={styles.ctaPhoneIcon} />
+                <span className={styles.phoneIconBadge} aria-hidden="true">
+                  <SolidPhoneIcon className={styles.ctaPhoneIcon} size={15} />
+                </span>
                 <span>{siteContent.phoneDisplay}</span>
               </a>
             </div>
@@ -343,7 +344,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
         animateInitiallyVisible
       >
         <div className={styles.container}>
-          <div className={styles.chooserCard}>
+          <div className={styles.chooserCard} data-hero-chooser>
             <div className={styles.chooserIntro}>
               <MockupRevealHeading
                 id="home-chooser-heading"
@@ -394,6 +395,7 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -4 }}
                 transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className={styles.chooserPreviewTray}
+                data-scroll-reveal-skip
               >
                 <div className={styles.chooserSymptomGroup}>
                   <span className={styles.chooserPreviewEyebrow}>
@@ -494,10 +496,10 @@ export function HomeMockupTop({ services }: { services: WebsiteService[] }) {
                   <div className={styles.serviceMedia}>
                     <Image
                       src={item.imagery.src}
-                      quality={82}
+                      quality={95}
                       alt={item.imagery.alt}
                       fill
-                      sizes="(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) calc(50vw - 24px), (min-width: 1920px) 520px, (min-width: 1536px) 460px, 420px"
+                      sizes="(max-width: 680px) calc(100vw - 24px), (max-width: 1024px) 52vw, (min-width: 1920px) 520px, (min-width: 1536px) 460px, 420px"
                       className={styles.serviceImg}
                       style={{ objectPosition: item.imagery.cardPosition }}
                     />

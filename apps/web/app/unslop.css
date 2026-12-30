@@ -31,14 +31,18 @@ html .mn-site :is(.mn-button, .mn-hotline, .mn-nav-book, .mn-booking-form button
     transform 150ms ease, box-shadow 150ms ease !important;
 }
 
-/* Keep the sitewide hotline available while the page's task remains primary. */
+/* Keep the sitewide hotline available in Option A Brand Blue while primary CTA remains orange. */
 html .mn-site > header.mn-header .mn-hotline {
-  background: var(--mn-action-navy-gradient) !important;
+  background: var(--mn-call-brand-gradient) !important;
   color: var(--mn-action-on-primary) !important;
   border: 0 !important;
-  box-shadow: var(--mn-shadow-navy) !important;
+  box-shadow: var(--mn-call-brand-shadow) !important;
 }
-html .mn-site > header.mn-header .mn-header-actions .mn-hotline :is(span, strong) {
+html .mn-site > header.mn-header .mn-header-actions .mn-hotline > span {
+  background: #ffffff !important;
+  color: var(--mn-call-brand-icon) !important;
+}
+html .mn-site > header.mn-header .mn-header-actions .mn-hotline strong {
   color: var(--mn-action-on-primary) !important;
 }
 html .mn-site :is(.mn-button:not(.mn-button-secondary), .mn-nav-book, .mn-booking-form button[type='submit']) {
@@ -61,9 +65,9 @@ html .mn-site main :is([class*='heroCta'], [class*='mobileHeroPrimary']) {
     transform: translateY(-1px);
   }
   html .mn-site > header.mn-header .mn-hotline:hover {
-    background: var(--mn-action-navy-gradient-hover) !important;
+    background: var(--mn-call-brand-gradient-hover) !important;
     border: 0 !important;
-    box-shadow: var(--mn-shadow-navy-hover) !important;
+    box-shadow: var(--mn-call-brand-shadow-hover) !important;
     filter: none;
     transform: translateY(-1px);
   }

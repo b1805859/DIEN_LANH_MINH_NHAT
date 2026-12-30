@@ -22,10 +22,10 @@ import {
   Wrench,
   Sparkles,
   CheckCircle2,
-  Phone,
   MapPin,
 } from 'lucide-react';
 import { HeroWords } from '@/components/home-ice-blue/hero-words';
+import { SolidPhoneIcon } from '@/components/home-mockup/appliance-icons';
 import { TactileCard } from '@/components/ui/tactile-card';
 import { siteContent } from '@/lib/content/site-content';
 import type { WebsiteService } from '@/lib/content/website-content';
@@ -129,7 +129,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
               alt={service.imagery.alt}
               style={{ objectPosition: service.imagery.cardPosition }}
               fill
-              sizes="(max-width: 680px) calc((100vw - 44px) / 2), (max-width: 1023px) calc((100vw - 52px) / 2), (min-width: 1920px) 420px, (min-width: 1536px) 380px, 26vw"
+              sizes="(max-width: 1023px) 50vw, min(26vw, 384px)"
               className={styles.cardImg}
               priority={index < 4}
               loading={index < 4 ? undefined : 'eager'}
@@ -180,7 +180,16 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
             <p className={styles.heroDescription} data-u216="description">Minh Nhật nhận <strong>sửa chữa</strong>, vệ sinh và bảo trì máy lạnh, máy giặt, tủ lạnh, điện nước tại Cần Thơ. Kiểm tra và báo giá trước khi làm.</p>
             <div className={styles.heroActions} data-u216="actions">
               <Link href="/contact#tu-van" className={styles.heroCta}><Headphones size={21} aria-hidden="true" />Nhận tư vấn ngay</Link>
-              <a href="tel:0939370109" className={styles.heroCall}><Phone size={20} fill="currentColor" aria-hidden="true" />Gọi 0939 370 109</a>
+              <a
+                href={siteContent.phoneHref}
+                className={styles.heroCall}
+                aria-label={`Gọi tư vấn ${siteContent.phoneDisplay}`}
+              >
+                <span className={styles.heroCallIcon} aria-hidden="true">
+                  <SolidPhoneIcon size={15} />
+                </span>
+                <span>{siteContent.phoneDisplay}</span>
+              </a>
             </div>
             <ul className={styles.heroAssurances}>
               {['Kỹ thuật viên giàu kinh nghiệm', 'Có mặt nhanh tại Cần Thơ', 'Bảo hành rõ ràng'].map(text => <li key={text}><CheckCircle2 size={17} aria-hidden="true" />{text}</li>)}
@@ -207,7 +216,7 @@ export function ServicesPageView({ services }: { services: WebsiteService[] }) {
               alt="Máy lạnh, máy giặt, tủ lạnh và bộ dụng cụ sửa chữa tại nhà"
               quality={95}
               fill
-              sizes="(max-width: 680px) 100vw, 1200px"
+              sizes="(max-width: 680px) 0px, 600px"
               className={styles.heroImg}
               data-u216="backdrop"
               priority

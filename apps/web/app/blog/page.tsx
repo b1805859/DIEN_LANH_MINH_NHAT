@@ -22,7 +22,7 @@ export default async function BlogPage() {
           quality={95}
           fill
           priority
-          sizes="(max-width: 680px) 100vw, (max-width: 1023px) 100vw, (min-width: 1920px) 1440px, 1280px"
+          sizes="(max-width: 680px) clamp(30rem, 144vw, 45rem), (max-width: 1023px) max(54rem, 85vw), 1100px"
         />
         <div className={styles.shade} />
         <div className={styles.copy}>

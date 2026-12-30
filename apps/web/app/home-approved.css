@@ -20,7 +20,7 @@
 .mn-site[data-home='true'] .mn-home-content h2 {
   font-size: clamp(23px, 2.3vw, 32px);
   line-height: 1.22;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
   font-weight: 700;
 }
 .mn-site[data-home='true'] .mn-home-content .mn-kicker {

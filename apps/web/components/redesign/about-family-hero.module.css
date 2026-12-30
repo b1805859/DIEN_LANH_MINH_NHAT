@@ -145,7 +145,7 @@
   font-size: clamp(1.75rem, 3.1cqw, 2.75rem);
   font-weight: 700;
   line-height: 1.18;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   text-shadow: none !important;
 }
 
@@ -238,11 +238,11 @@
 .mobileEyebrow, .mobileSubtitle { display: none; }
 
 @media (max-width: 680px) {
-  .hero { --finder-mobile-focus: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; max-width: none; margin: 0; padding: 23px 16px 0; border: 0; border-radius: 0; box-shadow: none; background: var(--mn-palette-canvas); overflow: visible; font-family: var(--font-inter), Arial, Helvetica, sans-serif; }
+  .hero { --finder-mobile-focus: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 0; min-height: 0; max-width: none; margin: 0; padding: 23px 16px 0; border: 0; border-radius: 0; box-shadow: none; background: var(--mn-palette-canvas); overflow: visible; font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif; }
   .copy { display: contents; }
   .mobileEyebrow { display: block; order: 0; margin: 0 0 8px; color: var(--mn-palette-link); font-size: 11px; line-height: 26px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
   .eyebrow { display: none; }
-  .hero .title { order: 1; max-width: none; margin: 0 0 7px; font-size: 24px; line-height: 1.24; letter-spacing: -.02em; font-weight: 700; }
+  .hero .title { order: 1; max-width: none; margin: 0 0 7px; font-size: 24px; line-height: 1.24; letter-spacing: -0.005em; font-weight: 700; }
   :global(.mn-site) .hero .title em { color: #16357A !important; }
   .hero .mobileSubtitle { display: block; order: 2; margin: 0 0 18px; color: var(--mn-palette-muted); font-size: 15px; line-height: 1.5; }
   .visual { position: relative; inset: auto; order: 3; width: 100%; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; isolation: isolate; }
@@ -251,7 +251,7 @@
   .technician { mask-position: right center; }
   .shade { display: none; }
   .hero .description { order: 4; max-width: none; margin: 16px 0 19px; color: var(--mn-palette-muted) !important; font-size: 14px; line-height: 1.75; font-weight: 400; }
-  .hero :is(.title, .mobileEyebrow, .mobileSubtitle, .description) { font-family: var(--font-inter), Arial, Helvetica, sans-serif; }
+  .hero :is(.title, .mobileEyebrow, .mobileSubtitle, .description) { font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif; }
 }
 @media (max-width: 680px) {
   .mobileEyebrow { line-height: 17.6px; }
@@ -299,7 +299,7 @@
     margin-top: 20px;
     font-size: clamp(25px, 2.9cqw, 42px);
     line-height: 1.2;
-    letter-spacing: -.025em;
+    letter-spacing: -0.01em;
   }
   :global(.mn-site) .title em {
     color: #0084FF;

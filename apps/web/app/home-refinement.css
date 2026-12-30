@@ -21,7 +21,7 @@
 .mn-home .mn-process > .mn-section-heading h2 {
   font-size: clamp(21px, 2.4vw, 31px);
   line-height: 1.2;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.005em;
 }
 .mn-home .mn-section-heading h2 em {
   display: inline;
@@ -137,7 +137,7 @@
 .mn-home .mn-home-about h2 {
   font-size: clamp(21px, 2.4vw, 31px);
   line-height: 1.13;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.005em;
 }
 .mn-home .mn-home-about p:not(.mn-kicker) {
   font-size: clamp(10px, 1.1vw, 14px);
@@ -320,7 +320,7 @@
   margin: 0;
   font-size: clamp(24px, 2.85vw, 37px);
   line-height: 1.05;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.005em;
 }
 .mn-home .mn-verified-area .mn-area-description {
   margin-top: 5px;

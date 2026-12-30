@@ -8,8 +8,8 @@ import { contentImageSizes } from '@/lib/image-sizes';
 import { HeroAirflow } from './hero-airflow';
 import styles from './about-family-hero.module.css';
 
-// On phones the 4:3 cover crop needs more pixels than the visible box width.
-const familyImageSizes = '(max-width: 680px) calc(132vw - 42px), ' + contentImageSizes;
+// Allow for the 4:3 phone crop and the minimum scene height on narrow tablets.
+const familyImageSizes = '(max-width: 680px) calc(132vw - 42px), (max-width: 860px) 830px, ' + contentImageSizes;
 const familyImage = '/images/redesign/hero-family-service-finder-wrist-v1.webp';
 const assurances = [
   { Icon: Wrench, first: 'Uy tín', second: 'chuyên nghiệp' },

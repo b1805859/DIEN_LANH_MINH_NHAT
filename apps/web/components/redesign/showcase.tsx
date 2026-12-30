@@ -7,7 +7,7 @@ import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { TactileCard } from '@/components/ui/tactile-card';
 import type { WebsiteCategory, WebsitePost } from '@/lib/content/website-content';
-import { halfContentImageSizes } from '@/lib/image-sizes';
+import { coverSize } from '@/lib/image-sizes';
 export function Showcase({
   initialCategory = 'all',
   posts = [],
@@ -71,7 +71,7 @@ export function Showcase({
                         src={item.image}
                         alt={`${item.title} – ảnh minh họa`}
                         fill
-                        sizes={halfContentImageSizes}
+                        sizes={`(max-width: 900px) ${coverSize(item.image, '96px', '160px')}, (max-width: 1000px) 50vw, min(26vw, 384px)`}
                       />
                     </div>
                     <div className="mn-project-copy">

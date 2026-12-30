@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   async redirects() {
     return [
+      {
+        source: '/:path((?!api(?:/|$)|admin(?:/|$)|_next(?:/|$)).*)',
+        has: [{ type: 'host', value: 'dien-lanh-minh-nhat\\.vercel\\.app' }],
+        destination: 'https://dienlanhminhnhat.com/:path',
+        permanent: true,
+      },
       { source: '/services/thao-lap-may-lanh', destination: '/services/thao-di-doi-may-lanh', permanent: true },
     ];
   },
@@ -18,7 +24,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     formats: ['image/avif', 'image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 3840],
+    deviceSizes: [640, 750, 828, 960, 1080, 1200, 1440, 1600, 1920, 2048, 2560, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 480, 560],
     qualities: [75, 82, 92, 95],
     localPatterns: [
       { pathname: '/**', search: '' },

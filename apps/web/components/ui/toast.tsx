@@ -38,15 +38,17 @@ type ToastContextValue = {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const variantStyles: Record<ToastVariant, string> = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-950',
-  error: 'border-red-200 bg-red-50 text-red-950',
-  info: 'border-[#DCE8F8] bg-[#F2F7FF] text-[#16357A]',
+  success:
+    'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-500/35 dark:bg-emerald-500/15 dark:text-emerald-200',
+  error:
+    'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-200',
+  info: 'border-[#DCE8F8] bg-[#F2F7FF] text-[#16357A] dark:border-sky-400/35 dark:bg-sky-500/15 dark:text-sky-200',
 };
 
 const iconStyles: Record<ToastVariant, string> = {
-  success: 'text-emerald-600',
-  error: 'text-red-600',
-  info: 'text-[#0084FF]',
+  success: 'text-emerald-600 dark:text-emerald-400',
+  error: 'text-rose-600 dark:text-rose-400',
+  info: 'text-[#0084FF] dark:text-sky-400',
 };
 
 const toastIcons = {
@@ -149,19 +151,19 @@ function NotificationModal({ toast, onDismiss }: { toast: ToastItem; onDismiss: 
         </div>
         <h2
           id={`notification-title-${toast.id}`}
-          className="mt-4 text-xl font-black leading-7 text-[#16357A]"
+          className="mt-4 text-xl font-bold leading-7 tracking-[-0.005em] text-[#16357A] dark:text-slate-50"
         >
           {toast.title}
         </h2>
         {toast.description ? (
           <p
             id={`notification-description-${toast.id}`}
-            className="mt-2 text-sm font-medium leading-6 text-[#475569]"
+            className="mt-2 text-sm font-normal leading-6 text-[#475569] dark:text-slate-300"
           >
             {toast.description}
           </p>
         ) : null}
-        <Button type="button" className="mt-6 h-11 w-full font-black" onClick={onDismiss}>
+        <Button type="button" className="mt-6 h-11 w-full font-semibold" onClick={onDismiss}>
           Đã hiểu
         </Button>
       </motion.div>

@@ -107,7 +107,10 @@ class ScrollRevealScheduler {
       const rect = element.getBoundingClientRect();
       const docTop = rect.top + window.scrollY;
       const docBottom = rect.bottom + window.scrollY;
-      if (docTop < vh * INITIAL_FOLD_RATIO && docBottom > 0) {
+      const isInInitialViewport =
+        (docTop < vh * INITIAL_FOLD_RATIO && docBottom > 0) ||
+        (docTop >= 0 && docBottom <= vh);
+      if (isInInitialViewport) {
         callbacks.onReveal({ immediate: true });
         return () => {};
       }
@@ -194,8 +197,12 @@ class ScrollRevealScheduler {
           this.finishTarget(entry, true);
           continue;
         }
-        // Inside the initial viewport fold on the settled scroll position.
-        if (rect.top < vh * INITIAL_FOLD_RATIO && rect.bottom > 0) {
+        // Inside the initial viewport fold on the settled scroll position (including compact
+        // elements sitting completely inside the bottom 12% on shorter screens like 13" laptops).
+        const isInInitialViewport =
+          (rect.top < vh * INITIAL_FOLD_RATIO && rect.bottom > 0) ||
+          (rect.top >= 0 && rect.bottom <= vh);
+        if (isInInitialViewport) {
           if (entry.options.animateInitiallyVisible) {
             entry.state = 'queued';
             entry.enteredAt = now;
@@ -443,7 +450,10 @@ class ScrollRevealScheduler {
         this.finishTarget(entry, true);
         continue;
       }
-      if (entry.state === 'pending' && rect.top <= triggerLine && rect.bottom > 0) {
+      if (
+        entry.state === 'pending' &&
+        ((rect.top <= triggerLine && rect.bottom > 0) || (rect.top >= 0 && rect.bottom <= vh))
+      ) {
         entry.state = 'queued';
         entry.enteredAt = now;
         this.pendingVisible.add(entry);
@@ -509,7 +519,7 @@ class ScrollRevealScheduler {
       const rect = entry.element.getBoundingClientRect();
       if (rect.bottom <= 16) {
         aboveViewport.push(entry);
-      } else if (!nearBottom && rect.top > vh * 0.96) {
+      } else if (!nearBottom && rect.top > vh * 0.96 && rect.bottom > vh) {
         // User scrolled back up before this item revealed; keep it waiting below.
         entry.state = 'pending';
         entry.enteredAt = 0;

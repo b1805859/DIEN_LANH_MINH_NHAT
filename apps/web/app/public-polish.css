@@ -6,7 +6,7 @@ html .mn-site:is([data-home], [data-inner-page]) {
   --mn-type-small: .875rem;
   --mn-type-section: clamp(1.5rem, 2.4vw, 2.125rem);
   --mn-ease-ui: cubic-bezier(.22, 1, .36, 1);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
   font-synthesis: none;
 }
 html .mn-site :is(button, input, textarea, select) { font-family: inherit; }
@@ -35,13 +35,13 @@ html .mn-site main :is(a, button, input, textarea, select):focus-visible {
 /* Reading pages use an article scale, rather than the marketing section scale. */
 html .mn-site[data-inner-page] main .mn-reading-content { padding-block: 32px 40px; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article { padding: clamp(20px, 3vw, 36px); }
-html .mn-site[data-inner-page] main .mn-reading-content .mn-article h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.4; font-weight: 700; letter-spacing: -.015em; }
+html .mn-site[data-inner-page] main .mn-reading-content .mn-article h2 { margin: 0 0 10px; font-size: 19px; line-height: 1.4; font-weight: 700; letter-spacing: -0.005em; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article p { font-size: 15px; line-height: 1.75; }
 html .mn-site[data-inner-page] main .mn-reading-content .mn-article > p { max-width: 74ch; }
 html .mn-site[data-inner-page] main .mn-editorial-layout { padding-block: 36px; }
 html .mn-site[data-inner-page] main .mn-editorial-layout > article { font-size: 15.5px; line-height: 1.75; }
-html .mn-site[data-inner-page] main .mn-editorial-layout > article h2 { font-size: clamp(20px, 1.75vw, 25px); line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
-html .mn-site[data-inner-page] main .mn-editorial-hero h1 { font-weight: 700; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.2; letter-spacing: -.025em; }
+html .mn-site[data-inner-page] main .mn-editorial-layout > article h2 { font-size: clamp(20px, 1.75vw, 25px); line-height: 1.35; font-weight: 700; letter-spacing: -0.005em; }
+html .mn-site[data-inner-page] main .mn-editorial-hero h1 { font-weight: 700; font-size: clamp(26px, 2.7vw, 38px); line-height: 1.2; letter-spacing: -0.01em; }
 html .mn-site[data-inner-page] main .mn-detail-layout { gap: clamp(24px, 3vw, 40px); }
 html .mn-site[data-inner-page] main .mn-detail-description { font-size: 15.5px; line-height: 1.75; max-width: 74ch; }
 html .mn-site[data-inner-page] main .mn-faq-heading { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.35; font-weight: 700; }

@@ -40,7 +40,7 @@
 .mn-site h2 {
   font-size: clamp(22px, 2.2vw, 30px);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 .mn-site a,
 .mn-site button {
@@ -436,7 +436,7 @@
   font-size: clamp(32px, 3.8vw, 56px);
   line-height: 1.12;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
 }
 .mn-hero-copy h1 em {
   color: var(--mn-palette-link);
@@ -614,7 +614,7 @@
 :is(.mn-page-hero, .mn-services-catalog-hero) h1 {
   font-size: clamp(26px, 3cqw, 42px);
   font-weight: 700;
-  letter-spacing: -.025em;
+  letter-spacing: -0.01em;
   margin-top: 0;
   max-width: 760px;
   line-height: 1.18;
@@ -912,7 +912,7 @@
 .mn-area-copy h2 {
   font-size: 3.5cqw;
   line-height: 1.12;
-  letter-spacing: -0.07cqw;
+  letter-spacing: -0.01em;
   text-shadow: 0 2px 5px #16357A;
   margin: 0 0 5cqw;
 }
@@ -1705,7 +1705,7 @@
     gap: 6px;
   }
   .mn-hero-copy h1 {
-    letter-spacing: -1.5px;
+    letter-spacing: -0.01em;
   }
   .mn-header-home {
     top: 39px;
@@ -1826,7 +1826,7 @@
   }
   .mn-hero-copy h1 {
     font-size: clamp(37px, 6.6vw, 50px);
-    letter-spacing: -1.7px;
+    letter-spacing: -0.01em;
   }
   .mn-hero-copy > p {
     font-size: 13px;
@@ -2334,7 +2334,7 @@
   }
   :is(.mn-page-hero, .mn-services-catalog-hero) h1 {
     font-size: 34px;
-    letter-spacing: -1.1px;
+    letter-spacing: -0.01em;
   }
   .mn-page-hero p {
     font-size: 12px;
@@ -2546,7 +2546,7 @@
   }
   .mn-hero-copy h1 {
     line-height: 1;
-    letter-spacing: -2px;
+    letter-spacing: -0.01em;
     margin-top: 5px;
   }
   .mn-hero-copy > p {
@@ -3064,7 +3064,7 @@
 @media (max-width: 480px) {
   .mn-reference-page .mn-page-hero h1 {
     font-size: 30px;
-    letter-spacing: -1px;
+    letter-spacing: -0.01em;
   }
   .mn-about-page .mn-about-hero {
     min-height: 390px;

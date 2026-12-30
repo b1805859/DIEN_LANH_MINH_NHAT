@@ -7,6 +7,7 @@ import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useConsultationModal } from '@/components/forms/consultation-modal';
 import { useMotionBudget } from '@/components/ui/use-motion-budget';
 import { areaPhotos } from '@/lib/content/area-photos';
+import { coverSize } from '@/lib/image-sizes';
 import mapData from '@/lib/content/can-tho-map.json';
 import { siteContent } from '@/lib/content/site-content';
 import styles from './verified-service-area.module.css';
@@ -205,7 +206,13 @@ export function VerifiedServiceArea({ revealIntro = false }: { revealIntro?: boo
                           alt={`${activePhoto.landmark} – ${activePhoto.area}, Cần Thơ`}
                           fill
                           quality={95}
-                          sizes="(max-width: 1023px) calc(100vw - 48px), (min-width: 1920px) 600px, (min-width: 1536px) 540px, 480px"
+                          sizes={[
+                            `(max-width: 680px) ${coverSize(activePhoto.src, '100vw - 64px', '136px')}`,
+                            '(max-width: 1080px) calc(100vw - 96px)',
+                            '(min-width: 1920px) 600px',
+                            '(min-width: 1536px) 540px',
+                            coverSize(activePhoto.src, '480px', '156px'),
+                          ].join(', ')}
                           className={styles.thumbImg}
                         />
                         <span className={styles.thumbCaption}>

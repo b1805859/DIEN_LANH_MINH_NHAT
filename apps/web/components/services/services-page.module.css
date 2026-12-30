@@ -388,7 +388,7 @@
     padding: 0 0 24px;
     background: var(--mn-palette-canvas);
     color: #16357A;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
   }
 
   .pageRoot > :global(.mn-container) {
@@ -423,7 +423,7 @@
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.9);
     color: var(--mn-palette-link);
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 10.5px;
     line-height: 1.25;
     font-weight: 600;
@@ -434,11 +434,11 @@
   .pageRoot .heroSection .heroHeader .heroTitle {
     margin: 0;
     color: #16357A;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: clamp(19px, 5vw, 22px);
     line-height: 1.26;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.005em;
   }
 
   :global(.mn-site[data-inner-page]) .pageRoot .heroSection .heroHeader .heroTitle .mobileHighlight,
@@ -451,7 +451,7 @@
     display: block;
     margin: 6px 0 0;
     color: #475569;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 13px;
     line-height: 1.5;
   }
@@ -473,7 +473,7 @@
     min-height: 44px;
     padding: 7px 14px;
     border-radius: 999px;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 12.5px;
     font-weight: 600;
     line-height: 1.2;
@@ -535,7 +535,7 @@
     background: #ffffff;
     color: #16357A;
     box-shadow: 0 2px 6px rgb(22 53 122 / 0.04);
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 12px;
     line-height: 1.2;
     font-weight: 500;
@@ -656,7 +656,7 @@
     margin: 0;
     padding: 0;
     color: #16357A;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 13px;
     line-height: 1.38;
     font-weight: 600;
@@ -729,7 +729,7 @@
     display: block;
     margin: 0 0 10px;
     color: #16357A;
-    font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+    font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
     font-size: 14px;
     line-height: 1.35;
     font-weight: 700;
@@ -789,14 +789,16 @@
   .heroHeader { position: relative; z-index: 2; padding: 18px 0 24px clamp(28px, 4.7cqw, 60px); }
   .badgePill { border-color: #DCE8F8; background: rgb(255 255 255 / 65%); font-size: 12px; }
   .badgeIcon { color: #0084FF; }
-  .heroSection .heroTitle { margin-top: 14px; font-size: clamp(24px, 2.7cqw, 36px); font-weight: 700; line-height: 1.26; letter-spacing: -.025em; }
+  .heroSection .heroTitle { margin-top: 14px; font-size: clamp(24px, 2.7cqw, 36px); font-weight: 700; line-height: 1.26; letter-spacing: -0.01em; }
   .heroSection .heroTitle .cyanHighlight { color: #0084FF; }
   .heroSection .heroTitle .cyanHighlight :global(span) { color: inherit; }
   .heroSection .heroDescription { display: block; max-width: 520px; margin: 10px 0 0; color: #475569; font-size: clamp(13.5px, 1.02cqw, 14.5px); line-height: 1.55; }
-  .heroActions { display: flex; align-items: center; gap: 24px; margin-top: 12px; }
-  .heroCall { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 9px 25px; border: 0; border-radius: 999px; background: var(--mn-action-navy-gradient); color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: var(--mn-shadow-navy); transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease; }
-  .heroCall:hover { background: var(--mn-action-navy-gradient-hover); box-shadow: var(--mn-shadow-navy-hover); transform: translateY(-1px); }
+  .heroActions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+  .heroCall { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; padding: 5px 18px 5px 6px; border: 1.5px solid var(--mn-call-soft-border, #0058d6); border-radius: 999px; background: var(--mn-call-soft-bg, #ffffff); color: var(--mn-call-soft-text, #0b245b); font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif); font-size: 15.5px; font-weight: 800; line-height: 1; letter-spacing: 0.03em; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; box-shadow: var(--mn-call-soft-shadow, 0 4px 12px -4px rgb(0 82 204 / 18%)); transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+  .heroCall:hover, .heroCall:focus-visible { background: var(--mn-call-soft-bg-hover, #eff6ff); border-color: var(--mn-call-soft-border-hover, #0a3d91); box-shadow: var(--mn-call-soft-shadow-hover, 0 8px 18px -6px rgb(0 82 204 / 30%)); transform: translateY(-1px); }
   .heroCall:focus-visible { outline: 3px solid #0084FF; outline-offset: 3px; }
+  .heroCallIcon { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 999px; background: var(--mn-call-brand-gradient, linear-gradient(135deg, #0052cc 0%, #0a3d91 100%)); color: #ffffff; box-shadow: 0 3px 8px -2px rgb(10 61 145 / 42%); transition: background 180ms ease; }
+  .heroCall:is(:hover, :focus-visible) .heroCallIcon { background: var(--mn-call-brand-gradient-hover, linear-gradient(135deg, #0060e6 0%, #0b46a8 100%)); }
   .heroAssurances { display: flex; align-items: center; gap: 16px; margin: 16px -35px 0 0; padding: 0; list-style: none; }
   .heroAssurances li { display: flex; align-items: center; gap: 7px; color: #16357A; font-size: clamp(10.5px, .9cqw, 12px); font-weight: 500; white-space: nowrap; }
   .heroAssurances li + li { padding-left: 16px; border-left: 1px solid #DCE8F8; }
@@ -847,12 +849,17 @@
   .benefitItem { gap: 10px; }
   .benefitItem + .benefitItem { border-color: var(--mn-palette-border); }
 }
+@media (min-width: 1024px) {
+  /* Reserve the 18px border and keep the 1200px photo within its 2x width. */
+  .heroArt { width: min(calc(100% - 1px), 618px); justify-self: center; }
+}
 @media (min-width: 681px) and (max-width: 1023px) {
   .heroHeader { padding-left: 28px; }
   .heroDescriptionBreak { display: none; }
   .heroSection { grid-template-columns: 58% 42%; }
   .heroActions { flex-wrap: wrap; gap: 8px; }
-  .heroCta, .heroCall { padding-inline: 16px; font-size: 13px; min-height: 44px; }
+  .heroCta { padding-inline: 16px; font-size: 13px; min-height: 44px; }
+  .heroCall { padding: 5px 15px 5px 6px; font-size: 14.5px; min-height: 44px; }
   .heroAssurances { flex-wrap: wrap; gap: 8px; margin-right: 0; }
   .heroAssurances li + li { padding-left: 0; border: 0; }
   .heroArt { margin-right: 16px; margin-left: 0; }

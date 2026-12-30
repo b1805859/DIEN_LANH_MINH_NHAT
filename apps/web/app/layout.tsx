@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Metadata, Viewport } from 'next';
 import { getWebsiteContent } from '@/lib/content/website-content';
 import { Inter } from 'next/font/google';
@@ -80,16 +81,22 @@ export default async function RootLayout({
 }>) {
   const { services } = await getWebsiteContent();
   return (
-    <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html
+      lang="vi"
+      className={inter.variable}
+      style={{ '--font-inter': inter.style.fontFamily } as CSSProperties}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "document.documentElement.classList.add('js');try{var t=localStorage.getItem('mn-theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.dataset.theme='dark';}else{document.documentElement.dataset.theme='light';}}catch(e){}",
+              "document.documentElement.classList.add('js');(function(){var t=null;try{t=localStorage.getItem('mn-theme');}catch(e){}var d=t==='dark'||(t!=='light'&&!!window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);document.documentElement.dataset.theme=d?'dark':'light';})();",
           }}
         />
       </head>
-      <body className={`${inter.variable} flex min-h-dvh flex-col`}>
+      <body className={`${inter.className} ${inter.variable} flex min-h-dvh flex-col`}>
         <RevealRoot />
         <MotionProvider>
           <ToastProvider>

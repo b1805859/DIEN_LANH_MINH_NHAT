@@ -676,8 +676,8 @@ function booleanColumn(
       <span
         className={
           record[key]
-            ? 'inline-flex rounded bg-emerald-50 px-2 py-1 text-xs font-black uppercase text-emerald-700'
-            : 'inline-flex rounded bg-[#F2F7FF] px-2 py-1 text-xs font-black uppercase text-[#475569]'
+            ? 'inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+            : 'inline-flex rounded-full bg-[#F2F7FF] px-2.5 py-1 text-xs font-semibold text-[#475569] dark:bg-[#252e40] dark:text-slate-300'
         }
       >
         {record[key] ? trueLabel : falseLabel}
@@ -697,9 +697,11 @@ function textCell(
         ? value
         : 'Chưa có';
   const classes = [
-    options.primary ? 'font-black text-[#16357A]' : 'font-semibold text-[#334155]',
+    options.primary
+      ? 'font-semibold text-[#16357A] dark:text-slate-50'
+      : 'font-normal text-[#334155] dark:text-slate-300',
     options.truncate ? 'max-w-[320px] truncate' : 'max-w-[260px] break-words',
-    options.monospace ? 'font-mono text-xs' : '',
+    options.monospace ? 'font-mono text-xs text-[#475569] dark:text-slate-400' : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -711,15 +713,15 @@ function StatusBadge({ value }: { value: string }) {
   const label = badgeLabels[value] ?? (value || 'Chưa có');
   const tone =
     value === 'PUBLISHED' || value === 'COMPLETED' || value === 'PUBLIC'
-      ? 'bg-emerald-50 text-emerald-700'
+      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
       : value === 'CANCELLED' || value === 'ARCHIVED'
-        ? 'bg-rose-50 text-rose-700'
+        ? 'bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300'
         : value === 'IN_PROGRESS' || value === 'CONFIRMED'
-          ? 'bg-[#F2F7FF] text-[#0084FF]'
-          : 'bg-[#F2F7FF] text-[#334155]';
+          ? 'bg-[#E0F4FF] text-[#005CB8] dark:bg-sky-500/15 dark:text-sky-300'
+          : 'bg-[#F2F7FF] text-[#334155] dark:bg-[#252e40] dark:text-slate-300';
 
   return (
-    <span className={`inline-flex rounded px-2 py-1 text-xs font-black uppercase ${tone}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${tone}`}>
       {label}
     </span>
   );
@@ -741,24 +743,24 @@ function RecordThumbnail({
 
   if (!imageUrl) {
     return (
-      <span className="mn-admin-record-thumbnail flex h-12 w-16 items-center justify-center rounded-md border border-dashed bg-[#F2F7FF] text-[10px] font-black uppercase text-[#475569]">
+      <span className="mn-admin-record-thumbnail flex h-12 w-16 items-center justify-center rounded-lg border border-dashed border-[#DCE8F8] bg-[#F2F7FF] text-[10px] font-semibold text-[#475569] dark:border-white/15 dark:bg-[#252e40] dark:text-slate-400">
         Không ảnh
       </span>
     );
   }
 
   return (
-    <span className="mn-admin-record-thumbnail relative block h-12 w-16 overflow-hidden rounded-md bg-[#F2F7FF]">
+    <span className="mn-admin-record-thumbnail relative block h-12 w-16 overflow-hidden rounded-lg bg-[#F2F7FF] dark:bg-[#252e40]">
       <LoadingImage
         src={imageUrl}
         alt={record.featuredImage?.altText || textValue(record.altText) || label}
         fill
         className="object-cover"
-        sizes={large ? '(min-width: 1600px) 300px, (min-width: 1280px) 25vw, 33vw' : '64px'}
+        sizes={large ? '(min-width: 1280px) 29vw, 38vw' : '80px'}
         unoptimized={imageUrl.startsWith('data:')}
       />
       {imageUrls.length > 1 ? (
-        <span className="absolute bottom-1 right-1 rounded bg-[#16357A]/80 px-1.5 py-0.5 text-[10px] font-black leading-none text-white">
+        <span className="absolute bottom-1 right-1 rounded bg-[#16357A]/80 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white dark:bg-[#141923]/85">
           {imageUrls.length} ảnh
         </span>
       ) : null}
@@ -1021,15 +1023,17 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
     >
       <div className="mn-admin-resource-heading flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-black uppercase tracking-wide text-primary">
+          <p className="text-xs font-semibold tracking-wide text-[#005CB8] dark:text-sky-300">
             Quản trị dữ liệu
           </p>
-          <h1 className="mt-1 text-2xl font-black tracking-tight text-[#16357A]">{title}</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-[-0.01em] text-[#16357A] dark:text-slate-50">
+            {title}
+          </h1>
         </div>
         {screenMode === 'list' && canCreate ? (
           <Button
             type="button"
-            className="h-11 font-black"
+            className="h-11 font-semibold"
             onClick={handleCreateRecord}
             disabled={!token}
           >
@@ -1041,16 +1045,16 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
         {screenMode === 'create' || screenMode === 'edit' ? (
           <form
             noValidate
-            className="max-w-3xl rounded-md border border-[#DCE8F8] bg-white p-4 shadow-sm sm:p-5"
+            className="max-w-3xl rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-sm dark:border-white/[0.12] dark:bg-[#1d2432] sm:p-6"
             onSubmit={handleSubmit}
           >
             <div className="flex items-center justify-between gap-3">
-              <h2 className="font-semibold">
+              <h2 className="text-lg font-bold tracking-[-0.005em] text-[#16357A] dark:text-slate-50">
                 {editingRecord ? 'Chỉnh sửa dữ liệu' : 'Tạo dữ liệu'}
               </h2>
               <button
                 type="button"
-                className="text-sm font-semibold text-[#475569]"
+                className="text-sm font-semibold text-[#475569] transition hover:text-[#005CB8] dark:text-slate-300 dark:hover:text-sky-300"
                 onClick={resetForm}
               >
                 Quay lại danh sách
@@ -1061,10 +1065,15 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
 
             <div className="mt-4 grid gap-4">
               {(editingRecord ? updateFields : config.fields).map((field) => (
-                <label key={field.name} className="grid gap-2 text-sm font-semibold text-[#334155]">
+                <label
+                  key={field.name}
+                  className="grid gap-2 text-sm font-semibold text-[#334155] dark:text-slate-200"
+                >
                   <span>
                     {field.label}
-                    {field.required ? <span className="text-red-600"> *</span> : null}
+                    {field.required ? (
+                      <span className="text-rose-600 dark:text-rose-400"> *</span>
+                    ) : null}
                   </span>
                   <FormField
                     field={field}
@@ -1074,7 +1083,7 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
                     onImageChange={(event) => handleImageChange(event, field)}
                   />
                   {fieldErrors[field.name] ? (
-                    <span className="text-xs font-semibold text-red-600">
+                    <span className="text-xs font-medium text-rose-600 dark:text-rose-400">
                       {fieldErrors[field.name]}
                     </span>
                   ) : null}
@@ -1094,11 +1103,13 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
         ) : null}
 
         {screenMode === 'view' && selectedRecord ? (
-          <div className="rounded-md border bg-white p-4">
+          <div className="rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-sm dark:border-white/[0.12] dark:bg-[#1d2432] sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-sm font-semibold uppercase text-[#475569]">Chi tiết</p>
-                <h2 className="text-xl font-black">{config.primaryLabel(selectedRecord, 0)}</h2>
+                <p className="text-xs font-semibold text-[#005CB8] dark:text-sky-300">Chi tiết</p>
+                <h2 className="mt-0.5 text-xl font-bold tracking-[-0.005em] text-[#16357A] dark:text-slate-50">
+                  {config.primaryLabel(selectedRecord, 0)}
+                </h2>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="button" variant="outline" onClick={resetForm}>
@@ -1116,9 +1127,14 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
 
             <dl className="mt-5 grid gap-3 md:grid-cols-2">
               {config.fields.map((field) => (
-                <div key={field.name} className="rounded-md border bg-[#F2F7FF] p-3">
-                  <dt className="text-xs font-black uppercase text-[#475569]">{field.label}</dt>
-                  <dd className="mt-1 break-words text-sm font-semibold text-[#16357A]">
+                <div
+                  key={field.name}
+                  className="rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] p-3.5 dark:border-white/10 dark:bg-[#252e40]"
+                >
+                  <dt className="text-xs font-semibold text-[#475569] dark:text-slate-400">
+                    {field.label}
+                  </dt>
+                  <dd className="mt-1 break-words text-sm font-medium text-[#16357A] dark:text-slate-100">
                     {field.name === 'featuredImageUrl'
                       ? getRecordImageUrl(selectedRecord, resource) || 'Chưa có'
                       : field.name === 'featuredImageAlt'
@@ -1136,7 +1152,7 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
         <div
           className={
             screenMode === 'list'
-              ? 'flex flex-1 flex-col overflow-hidden rounded-md border border-[#DCE8F8] bg-white shadow-sm'
+              ? 'flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#DCE8F8] bg-white shadow-sm dark:border-white/[0.12] dark:bg-[#1d2432]'
               : 'hidden'
           }
         >
@@ -1148,25 +1164,25 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
           ) : null}
 
           {token ? (
-            <div className="mn-admin-resource-toolbar border-b border-[#DCE8F8] bg-white px-4 py-4">
+            <div className="mn-admin-resource-toolbar border-b border-[#DCE8F8] bg-white px-4 py-4 dark:border-white/[0.12] dark:bg-[#1d2432]">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
-                  <p className="text-sm font-black text-[#16357A]">
+                  <p className="text-sm font-semibold text-[#16357A] dark:text-slate-100">
                     {hasSearch
                       ? `${filteredRecords.length} kết quả phù hợp`
                       : `Tổng số: ${data?.total ?? 0}`}
                   </p>
                   {config.readOnlyMessage ? (
-                    <p className="mt-1 text-sm font-semibold text-[#475569]">
+                    <p className="mt-1 text-sm font-normal text-[#475569] dark:text-slate-400">
                       {config.readOnlyMessage}
                     </p>
                   ) : null}
                 </div>
                 <div className="mn-admin-resource-tools flex flex-col gap-2 sm:flex-row sm:items-center">
                   <label className="relative block min-w-0 sm:w-80">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-slate-400" />
                     <input
-                      className="h-11 w-full rounded-md border border-[#DCE8F8] bg-[#F2F7FF] pl-9 pr-3 text-sm font-semibold text-[#16357A] outline-none transition placeholder:text-[#475569] focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/10"
+                      className="h-11 w-full rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] pl-9 pr-3 text-sm font-normal text-[#16357A] outline-none transition placeholder:text-[#475569] focus:border-[#0084FF] focus:bg-white focus:ring-4 focus:ring-[#0084FF]/10 dark:border-white/[0.12] dark:bg-[#252e40] dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:bg-[#2a3449] dark:focus:ring-sky-400/20"
                       value={searchTerm}
                       aria-label="Tìm dữ liệu quản trị"
                       placeholder={
@@ -1180,7 +1196,7 @@ function AdminResourcePageContent({ title, resource }: { title: string; resource
                   <Button
                     type="button"
                     variant="outline"
-                    className="mn-admin-reload h-11 gap-2 font-black"
+                    className="mn-admin-reload h-11 gap-2 font-semibold"
                     aria-label="Tải lại dữ liệu"
                     disabled={isFetching}
                     onClick={() => refetch()}
@@ -1434,7 +1450,7 @@ function AdminRecordsTable({
       )}
       <div className="mn-admin-records-table overflow-x-auto">
         <table className="w-full min-w-[980px] border-collapse text-left text-sm">
-          <thead className="bg-[#F2F7FF] text-xs font-black uppercase text-[#475569]">
+          <thead className="bg-[#F2F7FF] text-xs font-semibold text-[#475569] dark:bg-[#252e40] dark:text-slate-300">
             <tr>
               {config.listColumns.map((column) => (
                 <th key={column.key} className={`px-4 py-3 ${column.className ?? ''}`}>
@@ -1444,11 +1460,11 @@ function AdminRecordsTable({
               <th className="px-4 py-3 text-right">Hành động</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-[#DCE8F8] dark:divide-white/10">
             {records.map((record, index) => (
               <tr
                 key={record.id ?? `${resource}-${index}`}
-                className="align-middle transition hover:bg-[#F2F7FF]"
+                className="align-middle transition hover:bg-[#F2F7FF] dark:hover:bg-[#252e40]/70"
               >
                 {config.listColumns.map((column) => (
                   <td key={column.key} className="px-4 py-3">
@@ -1483,7 +1499,7 @@ function AdminRecordsTable({
                       ) : null}
                     </div>
                   ) : (
-                    <span className="block text-right text-sm font-semibold text-[#475569]">
+                    <span className="block text-right text-sm font-medium text-[#475569] dark:text-slate-400">
                       Không có
                     </span>
                   )}
@@ -1501,7 +1517,10 @@ function LoadingRows() {
   return (
     <div className="grid gap-3 p-4">
       {Array.from({ length: 6 }).map((_, index) => (
-        <div key={index} className="h-14 animate-pulse rounded-md bg-[#F2F7FF]" />
+        <div
+          key={index}
+          className="h-14 animate-pulse rounded-xl bg-[#F2F7FF] dark:bg-[#252e40]"
+        />
       ))}
     </div>
   );
@@ -1518,11 +1537,13 @@ function EmptyState({
 }) {
   return (
     <div className="flex min-h-56 flex-col items-center justify-center px-4 py-10 text-center">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-md bg-[#F2F7FF] text-[#475569]">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#F2F7FF] text-[#475569] dark:bg-[#252e40] dark:text-slate-300">
         <Search className="h-5 w-5" />
       </div>
-      <h2 className="mt-4 text-base font-black text-[#16357A]">{title}</h2>
-      <p className="mt-2 max-w-md text-sm font-medium leading-6 text-[#475569]">{description}</p>
+      <h2 className="mt-4 text-base font-bold text-[#16357A] dark:text-slate-100">{title}</h2>
+      <p className="mt-2 max-w-md text-sm font-normal leading-6 text-[#475569] dark:text-slate-400">
+        {description}
+      </p>
       {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
@@ -1545,7 +1566,7 @@ function PaginationBar({
   const end = Math.min(currentPage * pageSize, totalItems);
 
   return (
-    <div className="flex flex-col gap-3 border-t border-[#DCE8F8] px-4 py-3 text-sm font-semibold text-[#475569] sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 border-t border-[#DCE8F8] px-4 py-3 text-sm font-medium text-[#475569] dark:border-white/[0.12] dark:text-slate-300 sm:flex-row sm:items-center sm:justify-between">
       <p>
         Hiển thị {start}-{end} trong {totalItems} mục
       </p>
@@ -1560,7 +1581,7 @@ function PaginationBar({
           <ChevronLeft className="h-4 w-4" />
           Trước
         </Button>
-        <span className="min-w-20 text-center text-xs font-black uppercase text-[#475569]">
+        <span className="min-w-20 text-center text-xs font-semibold text-[#475569] dark:text-slate-300">
           {currentPage}/{pageCount}
         </span>
         <Button
@@ -1582,30 +1603,34 @@ function CurrentImagePreviewSection({ previews }: { previews: CurrentImagePrevie
   if (!previews.length) return null;
 
   return (
-    <div className="mt-4 rounded-md border border-[#DCE8F8] bg-[#F2F7FF] p-3">
-      <p className="text-sm font-black uppercase text-[#475569]">Hình ảnh hiện tại</p>
+    <div className="mt-4 rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] p-3.5 dark:border-white/[0.12] dark:bg-[#252e40]">
+      <p className="text-xs font-semibold text-[#475569] dark:text-slate-300">Hình ảnh hiện tại</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {previews.map((preview) => (
           <div key={preview.key} className="grid gap-2">
-            <span className="text-sm font-semibold text-[#334155]">{preview.label}</span>
+            <span className="text-sm font-semibold text-[#334155] dark:text-slate-200">
+              {preview.label}
+            </span>
             {preview.url ? (
-              <span className="relative block aspect-[16/9] overflow-hidden rounded-md border bg-white">
+              <span className="relative block aspect-[16/9] overflow-hidden rounded-lg border border-[#DCE8F8] bg-white dark:border-white/[0.12] dark:bg-[#1d2432]">
                 <LoadingImage
                   src={preview.url}
                   alt={preview.alt}
                   fill
                   className="object-cover"
-                  sizes="360px"
+                  sizes="(max-width: 639px) 100vw, (min-width: 1280px) 256px, 360px"
                   unoptimized={preview.url.startsWith('data:')}
                 />
               </span>
             ) : (
-              <span className="flex aspect-[16/9] items-center justify-center rounded-md border border-dashed bg-white text-sm font-semibold text-[#475569]">
+              <span className="flex aspect-[16/9] items-center justify-center rounded-lg border border-dashed border-[#DCE8F8] bg-white text-sm font-medium text-[#475569] dark:border-white/15 dark:bg-[#1d2432] dark:text-slate-400">
                 Chưa có ảnh
               </span>
             )}
             {preview.note ? (
-              <span className="break-words text-xs font-medium text-[#475569]">{preview.note}</span>
+              <span className="break-words text-xs font-normal text-[#475569] dark:text-slate-400">
+                {preview.note}
+              </span>
             ) : null}
           </div>
         ))}
@@ -1628,9 +1653,9 @@ function FormField({
   onImageChange: (event: ChangeEvent<HTMLInputElement>) => void;
 }) {
   const inputClass =
-    'min-h-11 rounded-md border px-3 py-2 text-sm font-medium text-[#16357A] outline-none focus:border-primary focus:ring-2 focus:ring-primary/10';
+    'min-h-11 rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] px-3 py-2 text-sm font-normal text-[#16357A] outline-none transition placeholder:text-[#64748B] focus:border-[#0084FF] focus:bg-white focus:ring-2 focus:ring-[#0084FF]/15 dark:border-white/[0.12] dark:bg-[#252e40] dark:text-slate-50 dark:placeholder:text-slate-400 dark:focus:border-sky-400 dark:focus:bg-[#2a3449] dark:focus:ring-sky-400/20';
   const invalidClass = error
-    ? 'border-red-300 bg-red-50/40 focus:border-red-500 focus:ring-red-100'
+    ? 'border-rose-300 bg-rose-50/40 focus:border-rose-500 focus:ring-rose-100 dark:border-rose-400/50 dark:bg-rose-950/30 dark:focus:border-rose-400 dark:focus:ring-rose-400/20'
     : '';
 
   if (field.type === 'textarea') {
@@ -1648,11 +1673,11 @@ function FormField({
 
   if (field.type === 'checkbox') {
     return (
-      <span className="flex items-center gap-2 text-sm font-medium text-[#334155]">
+      <span className="flex items-center gap-2 text-sm font-medium text-[#334155] dark:text-slate-200">
         <input
           type="checkbox"
           checked={Boolean(value)}
-          className="h-4 w-4 rounded border-[#DCE8F8]"
+          className="h-4 w-4 rounded border-[#DCE8F8] accent-[#005CB8] dark:border-white/20 dark:accent-sky-400"
           onChange={(event) => onChange(event.target.checked)}
         />
         Có
@@ -1683,13 +1708,13 @@ function FormField({
     return (
       <span className="grid gap-3">
         {imageUrl ? (
-          <span className="relative block aspect-[16/9] overflow-hidden rounded-md border bg-[#F2F7FF]">
+          <span className="relative block aspect-[16/9] overflow-hidden rounded-xl border border-[#DCE8F8] bg-[#F2F7FF] dark:border-white/[0.12] dark:bg-[#252e40]">
             <LoadingImage
               src={imageUrl}
               alt=""
               fill
               className="object-cover"
-              sizes="420px"
+              sizes="min(100vw, 768px)"
               unoptimized={imageUrl.startsWith('data:')}
             />
           </span>
@@ -1705,7 +1730,7 @@ function FormField({
         <input
           type="file"
           accept="image/*"
-          className="text-sm font-medium"
+          className="text-sm font-medium text-[#334155] file:mr-3 file:rounded-lg file:border-0 file:bg-[#E0F4FF] file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#005CB8] hover:file:bg-[#C8DCF4] dark:text-slate-300 dark:file:bg-sky-500/15 dark:file:text-sky-300 dark:hover:file:bg-sky-500/25"
           onChange={onImageChange}
         />
       </span>

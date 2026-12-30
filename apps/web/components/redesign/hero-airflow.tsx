@@ -60,7 +60,7 @@ function finderLowerEdge(x: number) {
   );
 }
 
-// Home mockup louver fan coordinates (`hero-mockup-v4.jpg` 1620x540):
+// Home mockup louver fan coordinates (1620x540):
 // Indoor AC louver sits at top-right (x: 0.742..0.922, bottom-up y: 0.692..0.755).
 function mockupUpperEdge(x: number) {
   const distance = Math.max(0, 0.745 - x);

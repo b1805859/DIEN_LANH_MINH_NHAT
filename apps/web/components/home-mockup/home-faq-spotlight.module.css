@@ -15,7 +15,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(350px, 412px);
   gap: 20px;
   align-items: stretch;
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif;
 }
 
 /* Left Card: Editorial White FAQ */
@@ -78,7 +78,7 @@
   font-size: clamp(21px, 2vw, 26px);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 .accentBar {

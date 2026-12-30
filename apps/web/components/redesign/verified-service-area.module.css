@@ -29,7 +29,7 @@
   color: #16357A;
   box-shadow: 0 20px 52px -26px rgb(22 53 122 / 0.14);
   overflow: hidden;
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif;
 }
 
 /* Top Header Row */
@@ -62,7 +62,7 @@
   font-size: clamp(22px, 2.2vw, 28px);
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 .accentBar {

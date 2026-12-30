@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -162,18 +161,6 @@ export function HomeThreeScene({
       data-scene-resettable="false"
     >
       <div className="heroCanvasSlot">
-        {state !== 'ready' && (
-          <Image
-            quality={92}
-            src="/images/home-mockup/hero-mockup-v4.jpg"
-            alt="Kỹ thuật viên Minh Nhật bảo dưỡng máy lạnh"
-            fill
-            priority
-            sizes="(max-width: 1023px) 100vw, 860px"
-            className="heroFallbackImg"
-            style={{ objectFit: 'cover', objectPosition: 'center' }}
-          />
-        )}
         <div id="hero-canvas-wrap" className="heroCanvasWrap" />
         <button
           type="button"

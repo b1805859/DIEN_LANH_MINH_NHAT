@@ -128,16 +128,13 @@ export const processSteps = [
 ];
 
 export const blogPostCovers: Record<string, string> = {
-  'bao-lau-nen-ve-sinh-may-lanh-mot-lan': '/images/diverse/blog-ac-pressure-wash-bag.webp',
+  'bao-lau-nen-ve-sinh-may-lanh-mot-lan': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
   'dau-hieu-may-lanh-can-nap-gas': '/images/diverse/ac-gas-manifold-macro.webp',
-  'may-lanh-khong-lanh-nguyen-nhan-do-dau': '/images/redesign/chay-thu-may-lanh-uniform-v1.webp',
-  'may-lanh-chay-nuoc-phai-lam-sao': '/images/diverse/ac-drain-pan-macro.webp',
-  'cac-loi-thuong-gap-o-tu-lanh': '/images/diverse/blog-fridge-freezer-frost.webp',
-  'khi-nao-can-ve-sinh-may-giat': '/images/diverse/blog-washer-detergent-tray.webp',
-  'meo-tiet-kiem-dien-khi-su-dung-may-lanh': '/images/diverse/blog-ac-energy-curtain.webp',
-  'cach-nhan-biet-ro-ri-ong-nuoc-am-tuong': '/images/service-cards/sua-dien-nuoc-v11.webp',
-  'nhay-cb-aptomat-lien-tuc-nguyen-nhan-va-cach-kiem-tra': '/images/diverse/undersink-plumbing-macro.webp',
-  'bao-duong-thiet-bi-dien-nuoc-gia-dinh-dinh-ky': '/images/diverse/bath-heater-plumbing-macro.webp',
+  'may-lanh-khong-lanh-nguyen-nhan-do-dau': '/images/redesign/home-carousel/support-condenser-uniform-v1.webp',
+  'may-lanh-chay-nuoc-phai-lam-sao': '/images/service-cards/ve-sinh-may-lanh-v11.webp',
+  'cac-loi-thuong-gap-o-tu-lanh': '/images/service-cards/sua-tu-lanh-v11.webp',
+  'khi-nao-can-ve-sinh-may-giat': '/images/service-cards/ve-sinh-may-giat-v11.webp',
+  'meo-tiet-kiem-dien-khi-su-dung-may-lanh': '/images/redesign/sua-may-lanh-realism-v2-uniform-v1.webp',
 };
 
 export function getBlogPostImage(slug: string, fallback: string) {

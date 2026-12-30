@@ -1,8 +1,8 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Eye, Headset, RefreshCw, TrendingUp } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Table2 } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { apiClient } from '@/lib/api/client';
 import styles from './dashboard-trends.module.css';
 
@@ -18,94 +18,90 @@ export type TrendData = {
 const number = new Intl.NumberFormat('vi-VN');
 const dateLabel = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 
-export function DashboardTrends({ token }: { token: string }) {
+const metrics = [
+  { key: 'bookings', label: 'Yêu cầu tư vấn' },
+  { key: 'pageViews', label: 'Lượt xem website' },
+] as const;
+
+export function DashboardTrends() {
   const [days, setDays] = useState(30);
-  const { data, isPending, isError, isFetching, refetch } = useQuery({
+  const [metric, setMetric] = useState<'bookings' | 'pageViews'>('bookings');
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['admin-trends', days],
-    queryFn: async () =>
-      (
-        await apiClient.get<TrendData>(`/admin/analytics/trends?days=${days}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-      ).data,
+    queryFn: async ({ signal }) =>
+      (await apiClient.get<TrendData>('/admin/analytics/trends', { params: { days }, signal }))
+        .data,
     staleTime: 60_000,
+    retry: 1,
   });
   return (
-    <section
-      className={`${styles.section} mn-admin-glass-panel`}
-      aria-labelledby="admin-trends-title"
-    >
+    <section className={styles.section} aria-labelledby="admin-trends-title">
       <div className={styles.heading}>
-        <div>
-          <h2 id="admin-trends-title">
-            <TrendingUp size={22} aria-hidden="true" /> Xu hướng hoạt động
-          </h2>
-          <p>Yêu cầu tư vấn mới và lượt xem website theo ngày · giờ Việt Nam</p>
-        </div>
-        <div className={styles.controls}>
-          <div className={styles.periods} role="group" aria-label="Khoảng thời gian thống kê">
-            {[7, 30, 90].map((period) => (
-              <button
-                type="button"
-                key={period}
-                aria-pressed={days === period}
-                onClick={() => setDays(period)}
-              >
-                {period} ngày
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            className={styles.refresh}
-            aria-label="Làm mới biểu đồ"
-            disabled={isFetching}
-            onClick={() => refetch()}
-          >
-            <RefreshCw size={18} aria-hidden="true" />
-          </button>
+        <h2 id="admin-trends-title">Xu hướng hoạt động</h2>
+        <div className={styles.periods} role="group" aria-label="Khoảng thời gian thống kê">
+          {[7, 30, 90].map((period) => (
+            <button
+              type="button"
+              key={period}
+              aria-pressed={days === period}
+              onClick={() => setDays(period)}
+            >
+              {period} ngày
+            </button>
+          ))}
         </div>
       </div>
       {isPending ? (
         <p className={styles.message} role="status">
-          Đang tải số liệu xu hướng…
+          Đang tải biểu đồ…
         </p>
       ) : isError || !data ? (
-        <div className={styles.error} role="alert">
-          Không tải được dữ liệu biểu đồ.{' '}
+        <div className={styles.message} role="alert">
+          Không tải được biểu đồ.{' '}
           <button type="button" onClick={() => refetch()}>
             Thử lại
           </button>
         </div>
+      ) : !data.points.length ? (
+        <p className={styles.message}>Chưa có dữ liệu trong giai đoạn này.</p>
       ) : (
         <>
-          <p className={styles.range}>
-            {dateLabel(data.from)}/{data.from.slice(0, 4)} – {dateLabel(data.to)}/
-            {data.to.slice(0, 4)}
-          </p>
-          <div className={styles.charts}>
-            <TrendLine
-              key={`consultations-${days}`}
-              title="Yêu cầu tư vấn"
-              metric="bookings"
-              points={data.points}
-            />
-            <TrendLine
-              key={`views-${days}`}
-              title="Lượt xem website"
-              metric="pageViews"
-              points={data.points}
-            />
+          <div className={styles.metrics} role="group" aria-label="Chỉ số trên biểu đồ">
+            {metrics.map(({ key, label }) => {
+              const values = data.points.map((p) => p[key]).filter((v): v is number => v !== null);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={metric === key}
+                  onClick={() => setMetric(key)}
+                >
+                  {label}
+                  <strong>
+                    {values.length ? number.format(values.reduce((sum, v) => sum + v, 0)) : '—'}
+                  </strong>
+                </button>
+              );
+            })}
           </div>
-          <p className={styles.note}>
-            Yêu cầu tư vấn tính theo ngày khách gửi biểu mẫu trên website hoặc trợ lý AI. Lượt xem tính mỗi lần mở trang
-            hoặc chuyển trang công khai, không gồm admin và môi trường phát triển.{' '}
-            {data.trackingStartedAt
-              ? `Dữ liệu lượt xem bắt đầu từ ${dateLabel(data.trackingStartedAt)}/${data.trackingStartedAt.slice(0, 4)}; các ngày trước đó chưa có dữ liệu.`
-              : 'Chưa ghi nhận lượt xem; số liệu sẽ bắt đầu khi website chính thức có truy cập.'}
-          </p>
+          <TrendLine
+            key={days}
+            title={metric === 'bookings' ? 'Yêu cầu tư vấn' : 'Lượt xem website'}
+            metric={metric}
+            points={data.points}
+          />
           <details className={styles.tableDetails}>
-            <summary>Xem bảng số liệu theo ngày</summary>
+            <summary>
+              <Table2 size={15} />
+              Bảng số liệu theo ngày
+            </summary>
+            <p className={styles.note}>
+              Yêu cầu tính theo ngày khách gửi biểu mẫu hoặc liên hệ qua trợ lý AI. Lượt xem chỉ
+              tính trên các trang công khai.{' '}
+              {data.trackingStartedAt
+                ? `Bắt đầu ghi nhận lượt xem từ ${dateLabel(data.trackingStartedAt)}/${data.trackingStartedAt.slice(0, 4)}.`
+                : 'Chưa ghi nhận lượt xem.'}
+            </p>
             <div className={styles.tableScroll}>
               <table>
                 <caption>Số liệu xu hướng {days} ngày (giờ Việt Nam)</caption>
@@ -149,6 +145,7 @@ function TrendLine({
   metric: 'bookings' | 'pageViews';
   points: Point[];
 }) {
+  const gradient = useId();
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(520);
   const [active, setActive] = useState(points.length - 1);
@@ -171,42 +168,34 @@ function TrendLine({
     [1, 2, 5, 10].find((factor) => factor * magnitude >= peak / 4)! * magnitude,
   );
   const max = Math.ceil(peak / step) * step;
-  const left = 38,
+  const left = Math.max(25, number.format(max).length * 7 + 10),
     right = width - 12,
     top = 14,
-    bottom = 184;
+    bottom = 172;
   const x = (index: number) => left + (index / Math.max(1, points.length - 1)) * (right - left);
   const y = (value: number) => bottom - (value / max) * (bottom - top);
-  const segments: string[][] = [];
+  const segments: { start: number; points: string[] }[] = [];
   values.forEach((value, index) => {
     if (value === null) return;
-    if (index === 0 || values[index - 1] === null) segments.push([]);
-    segments[segments.length - 1].push(`${x(index)},${y(value)}`);
+    if (index === 0 || values[index - 1] === null) segments.push({ start: index, points: [] });
+    segments[segments.length - 1].points.push(`${x(index)},${y(value)}`);
   });
   const selected = points[Math.max(0, Math.min(points.length - 1, active))];
   const tickCount = Math.min(5, max / step + 1);
   const ticks = Array.from({ length: tickCount }, (_, index) =>
     Math.round((index * max) / Math.max(1, tickCount - 1)),
   );
-  const labelIndices = [...new Set([0, Math.round((points.length - 1) / 2), points.length - 1])];
-  const Icon = metric === 'bookings' ? Headset : Eye;
+  const labelCount = Math.min(points.length, Math.max(3, Math.min(7, Math.floor(width / 70))));
+  const labelIndices = Array.from({ length: labelCount }, (_, i) =>
+    Math.round((i * (points.length - 1)) / Math.max(labelCount - 1, 1)),
+  );
+  function selectPoint(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const fraction = (((event.clientX - rect.left) * width) / rect.width - left) / (right - left);
+    setActive(Math.max(0, Math.min(points.length - 1, Math.round(fraction * (points.length - 1)))));
+  }
   return (
-    <article className={styles.card} data-metric={metric}>
-      <div className={styles.cardHeading}>
-        <h3>
-          <Icon size={18} aria-hidden="true" />
-          {title}
-        </h3>
-        <span>Tổng trong kỳ</span>
-      </div>
-      <p className={styles.total}>
-        {measured.length ? number.format(total) : '—'} <small>lượt</small>
-      </p>
-      <p className={styles.readout}>
-        {selected
-          ? `${dateLabel(selected.date)}: ${selected[metric] === null ? 'Chưa ghi nhận' : `${number.format(selected[metric]!)} lượt`}`
-          : 'Chưa có dữ liệu'}
-      </p>
+    <div>
       <div
         ref={container}
         className={styles.plot}
@@ -227,23 +216,16 @@ function TrendLine({
                   ),
           );
         }}
-        onPointerMove={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          setActive(
-            Math.max(
-              0,
-              Math.min(
-                points.length - 1,
-                Math.round(
-                  ((((event.clientX - rect.left) / rect.width) * width - left) / (right - left)) *
-                    (points.length - 1),
-                ),
-              ),
-            ),
-          );
-        }}
+        onPointerMove={selectPoint}
+        onPointerDown={selectPoint}
       >
-        <svg viewBox={`0 0 ${width} 216`} width="100%" height="216" aria-hidden="true">
+        <svg viewBox={`0 0 ${width} 204`} width="100%" height="204" aria-hidden="true">
+          <defs>
+            <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--line-color)" stopOpacity=".22" />
+              <stop offset="100%" stopColor="var(--line-color)" stopOpacity=".015" />
+            </linearGradient>
+          </defs>
           {ticks.map((tick) => (
             <g key={tick}>
               <line className={styles.gridLine} x1={left} x2={right} y1={y(tick)} y2={y(tick)} />
@@ -257,17 +239,23 @@ function TrendLine({
               key={index}
               className={styles.axisLabel}
               x={x(index)}
-              y="207"
+              y="197"
               textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'}
             >
               {dateLabel(points[index].date)}
             </text>
           ))}
-          {segments.map((segment, index) => (
-            <polyline key={index} className={styles.line} points={segment.join(' ')} />
+          {segments.map(({ start, points: segment }, index) => (
+            <g key={index}>
+              <polygon
+                fill={`url(#${gradient})`}
+                points={`${x(start)},${bottom} ${segment.join(' ')} ${x(start + segment.length - 1)},${bottom}`}
+              />
+              <polyline className={styles.line} points={segment.join(' ')} />
+            </g>
           ))}
           {values.map((value, index) =>
-            value !== null && (points.length <= 30 || index === active) ? (
+            value !== null && (points.length <= 7 || index === active || measured.length === 1) ? (
               <circle
                 key={index}
                 className={styles.point}
@@ -283,9 +271,12 @@ function TrendLine({
         </svg>
         {!measured.length && <span className={styles.noData}>Chưa ghi nhận lượt xem</span>}
       </div>
-      {measured.length > 0 && total === 0 && (
-        <p className={styles.empty}>Chưa có {title.toLowerCase()} trong giai đoạn này.</p>
-      )}
-    </article>
+      <p className={styles.readout} aria-live="polite">
+        {measured.length > 0 &&
+          (total === 0
+            ? 'Chưa có lượt nào trong kỳ'
+            : `${dateLabel(selected.date)} · ${selected[metric] === null ? 'Chưa ghi nhận' : number.format(selected[metric]) + ' lượt'}`)}
+      </p>
+    </div>
   );
 }

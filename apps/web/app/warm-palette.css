@@ -12,14 +12,26 @@ html .mn-site {
   --mn-palette-pink: #16357A;
   --mn-palette-orange: #EA580C;
   --mn-palette-gradient: #005CB8;
-  /* Shared interaction roles: Border-glow Orange CTA + Borderless Soft-Cyan Hotline. */
+  /* Shared interaction roles: Orange primary CTA + Option A Brand Blue call buttons. */
   --mn-action-primary: #EA580C;
   --mn-action-primary-hover: #C2410C;
   --mn-action-gradient: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
   --mn-action-gradient-hover: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
   --mn-action-glow-border: #fdba74;
-  --mn-action-navy-gradient: linear-gradient(135deg, #0b3a6e 0%, #075985 100%);
-  --mn-action-navy-gradient-hover: linear-gradient(135deg, #0d4685 0%, #0369a1 100%);
+  --mn-call-brand-gradient: linear-gradient(135deg, #0052cc 0%, #0a3d91 100%);
+  --mn-call-brand-gradient-hover: linear-gradient(135deg, #0060e6 0%, #0b46a8 100%);
+  --mn-call-brand-icon: #004ec2;
+  --mn-call-brand-shadow: 0 6px 18px -4px rgb(10 61 145 / 42%), 0 2px 6px -1px rgb(10 61 145 / 22%);
+  --mn-call-brand-shadow-hover: 0 10px 22px -4px rgb(10 61 145 / 50%), 0 3px 8px -1px rgb(10 61 145 / 28%);
+  --mn-call-soft-bg: #ffffff;
+  --mn-call-soft-bg-hover: #eff6ff;
+  --mn-call-soft-border: #0058d6;
+  --mn-call-soft-border-hover: #0a3d91;
+  --mn-call-soft-text: #0b245b;
+  --mn-call-soft-shadow: 0 4px 12px -4px rgb(0 82 204 / 18%);
+  --mn-call-soft-shadow-hover: 0 8px 18px -6px rgb(0 82 204 / 30%);
+  --mn-action-navy-gradient: var(--mn-call-brand-gradient);
+  --mn-action-navy-gradient-hover: var(--mn-call-brand-gradient-hover);
   --mn-action-on-primary: #ffffff;
   --mn-action-on-accent: #16357A;
   --mn-action-secondary: #ffffff;
@@ -29,8 +41,8 @@ html .mn-site {
   --mn-card-outline: #C8DCF4;
   --mn-shadow-action: 0 0 18px rgb(249 115 22 / 68%), 0 0 5px rgb(253 186 116 / 85%), inset 0 0 6px rgb(253 186 116 / 30%);
   --mn-shadow-action-hover: 0 0 22px rgb(249 115 22 / 80%), 0 0 7px rgb(253 186 116 / 92%), inset 0 0 8px rgb(253 186 116 / 40%);
-  --mn-shadow-navy: 0 0 18px 2px rgb(56 189 248 / 52%), 0 0 8px rgb(34 211 238 / 38%);
-  --mn-shadow-navy-hover: 0 0 22px 3px rgb(56 189 248 / 65%), 0 0 10px rgb(34 211 238 / 50%);
+  --mn-shadow-navy: var(--mn-call-brand-shadow);
+  --mn-shadow-navy-hover: var(--mn-call-brand-shadow-hover);
   --mn-shadow-clickable-card: 0 3px 12px rgb(22 53 122 / 8%);
   --mn-shadow-clickable-card-hover: 0 10px 24px rgb(22 53 122 / 14%);
   --mn-color-ice-50: var(--mn-palette-soft);

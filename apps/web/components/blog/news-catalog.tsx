@@ -9,7 +9,6 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Droplets,
   Flame,
   Grid2X2,
   Refrigerator,
@@ -30,7 +29,6 @@ const categoryIcons = {
   'may-lanh': Snowflake,
   'may-giat': WashingMachine,
   'tu-lanh': Refrigerator,
-  'dien-nuoc': Droplets,
   'tiet-kiem-dien': Settings,
 };
 const pageSize = 4;
@@ -99,7 +97,9 @@ export function NewsCatalog({
         quality={95}
         alt={post.imageAlt || post.title}
         fill
-        sizes={large ? '(max-width: 680px) calc(100vw - 52px), (max-width: 1000px) 60vw, (min-width: 1920px) 660px, (min-width: 1536px) 600px, 550px' : '140px'}
+        sizes={large
+          ? '(max-width: 680px) calc(100vw - 24px), (max-width: 1000px) 60vw, (min-width: 1920px) 660px, (min-width: 1536px) 600px, 550px'
+          : '(max-width: 680px) max(112px, 34vw), (max-width: 1000px) 16vw, 140px'}
       />
       {large && (
         <span className={styles.badge}>

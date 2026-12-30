@@ -19,7 +19,7 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', 'Arial', 'Helvetica', 'sans-serif'],
+        sans: ["var(--font-inter, 'Inter', 'Inter Fallback')", 'Arial', 'Helvetica', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',

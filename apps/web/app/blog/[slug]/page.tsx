@@ -10,6 +10,7 @@ import { PageHeroAtmosphere } from '@/components/redesign/page-hero-atmosphere';
 import { articleJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld';
 import { absoluteUrl, buildMetadata } from '@/lib/seo/metadata';
 import { blogContent } from '@/lib/content/blog-content';
+import { coverSize, getPublicImageDimensions } from '@/lib/image-sizes';
 
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,6 +34,14 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const post = posts.find((item) => item.slug === slug);
   if (!post) notFound();
   const postImage = post.image;
+
+  // The 16:11 crop must fit both source dimensions at 2x on tablets.
+  const source = getPublicImageDimensions(postImage);
+  const maxPhotoWidth = source && Math.floor(Math.min(source[0], source[1] * 16 / 11) / 2);
+  const photoSizes = [
+    `(min-width: 1024px) ${coverSize(postImage, '520px', '290px')}`,
+    coverSize(postImage, '100vw', 'max(210px, 68.75vw)'),
+  ].join(', ');
 
   const { services, categories } = await getWebsiteContent();
   const category = categories.find((item) => item.slug === post.category);
@@ -70,14 +79,20 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-7 text-[#334155]" data-u216="description">{post.excerpt}</p>
             </div>
-            <div className="relative aspect-[16/11] min-h-[210px] overflow-hidden rounded-md border border-[#DCE8F8] bg-[#F2F7FF] shadow-xl shadow-[#16357A]/10" data-u216="art">
+            <div
+              className="relative mx-auto aspect-[16/11] min-h-[210px] w-full overflow-hidden rounded-md border border-[#DCE8F8] bg-[#F2F7FF] shadow-xl shadow-[#16357A]/10"
+              style={{ maxWidth: maxPhotoWidth }}
+              data-u216="art"
+            >
               <LoadingImage loading="eager"
                 src={postImage}
                 alt={post.imageAlt}
                 fill
                 priority
+                reveal="none"
+                showLoader={false}
                 className="object-cover"
-                sizes="(min-width: 1024px) 520px, 100vw"
+                sizes={photoSizes}
               />
               <PageHeroAtmosphere mode="aurora-ribbons" />
             </div>
@@ -147,7 +162,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                     alt={item.title}
                     fill
                     className="object-cover transition duration-500 group-hover:scale-105"
-                    sizes="120px"
+                    sizes={coverSize(item.image, '86px', '84px')}
                   />
                 </span>
                 <span className="font-semibold leading-5 text-[#16357A] group-hover:text-primary">

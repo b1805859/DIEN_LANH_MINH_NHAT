@@ -467,12 +467,6 @@ html.dark .mn-site [class*="home-mockup_heroBand"] {
     color: #38bdf8 !important;
   }
 
-  html.dark .mn-site [class*="home-mockup_heroPhonePill"] {
-    background: rgba(30, 41, 59, 0.92) !important;
-    border-color: rgba(148, 163, 184, 0.28) !important;
-    color: var(--mn-dm-text) !important;
-  }
-
   html.dark .mn-site [class*="home-mockup_heroPromises"] li {
     background: rgba(30, 41, 59, 0.92) !important;
     border-color: rgba(148, 163, 184, 0.24) !important;
@@ -2042,11 +2036,53 @@ html.dark body .mn-site[data-inner-page='true'] main [class*="news-catalog_searc
   color: var(--mn-dm-text) !important;
 }
 
-html.dark .mn-site[data-inner-page='true'] main a[href^="tel:"]:not(.mn-button):not(.mn-hotline) {
+/* Option A Brand Blue call pills in Dark Mode (Hero, Pre-Footer, Services Hero) */
+html.dark .mn-site :is(
+  [class*="home-mockup_heroPhonePill"],
+  [class*="home-mockup_ctaPhonePreFooter"],
+  [class*="services-page_heroCall"]
+) {
+  background: rgba(12, 34, 72, 0.94) !important;
+  border-color: rgba(96, 165, 250, 0.56) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.45) !important;
+}
+
+html.dark .mn-site :is(
+  [class*="home-mockup_heroPhonePill"],
+  [class*="home-mockup_ctaPhonePreFooter"],
+  [class*="services-page_heroCall"]
+):is(:hover, :focus-visible) {
+  background: rgba(18, 48, 98, 0.98) !important;
+  border-color: rgba(147, 197, 253, 0.78) !important;
+  box-shadow: 0 10px 22px -6px rgba(0, 102, 230, 0.42) !important;
+}
+
+html.dark .mn-site :is(
+  [class*="home-mockup_heroPhonePill"],
+  [class*="home-mockup_ctaPhonePreFooter"],
+  [class*="services-page_heroCall"]
+) > span:last-child {
+  color: #ffffff !important;
+}
+
+html.dark .mn-site :is(
+  [class*="home-mockup_phoneIconBadge"],
+  [class*="services-page_heroCallIcon"]
+) {
+  background: var(--mn-call-brand-gradient) !important;
+  color: #ffffff !important;
+}
+
+html.dark .mn-site > header.mn-header .mn-header-actions .mn-hotline {
+  box-shadow: 0 8px 22px -4px rgba(0, 132, 255, 0.42) !important;
+}
+
+html.dark .mn-site[data-inner-page='true'] main a[href^="tel:"]:not(.mn-button):not(.mn-hotline):not([class*="heroCall"]):not([class*="ctaPhonePreFooter"]):not([class*="heroPhonePill"]) {
   color: #fb923c !important;
 }
 
-html.dark .mn-site[data-inner-page='true'] main a[href^="tel:"]:not(.mn-button):not(.mn-hotline) span {
+html.dark .mn-site[data-inner-page='true'] main a[href^="tel:"]:not(.mn-button):not(.mn-hotline):not([class*="heroCall"]):not([class*="ctaPhonePreFooter"]):not([class*="heroPhonePill"]) span {
   color: #fb923c !important;
 }
 

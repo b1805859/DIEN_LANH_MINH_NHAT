@@ -24,7 +24,7 @@
   box-shadow:
     0 24px 64px -16px rgb(22 53 122 / 0.3),
     0 8px 24px -12px rgba(0, 132, 255, 0.14);
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif;
   outline: none;
 }
 
@@ -69,7 +69,7 @@
   font-size: 20px;
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.005em;
 }
 
 .subtitle {

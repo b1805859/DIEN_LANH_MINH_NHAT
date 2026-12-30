@@ -1,6 +1,6 @@
 # Vercel deployment
 
-Production frontend: https://dien-lanh-minh-nhat.vercel.app
+Production frontend: https://dienlanhminhnhat.com
 
 Production API: https://dien-lanh-minh-nhat-api.vercel.app/api
 

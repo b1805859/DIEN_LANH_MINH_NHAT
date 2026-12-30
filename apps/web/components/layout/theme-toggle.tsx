@@ -10,17 +10,37 @@ import {
 } from 'framer-motion';
 
 const THEME_STORAGE_KEY = 'mn-theme';
+const COLOR_SCHEME_QUERY = '(prefers-color-scheme: dark)';
 const LIGHT_THEME_COLOR = '#F2F7FF';
 const DARK_THEME_COLOR = '#141923';
+
+function getSystemPrefersDark(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.(COLOR_SCHEME_QUERY).matches);
+}
+
+function getStoredTheme(): 'dark' | 'light' | null {
+  try {
+    const value = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return value === 'dark' || value === 'light' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveThemeDark(stored: 'dark' | 'light' | null = getStoredTheme()): boolean {
+  if (stored === 'dark') return true;
+  if (stored === 'light') return false;
+  return getSystemPrefersDark();
+}
 
 function applyTheme(dark: boolean) {
   const root = document.documentElement;
   root.classList.toggle('dark', dark);
   root.dataset.theme = dark ? 'dark' : 'light';
-  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) {
-    meta.content = dark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR;
-  }
+  const color = dark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR;
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.content = color;
+  });
 }
 
 const SUN_DOT_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
@@ -80,6 +100,8 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
   const [ready, setReady] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const reducedMotionRef = useRef(prefersReducedMotion);
+  reducedMotionRef.current = prefersReducedMotion;
   const progress = useMotionValue(0);
   const animRef = useRef<ReturnType<typeof animate> | null>(null);
 
@@ -88,22 +110,59 @@ export function ThemeToggle() {
   const flightGlow = useTransform(progress, (p) => 0.12 * Math.sin(p * Math.PI));
 
   useEffect(() => {
-    const dark = document.documentElement.classList.contains('dark');
+    const dark = resolveThemeDark();
     setIsDark(dark);
     progress.jump(dark ? 1 : 0);
     applyTheme(dark);
     setReady(true);
 
-    const onStorage = (event: StorageEvent) => {
-      if (event.key !== THEME_STORAGE_KEY) return;
-      const nextDark = event.newValue === 'dark';
+    const syncFromExternal = (nextDark: boolean) => {
       setIsDark(nextDark);
       applyTheme(nextDark);
-      progress.jump(nextDark ? 1 : 0);
+      animRef.current?.stop();
+      if (reducedMotionRef.current) {
+        progress.jump(nextDark ? 1 : 0);
+      } else {
+        animRef.current = animate(progress, nextDark ? 1 : 0, {
+          type: 'spring',
+          stiffness: 260,
+          damping: 24,
+          mass: 0.95,
+        });
+      }
     };
+
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== THEME_STORAGE_KEY) return;
+      const stored =
+        event.newValue === 'dark' || event.newValue === 'light' ? event.newValue : null;
+      syncFromExternal(resolveThemeDark(stored));
+    };
+
+    const mediaQuery = window.matchMedia?.(COLOR_SCHEME_QUERY);
+    const onSystemThemeChange = (event: MediaQueryListEvent) => {
+      if (getStoredTheme() !== null) return;
+      syncFromExternal(event.matches);
+    };
+
     window.addEventListener('storage', onStorage);
+    if (mediaQuery) {
+      if (typeof mediaQuery.addEventListener === 'function') {
+        mediaQuery.addEventListener('change', onSystemThemeChange);
+      } else {
+        mediaQuery.addListener(onSystemThemeChange);
+      }
+    }
+
     return () => {
       window.removeEventListener('storage', onStorage);
+      if (mediaQuery) {
+        if (typeof mediaQuery.removeEventListener === 'function') {
+          mediaQuery.removeEventListener('change', onSystemThemeChange);
+        } else {
+          mediaQuery.removeListener(onSystemThemeChange);
+        }
+      }
       animRef.current?.stop();
     };
   }, [progress]);
@@ -126,7 +185,11 @@ export function ThemeToggle() {
     }
 
     try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+      if (nextDark === getSystemPrefersDark()) {
+        window.localStorage.removeItem(THEME_STORAGE_KEY);
+      } else {
+        window.localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+      }
     } catch {
       /* Ignore storage quota or private mode restrictions. */
     }

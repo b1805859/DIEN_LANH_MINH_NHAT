@@ -63,7 +63,7 @@
 }
 @media (max-width: 600px) {
   .mn-site[data-inner-page='true'] main .mn-page-hero { min-height: 280px; }
-  .mn-site[data-inner-page='true'] main :is(.mn-page-hero, .mn-services-catalog-hero) h1 { font-size: clamp(28px, 7.7vw, 36px); line-height: 1.22; letter-spacing: -.8px; }
+  .mn-site[data-inner-page='true'] main :is(.mn-page-hero, .mn-services-catalog-hero) h1 { font-size: clamp(28px, 7.7vw, 36px); line-height: 1.22; letter-spacing: -0.005em; }
   .mn-site[data-inner-page='true'] main .mn-page-hero p { font-size: 15px; max-width: 100%; }
   .mn-site[data-inner-page='true'] main .mn-about-hero .mn-container > p { max-width: 100%; }
   .mn-site[data-inner-page='true'] main .mn-page-hero .mn-container { padding-block: 32px; }
@@ -121,7 +121,7 @@
     margin: 0;
     font-size: clamp(23px, 6.4vw, 30px);
     line-height: 1.16;
-    letter-spacing: -.65px;
+    letter-spacing: -0.005em;
     color: #16357A;
   }
   .mn-site:is([data-home='true'], [data-inner-page='true']) :is(.mn-home-content, .mn-home-reuse) .mn-home-process-journey h2 em { display: block; color: var(--mn-palette-link); }

@@ -1,288 +1,97 @@
-/* Reference-inspired ocean glass. Scoped to the authenticated admin workspace. */
-html .mn-admin-glass-theme {
-  --admin-ink: #16357A;
-  --admin-border: rgb(220 232 248 / 32%);
-  --admin-surface: rgb(242 247 255 / 74%);
-  --admin-control: rgb(242 247 255 / 48%);
-  --admin-action: #C2410C;
-  --admin-action-hover: #9A3412;
-  --admin-action-shadow: 0 3px 10px rgb(194 65 12 / 18%);
-  color: var(--admin-ink);
-  background:
-    radial-gradient(ellipse at 8% 5%, #00C2FF 0, transparent 42%),
-    radial-gradient(ellipse at 95% 95%, #00C2FF 0, transparent 48%),
-    linear-gradient(125deg, #16357A, #16357A 65%, #16357A);
-}
-html .mn-admin-glass-theme > .mn-admin-sidebar {
-  background: linear-gradient(
-    165deg,
-    rgb(0 132 255 / 48%),
-    rgb(22 53 122 / 55%) 50%,
-    rgb(22 53 122 / 82%)
-  );
-  border: 1px solid var(--admin-border);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 12%),
-    0 12px 32px rgb(0 20 35 / 12%);
-  backdrop-filter: blur(20px);
-  scrollbar-width: none;
-}
-html .mn-admin-glass-theme > .mn-admin-sidebar::-webkit-scrollbar {
-  display: none;
-}
-.mn-admin-glass-theme .mn-admin-nav-link {
-  font-size: 12px;
-  font-weight: 600;
-  border-radius: 10px;
-  min-height: 38px;
-}
-.mn-admin-glass-theme .mn-admin-nav-link-active {
-  background: #0084FF !important;
-  color: #fff !important;
-  border-color: rgb(220 232 248 / 32%) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
-  transform: none;
-}
-.mn-admin-glass-theme .mn-admin-nav-badge {
-  flex-shrink: 0;
-  white-space: nowrap;
-  font-size: 9px;
-  padding: 1px 5px;
-}
-.mn-admin-glass-theme .mn-admin-nav-badge-active {
-  color: #fff;
-}
-.mn-admin-glass-theme .mn-admin-logo-orb {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  box-shadow: none;
-}
-.mn-admin-glass-theme .mn-admin-logo-orb svg {
-  width: 32px;
-  height: 32px;
-}
-.mn-admin-glass-theme .mn-admin-sidebar-card {
-  padding: 10px;
-  border-radius: 12px;
-}
-html .mn-admin-glass-theme .mn-admin-topbar {
-  background: linear-gradient(
-    100deg,
-    rgb(0 132 255 / 40%),
-    rgb(22 53 122 / 82%) 40%,
-    rgb(22 53 122 / 58%)
-  );
-  border: 1px solid var(--admin-border);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%);
-  color: #F2F7FF;
-}
-.mn-admin-glass-theme .mn-admin-topbar :is([class~="text-[#16357A]"], [class~="text-[#475569]"]) {
-  color: #F2F7FF;
-}
-.mn-admin-glass-theme .mn-admin-live-pill {
-  color: #E0F4FF;
-  background: none;
-  border: 0;
-  padding: 0;
-  font-weight: 500;
-  letter-spacing: 0.03em;
-}
-.mn-admin-glass-theme .mn-admin-user-pill {
-  background: transparent;
-  border: 0;
-}
-.mn-admin-glass-theme .mn-admin-user-pill [class~="text-[#0084FF]"] {
-  color: #0066CC;
-}
-.mn-admin-glass-theme .mn-admin-quick-btn {
-  color: #F2F7FF;
-  border-color: var(--admin-border);
-  background: rgb(0 194 255 / 12%);
-  border-radius: 999px;
-}
-.mn-admin-glass-theme .mn-admin-main-scroll {
-  background:
-    radial-gradient(ellipse at 0% 0%, #00C2FF 0%, transparent 58%),
-    radial-gradient(ellipse at 100% 100%, #0084FF 0%, transparent 58%),
-    linear-gradient(110deg, #16357A, #16357A 52%, #0084FF);
-  border: 1px solid var(--admin-border);
-  scrollbar-width: none;
-}
-.mn-admin-glass-theme .mn-admin-main-scroll::-webkit-scrollbar {
-  display: none;
-}
-.mn-admin-glass-theme :is(.mn-admin-glass-panel, .mn-admin-bento-card) {
-  background: var(--admin-surface);
-  border: 1px solid rgb(220 232 248 / 28%);
-  box-shadow:
-    0 4px 14px rgb(16 53 74 / 5%),
-    inset 0 1px 0 rgb(255 255 255 / 18%);
-  backdrop-filter: none;
-}
-.mn-admin-glass-theme .mn-admin-bento-card:hover {
-  background: rgb(242 247 255 / 76%);
-  transform: translateY(-2px);
-}
-.mn-admin-glass-theme .mn-admin-hero-banner {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  padding: 0 0 8px;
-  color: var(--admin-ink);
-}
-.mn-admin-glass-theme .mn-admin-hero-banner h1 {
-  color: #16357A;
-  font-size: clamp(24px, 2.2vw, 34px);
-}
-.mn-admin-glass-theme .mn-admin-hero-banner p {
-  color: #16357A;
-  font-size: 13px;
-  max-width: 640px;
-}
-.mn-admin-glass-theme .mn-admin-hero-banner > div {
-  gap: 18px;
-}
-.mn-admin-glass-theme .mn-admin-hero-banner :is(a, button) {
-  background: var(--admin-action);
-  color: #fff;
-  border: 1px solid rgb(255 255 255 / 30%);
-  border-radius: 999px;
-  box-shadow: none;
-  font-weight: 600;
-}
-.mn-admin-glass-theme .mn-admin-overview-metric {
-  background: var(--admin-surface);
-  box-shadow: none;
-  border-color: rgb(220 232 248 / 28%);
-}
-.mn-admin-glass-theme main h1 {
-  letter-spacing: -0.035em;
-}
-.mn-admin-glass-theme :is(input:not([type='checkbox']), select, textarea) {
-  border-color: #DCE8F8;
-}
-.mn-admin-glass-theme :is(a, button, input, select, textarea):focus-visible {
-  outline: 3px solid #0084FF;
-  outline-offset: 3px;
-}
-.mn-admin-glass-theme .mn-admin-sidebar :is(a, button):focus-visible {
-  outline-color: #E0F4FF;
-}
 .mn-admin-service-gallery {
   display: none;
 }
-@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-  html .mn-admin-glass-theme {
-    grid-template-columns: 232px minmax(0, 1fr);
-    gap: 16px;
-    padding: 16px;
-  }
-  html .mn-admin-glass-theme > .mn-admin-sidebar {
-    height: calc(100dvh - 32px);
-    margin: 0;
-    border-radius: 20px;
-    overflow-y: auto;
-  }
-  .mn-admin-glass-theme > .mn-admin-sidebar + div {
-    height: calc(100dvh - 32px);
-  }
-  .mn-admin-glass-theme .mn-admin-sidebar > div:first-of-type > div:first-child {
-    padding: 18px 12px;
-  }
-  .mn-admin-glass-theme .mn-admin-sidebar > div:first-of-type > div:first-child a {
-    gap: 9px;
-  }
-  .mn-admin-glass-theme .mn-admin-sidebar .text-sm {
-    font-size: 11px;
-  }
-  .mn-admin-glass-theme .mn-admin-grouped-nav {
-    padding-inline: 8px;
-  }
-  .mn-admin-glass-theme .mn-admin-grouped-nav > div > p {
-    font-size: 9px;
-    letter-spacing: 0.09em;
-    color: #DCE8F8;
-  }
-  html .mn-admin-glass-theme .mn-admin-topbar {
-    position: relative;
-    flex-shrink: 0;
-    min-height: 58px;
-    margin: 0 0 14px;
-    padding: 8px 16px;
-    border-radius: 999px;
-  }
-  .mn-admin-glass-theme .mn-admin-main-scroll {
-    border-radius: 24px;
-  }
-  .mn-admin-glass-theme main {
-    padding: 24px;
-  }
-  .mn-admin-glass-theme .mn-admin-hero-banner > div {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-}
+
 @media (min-width: 1024px) {
-  .mn-admin-glass-theme [data-resource='services'] .mn-admin-records-table {
+  [data-resource='services'] .mn-admin-records-table {
     display: none;
   }
-  .mn-admin-glass-theme .mn-admin-service-gallery {
+  .mn-admin-service-gallery {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
     gap: 16px;
     padding: 18px;
   }
-  .mn-admin-glass-theme .mn-admin-service-filters {
+  .mn-admin-service-filters {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     padding: 12px 18px;
-    border-bottom: 1px solid #DCE8F8;
+    border-bottom: 1px solid var(--line);
   }
   .mn-admin-service-filters button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 36px;
+    min-height: 40px;
     padding: 6px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    color: #16357A;
-    background: #E0F4FF;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface-2);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+  }
+  .mn-admin-service-filters button:hover {
+    border-color: var(--line-strong);
+    color: var(--blue);
   }
   .mn-admin-service-filters button[aria-pressed='true'] {
-    background: #0084FF;
-    color: white;
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
   }
   .mn-admin-service-filters button span {
     border-radius: 999px;
-    padding: 1px 6px;
-    background: rgb(255 255 255 / 20%);
-    font-size: 10px;
+    padding: 1px 7px;
+    background: rgb(22 53 122 / 8%);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .mn-admin-service-filters button[aria-pressed='true'] span {
+    background: rgb(255 255 255 / 22%);
+    color: #ffffff;
   }
 }
+
 .mn-admin-service-card {
   min-width: 0;
   overflow: hidden;
-  padding: 7px;
-  border: 1px solid rgb(220 232 248 / 35%);
-  border-radius: 18px;
-  background: var(--admin-surface);
-  box-shadow: 0 5px 14px rgb(22 53 122 / 8%);
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.mn-admin-service-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: var(--card-shadow-hover);
+  transform: translateY(-2px);
+}
+
 .mn-admin-service-cover {
   position: relative;
   display: block;
   width: 100%;
   text-align: left;
 }
+
 .mn-admin-service-cover .mn-admin-record-thumbnail {
   width: 100%;
   height: auto;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
 }
+
 .mn-admin-service-status {
   position: absolute;
   top: 9px;
@@ -290,423 +99,229 @@ html .mn-admin-glass-theme .mn-admin-topbar {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 8px;
-  border-radius: 999px;
+  padding: 5px 9px;
+  border-radius: 9px;
   background: rgb(22 53 122 / 88%);
-  color: white;
-  font-size: 10px;
-}
-.mn-admin-service-status > span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #f7cc71;
-}
-.mn-admin-service-status[data-active='true'] > span {
-  background: #8bedc2;
-}
-.mn-admin-service-card-body {
-  padding: 12px 6px 3px;
-}
-.mn-admin-service-index {
-  color: #16357A;
-  font-size: 9px;
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.05em;
 }
+
+.mn-admin-service-status > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+.mn-admin-service-status[data-active='true'] > span {
+  background: #34d399;
+}
+
+.mn-admin-service-card-body {
+  padding: 12px 6px 4px;
+}
+
+.mn-admin-service-index {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
 .mn-admin-service-title {
   display: block;
-  min-height: 46px;
+  min-height: 44px;
   margin-top: 4px;
-  font-size: 14px;
-  font-weight: 750;
-  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
   text-align: left;
-  color: #16357A;
+  color: var(--ink);
 }
+
 .mn-admin-service-description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 36px;
+  min-height: 38px;
   margin-top: 6px;
-  color: #16357A;
-  font-size: 11px;
-  line-height: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }
+
 .mn-admin-service-card-actions {
   display: flex;
-  gap: 5px;
+  gap: 6px;
   margin-top: 14px;
 }
+
 .mn-admin-service-card-actions button {
   display: inline-flex;
   flex: 1;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: 36px;
-  border-radius: 999px;
-  background: var(--admin-control);
-  font-size: 11px;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
   font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
 }
+
+.mn-admin-service-card-actions button:hover {
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+
 .mn-admin-service-card-actions .is-primary {
-  color: white;
-  background: var(--admin-action);
-}
-.mn-admin-service-card-actions .is-delete {
-  flex: 0 0 32px;
-  color: #9a334b;
-}
-@media (min-width: 1280px) {
-  .mn-admin-glass-theme .mn-admin-service-gallery {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 1023px) {
-  .mn-admin-glass-theme .mn-admin-main-scroll {
-    margin: 10px 8px 0;
-    border-radius: 20px;
-  }
-  .mn-admin-glass-theme .mn-admin-mobile-page-heading h1 {
-    color: #16357A;
-  }
-  .mn-admin-glass-theme .mn-admin-mobile-nav {
-    background: #16357A;
-    border-color: #16357A;
-    color: #DCE8F8;
-  }
-  .mn-admin-glass-theme .mn-admin-mobile-nav [aria-current='page'] {
-    color: white;
-    background: #16357A;
-  }
-  .mn-admin-glass-theme .mn-admin-menu-toggle {
-    color: #16357A;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mn-admin-glass-theme *,
-  .mn-admin-glass-theme *::before,
-  .mn-admin-glass-theme *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* Let the shared glass workspace remain visible around the service gallery. */
-.mn-admin-glass-theme .mn-admin-resource-page[data-resource='services'] > div.bg-white {
-  background: rgb(0 194 255 / 22%) !important;
-  border-color: rgb(224 244 255 / 28%) !important;
-  box-shadow: none !important;
-}
-.mn-admin-glass-theme .mn-admin-resource-toolbar {
-  background: rgb(220 232 248 / 36%);
-}
-.mn-admin-glass-theme .mn-admin-resource-heading > button {
-  background: var(--admin-action);
-  border-radius: 999px;
-}
-@media (max-width: 1023px) {
-  .mn-admin-glass-theme .mn-admin-menu-toggle {
-    color: #16357A;
-    background: #F2F7FF;
-    border: 1px solid #DCE8F8;
-  }
-  .mn-admin-glass-theme .mn-admin-mobile-nav > :is(a, button) {
-    color: #16357A;
-  }
-  .mn-admin-glass-theme .mn-admin-mobile-nav > [aria-current='page'] {
-    color: #fff;
-  }
-}
-
-/* All cards share the reference's translucent blue-grey material. */
-html .mn-admin-glass-theme main :is(section.bg-white, div.bg-white, form.bg-white) {
-  background: var(--admin-surface) !important;
-  border-color: rgb(220 232 248 / 28%) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%) !important;
-  backdrop-filter: none;
-}
-html .mn-admin-glass-theme .mn-admin-resource-page[data-resource='services'] div.bg-white {
-  background: transparent !important;
-  box-shadow: none !important;
-}
-.mn-admin-glass-theme .mn-admin-resource-toolbar,
-.mn-admin-glass-theme .mn-admin-service-filters {
-  border-color: rgb(220 232 248 / 20%);
-}
-.mn-admin-glass-theme .mn-admin-service-filters button:not([aria-pressed='true']),
-.mn-admin-glass-theme :is(input:not([type='checkbox']), select, textarea),
-.mn-admin-glass-theme .mn-admin-reload {
-  background: var(--admin-control);
-  border-color: rgb(220 232 248 / 30%);
-  color: #16357A;
-}
-.mn-admin-glass-theme input::placeholder {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-dashboard > .mn-admin-glass-panel {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 0;
-}
-.mn-admin-glass-theme .mn-admin-overview-heading {
-  border-color: rgb(220 232 248 / 20%);
-}
-.mn-admin-glass-theme .mn-admin-hero-banner p {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-mobile-schedule-summary,
-.mn-admin-glass-theme .mn-admin-resources-grid,
-.mn-admin-glass-theme .mn-admin-mobile-shortcuts a {
-  background: var(--admin-surface);
-}
-@media (min-width: 1024px) {
-  .mn-admin-glass-theme .mn-admin-resources-grid {
-    background: transparent;
-  }
-}
-
-.mn-admin-glass-theme .mn-admin-overview-heading > div > div > p,
-.mn-admin-glass-theme .mn-admin-resource-heading > div > p {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-overview-heading > a {
-  background: var(--admin-control);
-  color: #16357A;
-}
-
-.mn-admin-glass-theme .mn-admin-bookings-heading {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-schedule-metric {
-  background: var(--admin-surface);
-  border-color: var(--admin-border);
-  color: #16357A;
-  box-shadow: none;
-}
-.mn-admin-glass-theme .mn-admin-schedule-metric[data-tone='primary'] {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-schedule-metric[data-tone='sky'] {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-schedule-metric[data-tone='amber'] {
-  color: #79400f;
-}
-.mn-admin-glass-theme .mn-admin-schedule-filters {
-  background: rgb(220 232 248 / 35%);
-}
-.mn-admin-glass-theme
-  .mn-admin-bookings-page
-  :is(.mn-admin-month-nav, #yeu-cau-tu-van > div:first-child)
-  button,
-.mn-admin-glass-theme .mn-admin-bookings-heading .mn-admin-reload {
-  background: #F2F7FF;
-  border-color: #DCE8F8;
-  color: #16357A;
-}
-.mn-admin-glass-theme
-  .mn-admin-bookings-page
-  :is(.mn-admin-month-nav, #yeu-cau-tu-van > div:first-child)
-  button:hover:not(:disabled),
-.mn-admin-glass-theme .mn-admin-bookings-heading .mn-admin-reload:hover:not(:disabled) {
-  background: #F2F7FF;
-}
-.mn-admin-glass-theme .mn-admin-view-toggle {
-  background: rgb(220 232 248 / 50%);
-}
-.mn-admin-glass-theme .mn-admin-view-toggle button {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-view-toggle button[aria-pressed='true'] {
-  background: #0084FF;
-  color: #fff;
-}
-@media (min-width: 1024px) and (max-height: 820px) and (hover: hover) and (pointer: fine) {
-  .mn-admin-glass-theme .mn-admin-sidebar > div:first-of-type > div:first-child {
-    padding-block: 12px;
-  }
-  .mn-admin-glass-theme .mn-admin-sidebar .mn-admin-nav-link {
-    min-height: 34px;
-  }
-}
-
-/* Quiet, readable admin surfaces; the existing grid and responsive layout stay intact. */
-html .mn-admin-glass-theme {
-  --admin-ink: #16357A;
-  --admin-border: #DCE8F8;
-  --admin-surface: #ffffff;
-  --admin-control: #F2F7FF;
-  color: var(--admin-ink);
-  background: #F2F7FF;
-}
-html .mn-admin-glass-theme > .mn-admin-sidebar,
-html .mn-admin-glass-theme .mn-admin-topbar,
-html .mn-admin-glass-theme .mn-admin-main-scroll {
-  background: #ffffff;
-  border: 1px solid var(--admin-border);
-  box-shadow: 0 1px 3px rgb(22 53 122 / 6%);
-  backdrop-filter: none;
-  color: var(--admin-ink);
-}
-html .mn-admin-glass-theme .mn-admin-main-scroll {
-  background: #F2F7FF;
-  border-color: transparent;
-  box-shadow: none;
-}
-.mn-admin-glass-theme .mn-admin-nav-link-active,
-.mn-admin-glass-theme .mn-admin-view-toggle button[aria-pressed='true'] {
-  background: #0066CC !important;
-  border-color: #0066CC !important;
-  box-shadow: none;
-  color: #FFFFFF !important;
-}
-.mn-admin-glass-theme .mn-admin-nav-link {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-nav-link:hover {
-  background: #F2F7FF;
-  border-color: #DCE8F8;
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-nav-badge {
-  background: #E0F4FF;
-  color: #16357A;
-  border-color: #BAE6FD;
-}
-.mn-admin-glass-theme .mn-admin-nav-badge-active {
-  background: #004999;
-  color: #FFFFFF;
-  border-color: rgb(255 255 255 / 35%);
-}
-.mn-admin-glass-theme .mn-admin-sidebar-action {
-  color: #16357A;
-  background: #F2F7FF;
-  border-color: #DCE8F8;
-}
-.mn-admin-glass-theme .mn-admin-sidebar-action:hover {
-  color: #16357A;
-  background: #E0F4FF;
-  border-color: #BAE6FD;
-}
-.mn-admin-glass-theme .mn-admin-sidebar-logout {
-  color: #9F1239;
-  background: #FFF1F2;
-  border-color: #FECDD3;
-}
-.mn-admin-glass-theme .mn-admin-sidebar-logout:hover {
-  color: #881337;
-  background: #FFE4E6;
-  border-color: #FDA4AF;
-}
-.mn-admin-glass-theme .mn-admin-live-dot {
-  background: #0066CC;
-  box-shadow: 0 0 0 3px rgb(0 102 204 / 18%);
-}
-.mn-admin-glass-theme .mn-admin-avatar {
-  background: #0066CC;
-  color: #FFFFFF;
-}
-.mn-admin-glass-theme .mn-admin-topbar [class~="text-[#16357A]"] {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-topbar [class~="text-[#475569]"] {
-  color: #475569;
-}
-.mn-admin-glass-theme .mn-admin-mobile-page-heading h1,
-.mn-admin-glass-theme .mn-admin-hero-banner h1,
-.mn-admin-glass-theme .mn-admin-bookings-heading,
-.mn-admin-glass-theme .mn-admin-service-title,
-.mn-admin-glass-theme main h1,
-.mn-admin-glass-theme main h2,
-.mn-admin-glass-theme main h3 {
-  color: #16357A;
-}
-.mn-admin-glass-theme .mn-admin-hero-banner p,
-.mn-admin-glass-theme .mn-admin-overview-heading > div > div > p,
-.mn-admin-glass-theme .mn-admin-resource-heading > div > p {
-  color: #475569;
-}
-.mn-admin-glass-theme .mn-admin-live-pill,
-.mn-admin-glass-theme .mn-admin-grouped-nav > div > p {
-  color: #475569;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.mn-admin-glass-theme :is(.mn-admin-glass-panel, .mn-admin-bento-card, .mn-admin-overview-metric,
-  .mn-admin-schedule-metric, .mn-admin-service-card, .mn-admin-mobile-schedule-summary,
-  .mn-admin-resources-grid, .mn-admin-mobile-shortcuts a) {
-  background: #ffffff;
-  border-color: var(--admin-border);
-  box-shadow: 0 1px 3px rgb(22 53 122 / 6%);
-  backdrop-filter: none;
-}
-.mn-admin-glass-theme .mn-admin-bento-card:hover {
-  background: #ffffff;
-  transform: none;
-}
-.mn-admin-glass-theme :is(.mn-admin-hero-banner a, .mn-admin-hero-banner button,
-  .mn-admin-resource-heading > button, .mn-admin-service-card-actions .is-primary,
-  .mn-admin-view-toggle button[aria-pressed='true']) {
-  background: var(--admin-action);
-  border-color: var(--admin-action);
-  border-radius: 8px;
-  box-shadow: var(--admin-action-shadow);
   color: #ffffff;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.mn-admin-service-card-actions .is-primary:hover {
+  background: var(--blue-hover);
+  border-color: var(--blue-hover);
+  color: #ffffff;
+}
+
+.mn-admin-service-card-actions .is-delete {
+  flex: 0 0 40px;
+  color: #be123c;
+}
+
+.mn-admin-service-card-actions .is-delete:hover {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #9f1239;
+}
+
+.mn-admin-resource-heading > div > p {
+  display: none;
+}
+
+.mn-admin-resource-heading h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(1.5rem, 2.1vw, 2rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
   font-weight: 700;
 }
-.mn-admin-glass-theme :is(.mn-admin-hero-banner a, .mn-admin-hero-banner button,
-  .mn-admin-resource-heading > button, .mn-admin-service-card-actions .is-primary,
-  .mn-admin-view-toggle button[aria-pressed='true']):hover:not(:disabled) {
-  background: var(--admin-action-hover);
-  border-color: var(--admin-action-hover);
+
+.mn-admin-resource-heading > button {
+  background: var(--blue);
+  color: #ffffff;
+  border-radius: 12px;
+  font-weight: 600;
 }
-.mn-admin-glass-theme :is(.mn-admin-quick-btn, .mn-admin-user-pill, .mn-admin-service-filters button,
-  .mn-admin-service-card-actions button, .mn-admin-overview-heading > a, .mn-admin-resource-toolbar,
-  .mn-admin-schedule-filters, .mn-admin-view-toggle, .mn-admin-mobile-nav) {
-  background: #F2F7FF;
-  border-color: var(--admin-border);
-  color: #334155;
+
+.mn-admin-resource-heading > button:hover {
+  background: var(--blue-hover);
 }
-.mn-admin-glass-theme .mn-admin-mobile-nav [aria-current='page'] {
-  background: #0066CC;
-  color: #FFFFFF;
+
+.mn-admin-resource-page .mn-admin-resource-toolbar input {
+  background: var(--surface-2);
+  font-weight: 400;
 }
-.mn-admin-glass-theme .mn-admin-service-title,
-.mn-admin-glass-theme main h1,
-.mn-admin-glass-theme main h2,
-.mn-admin-glass-theme main h3 {
-  color: #16357A;
-  font-weight: 500;
-  letter-spacing: 0;
+
+.mn-admin-resource-page
+  :is(.mn-admin-resource-toolbar, .mn-admin-service-filters, .mn-admin-mobile-record) {
+  border-color: var(--line);
 }
-.mn-admin-glass-theme :is(input:not([type='checkbox']), select, textarea) {
-  background: #ffffff;
-  border-color: #DCE8F8;
-  color: #334155;
+
+.mn-admin-resource-page > div > .bg-white {
+  border-radius: 1rem;
+  border-color: var(--line);
+  box-shadow: var(--card-shadow);
 }
-.mn-admin-glass-theme :is(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid #FF7A00;
-  outline-offset: 2px;
+
+/* ==========================================================================
+   Nordic Slate Dark Mode (Mẫu 7) — Admin Resource Pages & Services Gallery
+   ========================================================================== */
+html.dark .mn-admin-service-filters button {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--muted);
 }
-.mn-admin-glass-theme :is(button, a):active:not(:disabled) { transform: scale(.98); }
-.mn-admin-glass-theme :is(button, a):disabled { cursor: not-allowed; opacity: .55; }
-.mn-admin-glass-theme :is(.mn-admin-hero-banner a, .mn-admin-hero-banner button,
-  .mn-admin-resource-heading > button, .mn-admin-service-card-actions .is-primary) { min-height: 44px; }
-.mn-admin-glass-theme .mn-admin-sidebar :is(a, button):focus-visible {
-  outline-color: #FF7A00;
+
+html.dark .mn-admin-service-filters button:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--blue-bright);
 }
-.mn-admin-glass-theme :is(button, a) { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
-.mn-admin-glass-theme :is(.mn-admin-nav-link, .mn-admin-quick-btn, .mn-admin-resource-heading > button,
-  .mn-admin-service-card-actions button, .mn-admin-view-toggle button) { border-radius: 8px; }
-.mn-admin-service-card { padding: 10px; }
-.mn-admin-service-title { font-weight: 500; }
-.mn-admin-service-index { letter-spacing: 0; }
-.mn-admin-glass-theme .mn-admin-service-gallery { gap: 16px; }
-.mn-admin-glass-theme .mn-admin-service-status { background: rgb(22 53 122 / 88%); }
-.mn-admin-glass-theme .mn-admin-service-filters button[aria-pressed='true'] { background: #0066CC; border-color: #0066CC; color: #fff; }
+
+html.dark .mn-admin-service-filters button[aria-pressed='true'] {
+  background: #0369a1;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html.dark .mn-admin-service-filters button span {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+
+html.dark .mn-admin-service-status {
+  background: rgba(20, 25, 35, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+html.dark .mn-admin-service-card-actions button {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+html.dark .mn-admin-service-card-actions button:hover {
+  background: var(--surface-3);
+  border-color: var(--line-strong);
+  color: var(--blue-bright);
+}
+
+html.dark .mn-admin-service-card-actions .is-primary {
+  background: #0284c7;
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+
+html.dark .mn-admin-service-card-actions .is-primary:hover {
+  background: #0ea5e9;
+  border-color: #7dd3fc;
+  color: #ffffff;
+}
+
+html.dark .mn-admin-service-card-actions .is-delete {
+  color: #fda4af;
+}
+
+html.dark .mn-admin-service-card-actions .is-delete:hover {
+  background: rgba(244, 63, 94, 0.18);
+  border-color: rgba(251, 113, 133, 0.4);
+  color: #fecdd3;
+}
+
+html.dark .mn-admin-resource-heading > button {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+html.dark .mn-admin-resource-heading > button:hover {
+  background: #0ea5e9;
+}
+
+html.dark .mn-admin-root select option {
+  background: #1d2432;
+  color: #f8fafc;
+}

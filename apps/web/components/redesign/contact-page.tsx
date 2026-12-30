@@ -19,7 +19,16 @@ export function ContactPageContent() {
     <main className={`mn-contact-page ${styles.page}`}>
       <div className="mn-container">
         <section className={styles.hero} aria-labelledby="contact-title" data-u216-hero>
-          <Image src={siteContent.images.contact} alt="Nhân viên Minh Nhật đến tư vấn điện lạnh tại nhà" data-u216="backdrop" fill priority quality={95} sizes="(max-width: 680px) 100vw, (min-width: 1536px) 1024px, 860px" className={styles.heroImage} />
+          <Image
+            src={siteContent.images.contact}
+            alt="Nhân viên Minh Nhật đến tư vấn điện lạnh tại nhà"
+            data-u216="backdrop"
+            fill
+            priority
+            quality={95}
+            sizes="(max-width: 680px) max(400px, 100vw), 860px"
+            className={styles.heroImage}
+          />
           <div className={styles.heroShade} />
           <div className={styles.heroCopy}>
             <h1 id="contact-title" aria-label="Liên hệ và tư vấn">

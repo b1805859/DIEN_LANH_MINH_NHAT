@@ -36,10 +36,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
-  const lastModified = new Date();
+  // The content API does not provide per-page modification dates.
   return urls.map(({ path, changeFrequency, priority }) => ({
     url: new URL(path, siteUrl).toString(),
-    lastModified,
     changeFrequency,
     priority,
   }));

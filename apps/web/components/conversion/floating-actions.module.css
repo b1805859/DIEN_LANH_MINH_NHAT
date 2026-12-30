@@ -37,7 +37,7 @@
   background: #fff;
   color: #0084FF;
   box-shadow: 0 12px 36px #0084FF26;
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif;
 }
 .handle {
   flex: 0 0 auto;
@@ -722,7 +722,7 @@
   align-items: flex-end;
   gap: 14px;
   pointer-events: none;
-  font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter, 'Inter', 'Inter Fallback'), Arial, Helvetica, sans-serif;
 }
 .zalo,
 .launcher {

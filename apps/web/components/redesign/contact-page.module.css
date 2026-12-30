@@ -3,7 +3,7 @@
 .heroImage { object-fit: cover; object-position: right 38%; }
 .heroShade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,var(--mn-palette-canvas) 0%,var(--mn-palette-canvas) 48%,color-mix(in srgb, var(--mn-palette-canvas) 97%, transparent) 53%,transparent 67%); }
 .heroCopy { position: relative; z-index: 1; padding: 26px 22px; max-width: 75%; }
-.page .hero h1 { margin: 0; color: #16357A; font-size: clamp(1.75rem, 3.1vw, 2.65rem); font-weight: 700; line-height: 1.18; letter-spacing: -.025em; }
+.page .hero h1 { margin: 0; color: #16357A; font-size: clamp(1.75rem, 3.1vw, 2.65rem); font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; }
 .page .hero h1 span { color: var(--mn-palette-link); }
 .page .heroCopy p { margin: 12px 0 0; max-width: 510px; color: #475569; font-size: 0.875rem; line-height: 1.68; font-weight: 400; }
 .heroWave { position: absolute; right: 0; bottom: 0; width: 65%; height: 70px; pointer-events: none; }
@@ -12,7 +12,7 @@
 .legacyAnchor { position: absolute; top: 0; scroll-margin-top: 90px; }
 .heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 12px; }
 .heading > svg { flex: none; width: 44px; height: 44px; padding: 8px; border-radius: 12px; background: var(--mn-palette-soft); color: var(--mn-palette-accent); }
-.page .heading h2 { margin: 2px 0 4px; color: #16357A; font-size: clamp(20px, 1.8vw, 25px); font-weight: 700; line-height: 1.32; letter-spacing: -.02em; }
+.page .heading h2 { margin: 2px 0 4px; color: #16357A; font-size: clamp(20px, 1.8vw, 25px); font-weight: 700; line-height: 1.32; letter-spacing: -0.005em; }
 .heading p { margin: 0; color: #475569; font-size: 14px; line-height: 1.5; }
 .form form { gap: 10px; }
 .form fieldset { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
@@ -54,7 +54,7 @@
  .page .heroCopy p { font-size: 1rem; }
  .heroImage {
   left: auto !important;
-  width: min(85%, 768px) !important;
+  width: min(85%, 688px) !important;
   object-position: right 40%;
  }
  .methods, .commitments { grid-template-columns: repeat(2,minmax(0,1fr)); }
@@ -106,7 +106,8 @@
 @media(min-width:1024px) {
  .heroImage {
   /* The 1376px source cannot stay sharp when enlarged across a full Retina banner. */
-  width: min(70%, 768px) !important;
+  width: min(70%, 688px) !important;
+  mask-image: linear-gradient(90deg, transparent, #000 12%);
   object-position: right 29%;
  }
 }

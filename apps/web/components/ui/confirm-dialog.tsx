@@ -49,7 +49,7 @@ export function ConfirmDialog({
       {open && (
         <motion.div
           {...backdropMotion}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#16357A]/55 px-4 py-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#16357A]/55 px-4 py-6 backdrop-blur-[2px] dark:bg-slate-950/75"
         >
           <motion.div
             ref={panelRef}
@@ -59,14 +59,17 @@ export function ConfirmDialog({
             aria-modal="true"
             aria-labelledby="confirm-dialog-title"
             aria-describedby="confirm-dialog-description"
-            className="w-full max-w-md rounded-md border border-[#DCE8F8] bg-white p-5 shadow-2xl"
+            className="w-full max-w-md rounded-2xl border border-[#DCE8F8] bg-white p-5 shadow-2xl dark:border-white/15 dark:bg-[#1d2432]"
           >
-            <h2 id="confirm-dialog-title" className="text-lg font-black text-[#16357A]">
+            <h2
+              id="confirm-dialog-title"
+              className="text-lg font-bold tracking-[-0.005em] text-[#16357A] dark:text-slate-50"
+            >
               {title}
             </h2>
             <p
               id="confirm-dialog-description"
-              className="mt-2 text-sm font-medium leading-6 text-[#475569]"
+              className="mt-2 text-sm font-normal leading-6 text-[#475569] dark:text-slate-300"
             >
               {description}
             </p>

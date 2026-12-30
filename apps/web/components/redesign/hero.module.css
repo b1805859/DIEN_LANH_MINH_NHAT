@@ -141,7 +141,7 @@
   font-size: clamp(28px, min(3.6cqw, 7cqh), 54px);
   font-weight: 700;
   line-height: 1.16;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.01em;
   color: #ffffff;
   text-shadow: 0 2px 4px rgb(22 53 122 / 0.3);
 }

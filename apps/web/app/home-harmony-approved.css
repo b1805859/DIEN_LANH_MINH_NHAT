@@ -6,7 +6,7 @@ html .mn-site[data-home] main > div:first-child { background:transparent!importa
  padding:24px 0 12px!important; grid-template-columns:48% 52%!important; gap:0!important;
 }
 .approved-home-hero [class*="heroCopy"] { padding:24px 0!important; }
-.approved-home-hero h1 { font-size:clamp(34px,3.3vw,46px)!important; line-height:1.16!important; letter-spacing:-.045em!important; }
+.approved-home-hero h1 { font-size:clamp(34px,3.3vw,46px)!important; line-height:1.16!important; letter-spacing:-0.01em!important; }
 .approved-home-hero h1 span { color:#16357A!important; }
 .approved-home-hero [class*="eyebrow"] { color:#16357A!important; font-size:11px!important; letter-spacing:.1em!important; margin-bottom:18px!important; }
 .approved-home-hero [class*="subtitle"] { font-size:20px!important; margin-top:20px!important; }

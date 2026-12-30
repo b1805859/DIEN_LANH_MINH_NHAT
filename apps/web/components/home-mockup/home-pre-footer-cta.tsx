@@ -72,7 +72,9 @@ export function HomePreFooterCta({
               href={siteContent.phoneHref}
               aria-label={`Gọi tư vấn ${siteContent.phoneDisplay}`}
             >
-              <SolidPhoneIcon className={styles.ctaPhoneIcon} />
+              <span className={styles.phoneIconBadge} aria-hidden="true">
+                <SolidPhoneIcon className={styles.ctaPhoneIcon} size={15} />
+              </span>
               <span>{siteContent.phoneDisplay}</span>
             </a>
           </div>
