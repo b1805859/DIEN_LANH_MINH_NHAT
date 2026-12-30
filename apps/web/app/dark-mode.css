@@ -955,8 +955,24 @@ html.dark .mn-site [class*="about-sections_mobileWork"] li {
 }
 
 html.dark .mn-site [class*="about-sections_mobileWork"] li p,
-html.dark .mn-site [class*="about-sections_mobileFacts"] span {
+html.dark .mn-site [class*="about-sections_mobileFacts"] span,
+html.dark .mn-site [class*="about-sections_mobileWorkHint"] {
   color: var(--mn-dm-text-muted) !important;
+}
+
+html.dark .mn-site [class*="about-sections_mobileWorkToggle"] {
+  background: var(--mn-dm-surface) !important;
+  border-color: var(--mn-dm-border) !important;
+  color: var(--mn-dm-text) !important;
+}
+
+html.dark .mn-site [class*="about-sections_mobileWorkTitle"] {
+  color: var(--mn-dm-text) !important;
+}
+
+html.dark .mn-site [class*="about-sections_mobileWorkBody"] {
+  background: var(--mn-dm-surface) !important;
+  border-color: var(--mn-dm-border) !important;
 }
 
 html.dark .mn-site [class*="about-sections_mobileFacts"] > div + div {
@@ -1112,6 +1128,17 @@ html.dark .mn-site [class*="verified-service-area_chipNearby"] {
   background: var(--mn-dm-surface) !important;
   border-color: var(--mn-dm-border-strong) !important;
   color: var(--mn-dm-text-muted) !important;
+}
+
+html.dark .mn-site [class*="verified-service-area_mobileMapToggle"] {
+  background: var(--mn-dm-surface-2) !important;
+  border-color: var(--mn-dm-border) !important;
+  color: var(--mn-dm-text) !important;
+}
+
+html.dark .mn-site [class*="verified-service-area_mobileEtaInline"] {
+  background: var(--mn-dm-accent-soft) !important;
+  color: var(--mn-dm-accent-bright) !important;
 }
 
 html.dark .mn-site [class*="about-family-hero_eyebrow"],

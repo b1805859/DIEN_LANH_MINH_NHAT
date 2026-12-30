@@ -510,69 +510,96 @@
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .band {
-    padding: 12px 0;
+    padding: 8px 0;
   }
 
-  .faqCard,
-  .spotlight {
-    border-radius: 20px;
+  .container {
+    width: calc(100% - 24px);
+  }
+
+  .faqCard {
+    border-radius: 18px;
   }
 
   .faqBody {
-    padding: 20px 16px 16px;
+    padding: 16px 14px 10px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    padding: 4px 10px;
+  }
+
+  .countPill {
+    font-size: 11px;
+    padding: 3px 9px;
   }
 
   .heading {
-    font-size: 22px;
+    margin-top: 8px;
+    font-size: 20px;
+  }
+
+  .accentBar {
+    display: none;
+  }
+
+  .list {
+    margin-top: 12px;
+    gap: 2px;
   }
 
   .row {
-    padding: 0 8px;
+    padding: 0 4px;
   }
 
   .row[data-open='true'] {
-    padding: 0 14px;
-    border-radius: 14px;
+    padding: 0 12px;
+    border-radius: 13px;
   }
 
   .trigger {
-    font-size: 14.2px;
-    padding: 13px 0;
-    min-height: 48px;
+    font-size: 13.5px;
+    padding: 11px 0;
+    min-height: 46px;
+  }
+
+  .toggleIcon {
+    width: 24px;
+    height: 24px;
   }
 
   .answer {
     padding-right: 4px;
-    font-size: 13.4px;
-    margin-bottom: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    margin-bottom: 12px;
   }
 
   .faqFooter {
-    padding: 14px 16px;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
+    padding: 11px 14px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .footerHint {
+    font-size: 12px;
   }
 
   .footerLink {
-    width: 100%;
-    justify-content: center;
+    width: auto;
+    min-height: 40px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
 
+  /* Avoid repeating commitments & CTAs on mobile; HomePreFooterCta renders immediately below */
   .spotlight {
-    padding: 22px 16px 18px;
-  }
-
-  .glassItem {
-    padding: 12px 12px;
-  }
-
-  .spotTextBtn {
-    font-size: 12px;
-    gap: 5px;
-    padding: 8px 6px;
-    line-height: 1.35;
+    display: none;
   }
 }

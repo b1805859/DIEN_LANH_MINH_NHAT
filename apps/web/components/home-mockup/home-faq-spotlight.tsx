@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -117,6 +117,12 @@ export function HomeFaqSpotlight({ faqs }: { faqs: readonly HomeFaqEntry[] }) {
   const baseId = useId();
   const items = buildFaqItems(faqs);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 680px)').matches) {
+      setOpenIndex(null);
+    }
+  }, []);
 
   return (
     <section

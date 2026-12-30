@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Check, Clock, MapPin } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Clock, Map as MapIcon, MapPin } from 'lucide-react';
 import { useId, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useConsultationModal } from '@/components/forms/consultation-modal';
 import { useMotionBudget } from '@/components/ui/use-motion-budget';
@@ -78,9 +78,11 @@ const OUTER_NAMES = ['Thốt Nốt', 'Phong Điền', 'Vĩnh Thạnh', 'Cờ Đ�
 
 export function VerifiedServiceArea({ revealIntro = false }: { revealIntro?: boolean }) {
   const [selectedArea, setSelectedArea] = useState<string>('Ninh Kiều');
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const { openModal } = useConsultationModal();
   const prefersReducedMotion = useMotionBudget() === 'reduced';
   const titleId = useId();
+  const mapPanelId = useId();
   const svgPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   const servedNames = new Set(mapData.regions.filter((r) => r.served).map((r) => r.name));
@@ -225,6 +227,7 @@ export function VerifiedServiceArea({ revealIntro = false }: { revealIntro?: boo
 
                     <div className={styles.selectedInfo}>
                       <h3 className={styles.selectedTitle}>Khu vực {selectedArea}</h3>
+                      <span className={styles.mobileEtaInline}>{activeMeta.eta}</span>
                       <p className={styles.selectedNote}>{activeMeta.note}</p>
 
                       <ul className={styles.commitList}>
@@ -259,8 +262,37 @@ export function VerifiedServiceArea({ revealIntro = false }: { revealIntro?: boo
               </AnimatePresence>
             </div>
 
+            {/* Mobile-only collapsible trigger for the Cần Thơ dispatch map */}
+            <button
+              type="button"
+              className={styles.mobileMapToggle}
+              aria-expanded={mobileMapOpen}
+              aria-controls={mapPanelId}
+              data-open={mobileMapOpen}
+              onClick={() => setMobileMapOpen((prev) => !prev)}
+            >
+              <span className={styles.mobileMapToggleLabel}>
+                <MapIcon size={15} strokeWidth={2.2} aria-hidden="true" />
+                <span>
+                  {mobileMapOpen
+                    ? 'Thu gọn bản đồ Cần Thơ'
+                    : 'Xem bản đồ điều phối Cần Thơ'}
+                </span>
+              </span>
+              <ChevronDown
+                size={17}
+                strokeWidth={2.2}
+                className={styles.mobileMapChevron}
+                aria-hidden="true"
+              />
+            </button>
+
             {/* Right Bento Card: Dark Navy Cartographic Map */}
-            <div className={styles.rightCol}>
+            <div
+              id={mapPanelId}
+              className={styles.rightCol}
+              data-mobile-open={mobileMapOpen}
+            >
               <div className={styles.mapTop}>
                 <span className={styles.mapTitle}>Bản đồ điều phối Cần Thơ</span>
                 <div className={styles.legend} aria-hidden="true">

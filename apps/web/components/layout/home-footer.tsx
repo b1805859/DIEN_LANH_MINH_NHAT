@@ -17,6 +17,7 @@ import { MinhNhatLogoMark } from '@/components/brand/minh-nhat-logo';
 import { serviceCards, siteContent } from '@/lib/content/site-content';
 import type { WebsiteService } from '@/lib/content/website-content';
 import { integrationSettings } from '@/lib/integrations/settings';
+import { FooterLinkAccordion } from './footer-link-accordion';
 import styles from './home-footer.module.css';
 
 const servicesList = [
@@ -89,11 +90,7 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
           </div>
 
           {/* Cột 2: Danh mục dịch vụ chính */}
-          <div data-scroll-reveal-group>
-            <h2 className={styles.colHeading}>
-              <span>Dịch vụ tận nơi</span>
-              <span className={styles.headingUnderline} aria-hidden="true" />
-            </h2>
+          <FooterLinkAccordion title="Dịch vụ tận nơi" count={links.length}>
             <ul className={styles.linkList}>
               {links.map((service) => (
                 <li key={service.href}>
@@ -104,14 +101,10 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
                 </li>
               ))}
             </ul>
-          </div>
+          </FooterLinkAccordion>
 
           {/* Cột 3: Khu vực phục vụ & chỉ đường */}
-          <div data-scroll-reveal-group>
-            <h2 className={styles.colHeading}>
-              <span>Khu vực phục vụ</span>
-              <span className={styles.headingUnderline} aria-hidden="true" />
-            </h2>
+          <FooterLinkAccordion title="Khu vực phục vụ" count={areasList.length}>
             <ul className={styles.linkList}>
               {areasList.map((area) => (
                 <li key={area.name}>
@@ -137,7 +130,7 @@ export function HomeFooter({ services }: { services: WebsiteService[] }) {
                 </a>
               </div>
             )}
-          </div>
+          </FooterLinkAccordion>
 
           {/* Cột 4: Thông tin liên hệ & Hotline */}
           <div className={styles.contactCol} data-scroll-reveal-group>

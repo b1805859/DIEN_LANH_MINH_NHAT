@@ -1395,7 +1395,7 @@
   margin: 0 0 18px;
   font-size: 15px;
   line-height: 1.7;
-  color: #0084FF;
+  color: var(--mn-palette-muted);
 }
 
 .aboutCommitments {
@@ -2724,16 +2724,39 @@
   .processSection { padding: 0; background: #fff; }
   .processSection > .container, .reviewsSection > .container { width: 100%; }
   .processPanel { display: none; }
-  .mobileProcess { display: block; padding: 26px 14px 28px; color: #16357A; }
-  .mobileKicker { margin: 0 0 6px; font-size: 11px; line-height: 1.5; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mn-palette-link); }
-  .mobileProcess > h2, .mobileReviews > h2 { margin: 0 0 22px; font-size: 21px; line-height: 1.28; letter-spacing: -0.005em; color: #16357A; font-weight: 700; }
-  .mobileProcessGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-  .mobileProcessGrid > li { display: flex; flex-direction: column; align-items: center; gap: 15px; padding: 20px 10px 15px; background: var(--mn-palette-soft); border: 1px solid var(--mn-palette-border); border-radius: 18px; text-align: center; }
+  .mobileProcess { display: block; padding: 18px 14px 14px; color: #16357A; }
+  .mobileKicker { margin: 0 0 4px; font-size: 11px; line-height: 1.4; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mn-palette-link); }
+  .mobileProcess > h2, .mobileReviews > h2 { margin: 0 0 14px; font-size: 19px; line-height: 1.26; letter-spacing: -0.005em; color: #16357A; font-weight: 700; }
+  .mobileProcessGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .mobileProcessGrid > li { display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 14px 8px 12px; background: var(--mn-palette-soft); border: 1px solid var(--mn-palette-border); border-radius: 15px; text-align: center; }
   .mobileProcessGrid > li:nth-child(2), .mobileProcessGrid > li:nth-child(3) { background: var(--mn-palette-canvas); border-color: var(--mn-palette-soft); }
-  .mobileStepArt { position: relative; display: grid; place-items: center; width: 70px; height: 70px; border: 1px solid var(--mn-palette-border); border-radius: 50%; background: #fff; box-shadow: 0 5px 13px #00C2FF10; }
-  .mobileStepArt > svg { width: 46px; height: 46px; }
-  .mobileStepArt > span { position: absolute; right: -2px; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid #fff; border-radius: 50%; background: var(--mn-palette-accent); color: var(--mn-action-on-accent); font-size: 11px; font-weight: 600; }
-  .mobileProcessGrid h3 { margin: 0; min-height: 40px; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+  .mobileStepArt { position: relative; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--mn-palette-border); border-radius: 50%; background: #fff; box-shadow: 0 4px 10px #00C2FF10; }
+  .mobileStepArt > svg { width: 30px; height: 30px; }
+  .mobileStepArt > span { position: absolute; right: -3px; top: -2px; display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; background: var(--mn-palette-accent); color: var(--mn-action-on-accent); font-size: 10.5px; font-weight: 600; }
+  .mobileProcessGrid h3 { margin: 0; min-height: 0; font-size: 13px; line-height: 1.35; font-weight: 600; }
+
+  /* Mobile About deduplication: AboutFamilyHero + Facts render above; keep compact 2x2 trust pillars only */
+  .aboutSection { padding-block: 0 20px; }
+  .aboutGrid { display: none; }
+  .aboutWrap { gap: 0; }
+  .aboutPillars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .aboutPillarCard { flex-direction: column; gap: 7px; padding: 11px 11px 12px; border-radius: 14px; }
+  .pillarIconWrap { width: 32px; height: 32px; border-radius: 9px; }
+  .pillarIcon { width: 17px; height: 17px; }
+  .pillarTitle { margin: 0 0 3px; font-size: 13px; line-height: 1.3; }
+  .pillarDesc { font-size: 11.5px; line-height: 1.42; }
+
+  /* Compact Pre-Footer CTA with side-by-side primary + phone actions */
+  .preFooterBand { padding: 12px 0 18px; }
+  .preFooterCard { padding: 16px 14px; gap: 12px; border-radius: 18px; }
+  .preFooterIconWrap { display: none; }
+  .preFooterLead h2 { font-size: 18px; line-height: 1.26; }
+  .preFooterLead p { margin-top: 4px; font-size: 13px; line-height: 1.45; }
+  .preFooterActions { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .preFooterActions .ctaPrimary,
+  .preFooterActions .ctaPhonePreFooter { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; gap: 6px; font-size: 13px; }
+  .preFooterActions .phoneIconBadge { width: 24px; height: 24px; }
+  .preFooterActions .ctaPhoneIcon { width: 13px; height: 13px; }
 
   .reviewsSection { padding: 0; background: var(--mn-palette-canvas); }
   .reviewsHeader, .reviewsLayout, .reviewsBgWaveTopRight, .reviewsBgWaveBottomRight { display: none; }
@@ -2771,7 +2794,12 @@
   .mobileProcess :is(h2, h3, p), .mobileReviews :is(h2, h3, p), .heroBand .mobileHeroIntro > p {
     font-family: var(--font-inter, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, Helvetica, sans-serif);
   }
-  .mobileProcess .mobileKicker, .mobileReviews .mobileKicker { line-height: 26px; }
+  .mobileProcess .mobileKicker, .mobileReviews .mobileKicker { line-height: 18px; }
+}
+@media (max-width: 350px) {
+  .preFooterActions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .aboutMobileContact { display: none; }
